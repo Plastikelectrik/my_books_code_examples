@@ -1,0 +1,6 @@
+# Book: Nod AI Agent for Beginners — Example 103
+services:
+  nod:
+    image: <image-name-from-the-docs>:<version-tag>
+    # Example idea: use the tag for 0.9.1, not "latest".
+    # Take the exact name and tag from the official docs.
