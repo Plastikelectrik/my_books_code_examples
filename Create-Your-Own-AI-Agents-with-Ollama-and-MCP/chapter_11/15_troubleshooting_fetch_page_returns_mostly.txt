@@ -1,0 +1,3 @@
+# The simple HTMLParser-based extractor above doesn’t distinguish
+# content from boilerplate. For better extraction on real-world
+# pages, consider a dedicated library like readability-lxml.

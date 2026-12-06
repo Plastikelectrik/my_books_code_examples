@@ -1,0 +1,5 @@
+# Ask: does the right next step depend on what a previous step
+# actually discovered (a search result, a command’s output, a
+# file’s contents)? If yes, it wants an agent. If the task fits in
+# one exchange, a chatbot (this book’s companion volume) is simpler
+# and a better fit.

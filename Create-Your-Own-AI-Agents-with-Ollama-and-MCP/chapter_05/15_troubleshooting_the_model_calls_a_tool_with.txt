@@ -1,0 +1,3 @@
+# Make required fields explicit in the schema and add a
+# "description" to each property — vague or missing property
+# descriptions are a common cause of malformed calls.

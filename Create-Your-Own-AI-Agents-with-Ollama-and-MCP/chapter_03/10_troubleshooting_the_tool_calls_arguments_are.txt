@@ -1,0 +1,3 @@
+# More common on smaller models. Try a larger model in the same
+# family, or simplify the tool’s parameter schema — fewer required
+# fields is generally more reliable.

@@ -1,0 +1,14 @@
+agent-service/
+├── venv/
+├── main.py              # FastAPI app: /goals, /approvals, /health (Ch.14-15)
+├── loop.py              # the core reasoning loop (Ch.4, guarded per Ch.13)
+├── mcp_client.py        # MCP session management (Ch.8)
+├── memory.py            # long-term memory (Ch.9)
+├── sandbox.py           # filesystem/shell safety (Ch.10)
+├── web_tools.py         # search, fetch, rate limiting (Ch.11)
+├── orchestrator.py      # multi-agent delegation (Ch.12)
+├── guardrails.py        # repetition detection, scope checks (Ch.13)
+├── metrics.py           # trace logging, job_metrics (Ch.15)
+├── schema.sql           # memories, job_metrics tables
+└── mcp-server/
+    └── server.py        # notes/filesystem MCP server (Ch.7, 10)

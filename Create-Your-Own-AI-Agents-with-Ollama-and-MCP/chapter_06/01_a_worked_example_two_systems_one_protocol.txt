@@ -1,0 +1,4 @@
+# Conceptually — two independent processes, same server:
+# Process A (your agent):     python3 agent.py  ->  connects to server.py
+# Process B (a code editor):  editor-mcp-client   ->  also connects to server.py
+# server.py itself has zero awareness of which client is asking

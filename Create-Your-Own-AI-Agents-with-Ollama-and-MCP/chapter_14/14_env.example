@@ -1,0 +1,8 @@
+# .env.example — reference only, values go into agent.service directly
+OLLAMA_URL=http://127.0.0.1:11434
+AGENT_MODEL=qwen2.5:7b
+AGENT_MAX_STEPS=12
+SEARCH_API_KEY=your-search-key-here
+NOTIFY_WEBHOOK_URL=https://ntfy.sh/your-topic
+ALERT_WEBHOOK_URL=https://ntfy.sh/your-alerts-topic
+AGENT_DRY_RUN=false

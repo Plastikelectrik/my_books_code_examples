@@ -1,0 +1,19 @@
+[Unit]
+Description=Personal AI Agent Service
+After=network.target ollama.service  # ensures Ollama starts first
+
+[Service]
+Type=simple
+User=agentops  # never runs as root
+WorkingDirectory=/home/agentops/agent-service
+Environment="OLLAMA_URL=http://127.0.0.1:11434"
+Environment="AGENT_MODEL=qwen2.5:7b"
+Environment="SEARCH_API_KEY=your-key-here"
+ExecStart=/home/agentops/agent-service/venv/bin/uvicorn main:app --host 127.0.0.1 --port 8100
+Restart=on-failure  # auto-restart on crash
+RestartSec=5
+StartLimitIntervalSec=60  # rate-limit restarts to avoid infinite crash loops
+StartLimitBurst=5
+
+[Install]
+WantedBy=multi-user.target

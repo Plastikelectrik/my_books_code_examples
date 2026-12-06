@@ -1,0 +1,5 @@
+# If your tools are specific to one agent and you never plan to
+# reuse them elsewhere, Chapter 5’s approach is simpler and
+# entirely sufficient. Reach for MCP when you want reusability
+# across multiple agents/applications, or want to use an existing
+# public MCP server rather than reimplementing its functionality.

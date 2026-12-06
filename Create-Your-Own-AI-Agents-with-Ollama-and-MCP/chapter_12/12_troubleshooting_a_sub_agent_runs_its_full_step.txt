@@ -1,0 +1,3 @@
+# Sub-agent max_steps=6 may be too low for a genuinely complex
+# delegated task — raise it, or break the task into smaller
+# pieces at the orchestrator level.

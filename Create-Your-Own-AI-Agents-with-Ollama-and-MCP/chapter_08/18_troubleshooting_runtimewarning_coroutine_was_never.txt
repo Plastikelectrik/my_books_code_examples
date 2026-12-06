@@ -1,0 +1,2 @@
+# A common asyncio mistake — confirm every async function call
+# uses await, and the top-level entry point uses asyncio.run().

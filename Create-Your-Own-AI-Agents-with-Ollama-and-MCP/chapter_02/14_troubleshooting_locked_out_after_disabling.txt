@@ -1,0 +1,2 @@
+# Use your provider’s browser-based console to recover access
+# and re-check sshd_config or authorized_keys.

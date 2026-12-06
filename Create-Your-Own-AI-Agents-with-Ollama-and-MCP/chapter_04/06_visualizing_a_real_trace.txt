@@ -1,0 +1,15 @@
+# Step 1: Thought — need weather for city A
+# Action: get_weather(city="Paris")
+# Observation: "Paris: 12C"
+#
+# Step 2: Thought — need weather for city B
+# Action: get_weather(city="Tokyo")
+# Observation: "Tokyo: 18C"
+#
+# Step 3: Thought — need weather for city C
+# Action: get_weather(city="Cairo")
+# Observation: "Cairo: 24C"
+#
+# Step 4: Thought — have all three, compare them
+# Action: none needed — model has enough information
+# Final answer: "Cairo is warmest at 24C, followed by Tokyo (18C) and Paris (12C)."

@@ -1,0 +1,15 @@
+[Unit]
+Description=Personal AI Agent Service
+After=network.target ollama.service
+
+[Service]
+Type=simple
+User=agentops
+WorkingDirectory=/home/agentops/agent-service
+Environment="SEARCH_API_KEY=your-key-here"
+ExecStart=/home/agentops/agent-service/venv/bin/uvicorn main:app --host 127.0.0.1 --port 8100
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

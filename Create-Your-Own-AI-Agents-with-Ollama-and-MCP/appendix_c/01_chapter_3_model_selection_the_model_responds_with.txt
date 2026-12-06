@@ -1,0 +1,2 @@
+# Confirm the model is a known tool-calling-capable one, and
+# that the "tools" field matches the expected schema exactly.

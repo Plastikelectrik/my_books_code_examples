@@ -1,0 +1,16 @@
+// Simplified: what the client sends
+{"jsonrpc": "2.0", "method": "tools/list", "id": 1}
+
+// What the server responds with (abbreviated to one tool)
+{
+  "jsonrpc": "2.0", "id": 1,
+  "result": {"tools": [{
+    "name": "add_note",
+    "description": "Save a note with a title and content.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {"title": {"type": "string"}, "content": {"type": "string"}},
+      "required": ["title", "content"]
+    }
+  }]}
+}

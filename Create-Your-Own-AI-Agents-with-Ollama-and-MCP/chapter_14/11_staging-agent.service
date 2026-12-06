@@ -1,0 +1,3 @@
+# staging-agent.service — same as agent.service but:
+# ExecStart=...uvicorn main:app --port 8101
+# WorkingDirectory=/home/agentops/agent-service-staging

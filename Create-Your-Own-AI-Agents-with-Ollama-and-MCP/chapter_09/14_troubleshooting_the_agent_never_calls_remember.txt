@@ -1,0 +1,4 @@
+# Strengthen the tool’s description and consider adding an
+# explicit instruction in the system prompt: "When you learn
+# something worth remembering for future sessions, use
+# remember_fact."

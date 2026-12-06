@@ -1,0 +1,3 @@
+# Confirm the tool actually returns a value (not None) and that
+# result.content contains text blocks — print(result) directly
+# to inspect its raw structure.

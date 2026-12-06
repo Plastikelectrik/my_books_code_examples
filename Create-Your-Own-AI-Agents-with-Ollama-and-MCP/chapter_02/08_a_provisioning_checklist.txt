@@ -1,0 +1,7 @@
+# VPS Provisioning Checklist for Agent Work
+# [ ] At least 16 GB RAM (vs. 8 GB minimum for a pure chatbot)
+# [ ] Ubuntu 24.04 LTS, SSH key authentication
+# [ ] Firewall allows only 22, 80, 443
+# [ ] Ollama installed, listening on 127.0.0.1:11434 only
+# [ ] Node.js installed (needed for the MCP Inspector in Chapter 7)
+# [ ] A dedicated non-root user (agentops) for all agent code

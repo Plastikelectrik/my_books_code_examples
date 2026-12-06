@@ -1,0 +1,5 @@
+ollama run qwen2.5:7b
+>>> What's 15% of 240? Use a calculator if you have one available.
+# Watch whether the model reasons about needing a tool even
+# without one actually being offered — a model that naturally
+# talks about wanting to verify its math is a good early signal

@@ -1,0 +1,3 @@
+# The check_prompt may be too strict — review a few real
+# recent_action examples and adjust the prompt’s wording, or use
+# it as a warning signal rather than a hard block.
