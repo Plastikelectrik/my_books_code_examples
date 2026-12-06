@@ -1,0 +1,2 @@
+# Confirm VOICE_SYSTEM_PROMPT is actually the first message in
+# history, and hasn’t been overwritten or duplicated.

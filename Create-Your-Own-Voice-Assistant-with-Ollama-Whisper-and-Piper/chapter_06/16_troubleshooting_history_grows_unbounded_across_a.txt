@@ -1,0 +1,2 @@
+# Restart the Python process between unrelated test conversations,
+# or add the sliding-window trimming Chapter 10 builds properly.

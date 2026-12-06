@@ -1,0 +1,3 @@
+# Start with "base" per this chapter’s default. Chapter 4’s
+# benchmark script lets you compare sizes directly against your
+# own voice and hardware before committing.

@@ -1,0 +1,27 @@
+<button onclick="calibrate()">Calibrate Background Noise</button>
+<p id="calibrationResult"></p>
+<script>
+async function calibrate() {
+  const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+  const audioContext = new AudioContext();
+  const analyser = audioContext.createAnalyser();
+  audioContext.createMediaStreamSource(stream).connect(analyser);
+  const data = new Float32Array(analyser.fftSize);
+  const samples = [];
+
+  document.getElementById("calibrationResult").textContent = "Listening to background noise for 3 seconds...";
+  const interval = setInterval(() => {
+    analyser.getFloatTimeDomainData(data);
+    const rms = Math.sqrt(data.reduce((s, x) => s + x * x, 0) / data.length);
+    samples.push(rms);
+  }, 100);
+
+  setTimeout(() => {
+    clearInterval(interval);
+    const avgNoise = samples.reduce((a, b) => a + b, 0) / samples.length;
+    const suggestedThreshold = avgNoise * 3;
+    document.getElementById("calibrationResult").textContent =
+      `Background noise level: ${avgNoise.toFixed(4)}. Suggested threshold: ${suggestedThreshold.toFixed(4)}`;
+  }, 3000);
+}
+</script>

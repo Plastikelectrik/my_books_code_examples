@@ -1,0 +1,14 @@
+[Unit]
+Description=Private Voice Assistant
+After=network.target ollama.service
+
+[Service]
+Type=simple
+User=voiceops
+WorkingDirectory=/home/voiceops/voice-assistant
+ExecStart=/home/voiceops/voice-assistant/venv/bin/uvicorn main:app --host 127.0.0.1 --port 8000
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

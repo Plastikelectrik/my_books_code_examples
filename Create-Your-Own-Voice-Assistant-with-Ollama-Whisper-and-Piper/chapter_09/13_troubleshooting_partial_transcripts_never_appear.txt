@@ -1,0 +1,3 @@
+# Confirm the transcribe_periodically task is actually being
+# created and not silently failing — add a print statement at
+# the top of the loop to confirm it’s running.

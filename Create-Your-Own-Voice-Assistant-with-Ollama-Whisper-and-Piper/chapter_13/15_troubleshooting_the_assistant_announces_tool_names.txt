@@ -1,0 +1,3 @@
+# Strengthen the system prompt: "Never mention tool names or
+# technical details in your spoken replies — describe only the
+# outcome in natural language."

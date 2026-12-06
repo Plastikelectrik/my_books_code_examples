@@ -1,0 +1,16 @@
+<style>
+#transcript { transition: opacity 0.15s ease-in-out; }
+</style>
+<script>
+function updateTranscriptSmooth(text) {
+  const el = document.getElementById("transcript");
+  el.style.opacity = "0";
+  setTimeout(() => {
+    el.textContent = text;
+    el.style.opacity = "1";
+  }, 100);
+}
+
+// Replace the direct textContent assignment in socket.onmessage with:
+// updateTranscriptSmooth(data.text);
+</script>

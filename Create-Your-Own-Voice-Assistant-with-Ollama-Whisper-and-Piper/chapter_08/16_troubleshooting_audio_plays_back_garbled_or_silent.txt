@@ -1,0 +1,3 @@
+# Confirm chunks are being written in the order received, and
+# that mimeType in MediaRecorder matches what ffmpeg expects on
+# the receiving end (audio/webm;codecs=opus is this chapter’s default).

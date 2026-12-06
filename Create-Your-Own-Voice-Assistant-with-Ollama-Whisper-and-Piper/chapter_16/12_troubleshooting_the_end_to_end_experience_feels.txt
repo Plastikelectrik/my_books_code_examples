@@ -1,0 +1,3 @@
+# Re-run Chapter 11’s instrumented process_turn() to confirm
+# where time is actually going right now — hardware, network
+# conditions, or model choice may have drifted since you last measured.

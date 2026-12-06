@@ -1,0 +1,3 @@
+# Confirm compute_type="int8" is set — float32 is meaningfully
+# slower on CPU. Also confirm you’re not accidentally reloading
+# the model on every call.

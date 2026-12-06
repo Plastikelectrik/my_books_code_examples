@@ -1,0 +1,21 @@
+<div id="settingsPanel" style="display:none; padding:15px; background:#f5f5f5; border-radius:8px;">
+  <label>Recording mode:</label>
+  <select id="recordMode">
+    <option value="hold">Hold to talk</option>
+    <option value="toggle">Tap to start/stop</option>
+  </select>
+  <br><br>
+  <label>Reply volume:</label>
+  <input type="range" id="volumeSlider" min="0" max="1" step="0.1" value="1">
+</div>
+<button onclick="toggleSettings()">Settings</button>
+<script>
+function toggleSettings() {
+  const panel = document.getElementById("settingsPanel");
+  panel.style.display = panel.style.display === "none" ? "block" : "none";
+}
+
+document.getElementById("volumeSlider").addEventListener("input", (e) => {
+  window.replyVolume = parseFloat(e.target.value);
+});
+</script>

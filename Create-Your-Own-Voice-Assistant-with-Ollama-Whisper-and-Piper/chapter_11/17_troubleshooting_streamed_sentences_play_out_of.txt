@@ -1,0 +1,3 @@
+# Confirm each synthesized sentence’s audio is sent and played
+# sequentially, not concurrently — a simple queue on the browser
+# side, playing one clip after the previous finishes, fixes this.

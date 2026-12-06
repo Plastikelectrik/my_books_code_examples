@@ -1,0 +1,2 @@
+# Raise the confidence threshold (0.5 in this chapter’s example)
+# and test against your own typical background noise levels.

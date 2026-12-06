@@ -1,0 +1,2 @@
+# Refine the regex to also handle common abbreviations (Mr.,
+# etc.) that contain a period without ending a sentence.

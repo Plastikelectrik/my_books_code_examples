@@ -1,0 +1,3 @@
+# The default Nginx proxy_read_timeout is too short for a voice
+# session. Confirm the 3600s override is actually present in the
+# /ws/ location block specifically, not just the general one.

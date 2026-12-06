@@ -1,0 +1,3 @@
+# Expected — tool resolution happens before streaming can begin.
+# Consider a brief filler phrase ("Let me check...") synthesized
+# immediately while the tool call resolves, for perceived responsiveness.

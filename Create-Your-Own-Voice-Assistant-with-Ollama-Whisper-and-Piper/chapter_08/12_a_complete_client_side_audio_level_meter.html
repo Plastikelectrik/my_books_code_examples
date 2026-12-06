@@ -1,0 +1,22 @@
+<canvas id="levelMeter" width="200" height="30"></canvas>
+<script>
+function setupLevelMeter(stream) {
+  const audioContext = new AudioContext();
+  const analyser = audioContext.createAnalyser();
+  const source = audioContext.createMediaStreamSource(stream);
+  source.connect(analyser);
+  const data = new Uint8Array(analyser.frequencyBinCount);
+  const canvas = document.getElementById("levelMeter");
+  const ctx = canvas.getContext("2d");
+
+  function draw() {
+    analyser.getByteFrequencyData(data);
+    const level = data.reduce((a, b) => a + b, 0) / data.length;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = level > 30 ? "#2ecc71" : "#ccc";
+    ctx.fillRect(0, 0, (level / 255) * canvas.width, canvas.height);
+    requestAnimationFrame(draw);
+  }
+  draw();
+}
+</script>

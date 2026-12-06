@@ -1,0 +1,22 @@
+<div id="errorBanner" style="display:none; background:#fdd; padding:10px; border-radius:6px;"></div>
+<script>
+function showError(message) {
+  const banner = document.getElementById("errorBanner");
+  banner.textContent = message;
+  banner.style.display = "block";
+  setTimeout(() => { banner.style.display = "none"; }, 5000);
+}
+
+async function sendToServer(audioBlob) {
+  try {
+    const formData = new FormData();
+    formData.append("audio", audioBlob, "recording.webm");
+    const res = await fetch("/api/voice", { method: "POST", body: formData });
+    if (!res.ok) throw new Error(`Server error: ${res.status}`);
+    const data = await res.json();
+    document.getElementById("transcript").textContent = data.transcript;
+  } catch (err) {
+    showError("Something went wrong. Please try again.");
+  }
+}
+</script>

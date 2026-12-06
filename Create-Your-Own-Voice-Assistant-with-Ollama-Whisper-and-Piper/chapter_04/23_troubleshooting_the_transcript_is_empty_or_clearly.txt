@@ -1,0 +1,3 @@
+# Confirm the audio file is genuinely valid — play it back
+# directly, and check its sample rate matches what Whisper expects
+# (16kHz mono is the safe default, covered in Chapter 7).

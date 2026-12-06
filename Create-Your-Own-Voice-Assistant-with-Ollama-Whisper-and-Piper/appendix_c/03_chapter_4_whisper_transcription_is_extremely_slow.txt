@@ -1,0 +1,2 @@
+# Confirm compute_type="int8" is set and the model is loaded
+# once, not per-request.

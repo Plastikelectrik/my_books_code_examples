@@ -1,0 +1,22 @@
+<div id="conversationList"></div>
+<button onclick="startNewConversation()">New Conversation</button>
+<script>
+async function loadConversationList() {
+  const res = await fetch("/api/conversations");
+  const data = await res.json();
+  const listDiv = document.getElementById("conversationList");
+  listDiv.innerHTML = data.conversations.map(c =>
+    `<div onclick="switchConversation(${c.id})">Conversation from ${c.created_at}</div>`
+  ).join("");
+}
+
+async function switchConversation(id) {
+  conversationId = id;
+  const res = await fetch(`/api/conversations/${id}/history`);
+  const data = await res.json();
+  document.getElementById("transcript").textContent =
+    data.messages.map(m => `${m.role}: ${m.content}`).join("\n");
+}
+
+window.addEventListener("load", loadConversationList);
+</script>

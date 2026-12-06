@@ -1,0 +1,20 @@
+<script>
+function checkBrowserSupport() {
+  const issues = [];
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    issues.push("Microphone access not supported in this browser.");
+  }
+  if (!window.MediaRecorder) {
+    issues.push("Audio recording not supported in this browser.");
+  }
+  if (!window.WebSocket) {
+    issues.push("WebSocket not supported in this browser.");
+  }
+  if (issues.length > 0) {
+    document.body.innerHTML = "<h3>Browser Not Supported</h3><ul>" +
+      issues.map(i => `<li>${i}</li>`).join("") + "</ul><p>Try a recent version of Chrome, Firefox, or Safari.</p>";
+  }
+  return issues.length === 0;
+}
+window.addEventListener("load", checkBrowserSupport);
+</script>

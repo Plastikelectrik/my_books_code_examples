@@ -1,0 +1,12 @@
+<div id="wakeStatus" style="width: 12px; height: 12px; border-radius: 50%; background: #ccc; display: inline-block;"></div>
+<span>Listening for wake word</span>
+<script>
+function setWakeStatus(active) {
+  const dot = document.getElementById("wakeStatus");
+  dot.style.background = active ? "#2ecc71" : "#ccc";
+}
+
+// Call setWakeStatus(true) once the wake word model is loaded and listening,
+// and briefly setWakeStatus(false) then true again on each detection as a
+// visual pulse confirming the wake word was heard
+</script>

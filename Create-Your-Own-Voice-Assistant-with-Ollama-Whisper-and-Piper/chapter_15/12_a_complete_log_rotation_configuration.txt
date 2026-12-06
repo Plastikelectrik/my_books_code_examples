@@ -1,0 +1,8 @@
+/home/voiceops/voice-assistant/voice_trace.log {
+    daily
+    rotate 14
+    compress
+    missingok
+    notifempty
+    su voiceops voiceops
+}

@@ -1,0 +1,14 @@
+<div id="loadingSpinner" style="display:none;">
+  <div style="border: 3px solid #eee; border-top: 3px solid #7A3B8C; border-radius: 50%; width: 20px; height: 20px; animation: spin 1s linear infinite; display: inline-block;"></div>
+  Thinking...
+</div>
+<style>
+@keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+</style>
+<script>
+function showLoading(show) {
+  document.getElementById("loadingSpinner").style.display = show ? "block" : "none";
+}
+// Call showLoading(true) when a recording stops and the server is
+// processing; showLoading(false) once a reply (partial or final) arrives
+</script>

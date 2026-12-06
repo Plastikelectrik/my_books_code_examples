@@ -1,0 +1,30 @@
+<script src="https://cdn.jsdelivr.net/npm/onnxruntime-web/dist/ort.min.js"></script>
+<script>
+// Simplified — a full implementation loads the openWakeWord ONNX
+// model and runs continuous small-window inference on mic audio.
+// The key structural pattern:
+
+let wakeWordDetected = false;
+
+async function listenForWakeWord(audioContext, stream) {
+  const source = audioContext.createMediaStreamSource(stream);
+  const processor = audioContext.createScriptProcessor(1280, 1, 1);
+  source.connect(processor);
+  processor.connect(audioContext.destination);
+
+  processor.onaudioprocess = async (event) => {
+    const audioData = event.inputBuffer.getChannelData(0);
+    const score = await runWakeWordModel(audioData);  // your ONNX inference call
+    if (score > 0.5 && !wakeWordDetected) {
+      wakeWordDetected = true;
+      onWakeWordHeard();
+    }
+  };
+}
+
+function onWakeWordHeard() {
+  document.getElementById("status").textContent = "Listening...";
+  startStreaming();  // the Chapter 8 streaming function
+  setTimeout(() => { wakeWordDetected = false; }, 3000);  // debounce
+}
+</script>

@@ -1,0 +1,20 @@
+<p id="transcript" style="min-height: 1.5em; color: #888;"></p>
+<script>
+let finalTranscript = "";
+
+socket.onmessage = (event) => {
+  if (typeof event.data === "string") {
+    const data = JSON.parse(event.data);
+    if (data.type === "partial") {
+      const el = document.getElementById("transcript");
+      el.textContent = data.text;
+      el.style.color = "#888";  // gray while still listening
+    } else if (data.type === "final") {
+      const el = document.getElementById("transcript");
+      el.textContent = data.text;
+      el.style.color = "#000";  // black once finalized
+      finalTranscript = data.text;
+    }
+  }
+};
+</script>

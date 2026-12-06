@@ -1,0 +1,2 @@
+python3 latency_test.py
+python3 generate_latency_report.py

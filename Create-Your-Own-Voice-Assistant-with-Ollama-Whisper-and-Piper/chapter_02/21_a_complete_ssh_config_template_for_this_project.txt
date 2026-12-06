@@ -1,0 +1,6 @@
+# ~/.ssh/config on your laptop
+Host voiceassistant
+    HostName YOUR_SERVER_IP
+    User voiceops
+    IdentityFile ~/.ssh/id_ed25519
+    LocalForward 8000 localhost:8000

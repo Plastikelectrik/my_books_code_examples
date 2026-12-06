@@ -1,0 +1,15 @@
+voice-assistant/
+├── venv/
+├── main.py              # FastAPI app: HTTP + WebSocket endpoints (Ch.7-8, 14)
+├── stt.py               # Whisper loading and transcription (Ch.4, 9)
+├── tts.py               # Piper synthesis, server mode (Ch.5, 11)
+├── llm.py               # Ollama calls, streaming, system prompt (Ch.6, 11)
+├── tools.py             # voice-appropriate tools (Ch.13)
+├── db.py                # conversation memory (Ch.10)
+├── auth.py              # token verification (Ch.14)
+├── metrics.py           # logging, health checks (Ch.15)
+├── schema.sql
+├── piper/
+├── voices/
+└── static/
+    └── index.html       # the browser interface (Ch.7, 9-10, 12)

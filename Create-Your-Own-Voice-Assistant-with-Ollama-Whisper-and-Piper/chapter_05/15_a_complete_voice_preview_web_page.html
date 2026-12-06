@@ -1,0 +1,20 @@
+<!-- voice_preview.html -->
+<!DOCTYPE html><html><body>
+<h3>Voice Preview</h3>
+<select id="voiceSelect">
+  <option value="en_US-lessac-medium">Lessac (US, Medium)</option>
+  <option value="en_US-amy-medium">Amy (US, Medium)</option>
+  <option value="en_GB-alan-medium">Alan (GB, Medium)</option>
+</select>
+<input type="text" id="previewText" value="This is a preview of the selected voice." style="width:400px;">
+<button onclick="preview()">Play</button>
+<script>
+async function preview() {
+  const voice = document.getElementById("voiceSelect").value;
+  const text = document.getElementById("previewText").value;
+  const res = await fetch(`/api/preview-voice?voice=${voice}&text=${encodeURIComponent(text)}`);
+  const blob = await res.blob();
+  new Audio(URL.createObjectURL(blob)).play();
+}
+</script>
+</body></html>

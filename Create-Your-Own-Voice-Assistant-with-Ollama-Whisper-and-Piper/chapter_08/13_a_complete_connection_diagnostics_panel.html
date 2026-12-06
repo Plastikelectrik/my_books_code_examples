@@ -1,0 +1,12 @@
+<div id="diagnostics" style="font-family: monospace; font-size: 0.85em; color: #666;"></div>
+<script>
+function updateDiagnostics(event) {
+  const panel = document.getElementById("diagnostics");
+  panel.textContent = `State: ${socket.readyState} | Chunks sent: ${chunksSent} | Bytes: ${totalBytesSent}`;
+}
+
+let chunksSent = 0, totalBytesSent = 0;
+
+// In mediaRecorder.ondataavailable, before socket.send(e.data):
+// chunksSent++; totalBytesSent += e.data.size; updateDiagnostics();
+</script>

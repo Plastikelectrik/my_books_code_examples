@@ -1,0 +1,3 @@
+# getUserMedia requires a secure context — either localhost
+# (fine for this chapter) or genuine HTTPS (Chapter 14). It will
+# not work over plain http:// on a real domain.

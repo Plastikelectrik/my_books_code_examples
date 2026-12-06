@@ -1,0 +1,3 @@
+# Enable VOICE_DEBUG temporarily and listen to a few saved
+# recordings directly — this usually reveals the actual cause
+# (muted mic, permission issue, background noise) immediately.

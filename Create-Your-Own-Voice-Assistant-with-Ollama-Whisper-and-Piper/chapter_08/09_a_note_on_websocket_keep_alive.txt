@@ -1,0 +1,4 @@
+# Server-side, ignore ping messages explicitly:
+# (already handled naturally since receive_bytes() only processes
+# binary audio frames; a JSON ping would need its own receive_text handling
+# if you choose to send pings as text rather than a dedicated binary no-op)

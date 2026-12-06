@@ -1,0 +1,2 @@
+# Confirm chunks are written in the order received and the
+# mimeType matches what ffmpeg expects on conversion.

@@ -1,0 +1,2 @@
+# Confirm the .onnx and .json voice files are both present
+# and named consistently.

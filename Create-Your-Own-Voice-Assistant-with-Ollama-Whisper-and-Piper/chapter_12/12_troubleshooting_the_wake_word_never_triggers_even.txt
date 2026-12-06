@@ -1,0 +1,3 @@
+# Confirm the ONNX model is actually loading successfully —
+# check the browser console for a network or loading error before
+# assuming the detection logic itself is at fault.

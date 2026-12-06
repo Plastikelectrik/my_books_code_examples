@@ -1,0 +1,35 @@
+<script>
+let isRecording = false;
+let wakeAudioContext, wakeAnalyser, wakeSource;
+
+async function initWakeDetection(threshold = 0.02) {
+  const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+  wakeAudioContext = new AudioContext();
+  wakeAnalyser = wakeAudioContext.createAnalyser();
+  wakeSource = wakeAudioContext.createMediaStreamSource(stream);
+  wakeSource.connect(wakeAnalyser);
+  const data = new Float32Array(wakeAnalyser.fftSize);
+
+  function checkVolume() {
+    wakeAnalyser.getFloatTimeDomainData(data);
+    const rms = Math.sqrt(data.reduce((sum, x) => sum + x * x, 0) / data.length);
+    if (rms > threshold && !isRecording) {
+      isRecording = true;
+      document.getElementById("status").textContent = "Heard you — listening...";
+      startStreaming();
+      setTimeout(() => {
+        stopStreaming();
+        isRecording = false;
+        document.getElementById("status").textContent = "Waiting...";
+      }, 15000);
+    }
+    requestAnimationFrame(checkVolume);
+  }
+  checkVolume();
+  document.getElementById("status").textContent = "Waiting...";
+}
+
+document.getElementById("wakeToggle").addEventListener("click", () => {
+  initWakeDetection();
+});
+</script>

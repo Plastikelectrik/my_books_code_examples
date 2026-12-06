@@ -1,0 +1,9 @@
+# .env.example — reference only, values go into the systemd unit directly
+OLLAMA_URL=http://127.0.0.1:11434
+VOICE_MODEL_NAME=llama3.2:3b
+WHISPER_SIZE=base
+PIPER_VOICE=en_US-lessac-medium
+VOICE_SECRET_KEY=your-generated-secret-here
+PARTIAL_TRANSCRIBE_INTERVAL=1.0
+VOICE_DEBUG=false
+ALERT_WEBHOOK_URL=https://ntfy.sh/your-topic

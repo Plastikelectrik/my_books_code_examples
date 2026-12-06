@@ -1,0 +1,3 @@
+# Expected with this chapter’s full-buffer re-transcription
+# approach on long input. Consider a shorter maximum recording
+# length enforced client-side for this book’s use case.
