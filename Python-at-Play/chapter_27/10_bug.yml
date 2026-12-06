@@ -1,0 +1,23 @@
+# .github/ISSUE_TEMPLATE/bug.yml
+name: Bug report
+description: Something in Lantern Run doesn't work as expected
+labels: [bug]
+body:
+  - type: textarea
+    id: info
+    attributes:
+      label: Version and system
+      description: Press F12 in the game and paste here.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: "1. Start level 2\n2. Run to column 46\n3. ..."
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect, and what happened instead?

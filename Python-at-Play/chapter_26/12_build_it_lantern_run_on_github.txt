@@ -1,0 +1,10 @@
+lantern-run/
+    .github/workflows/tests.yml     # test on every change
+    .github/workflows/release.yml   # build on every tag
+    .gitignore
+    README.md, LICENSE, CONTRIBUTING.md, CHANGELOG.md
+    pyproject.toml
+    release.py, notices.py
+    main.py, lantern_run.py, player.py, level.py, ...
+    assets/ (images, sounds, levels, CREDITS.md)
+    tests/ (conftest.py, test_*.py)

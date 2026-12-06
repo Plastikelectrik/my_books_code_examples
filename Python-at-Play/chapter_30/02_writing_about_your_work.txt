@@ -1,0 +1,6 @@
+- Built and released an open-source pygame platformer (MIT)
+  with 3 levels, 21 automated tests, and CI on 3 platforms.
+- Automated releases with GitHub Actions and butler, cutting
+  release time from about an hour to two commands.
+- Reviewed and merged contributions from 4 outside
+  contributors; wrote CONTRIBUTING.md and issue templates.

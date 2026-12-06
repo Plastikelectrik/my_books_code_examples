@@ -1,0 +1,13 @@
+# Changelog
+
+## [1.3.0] - 2026-11-20
+### Added
+- Level packs: drop .zip packs into your user levels folder.
+- Spanish translation (thanks @lucia-dev) and Portuguese
+  translation (thanks @tiago-games).
+### Fixed
+- Hero no longer sinks into brick steps at low frame rates (#42).
+
+## [1.2.0] - 2026-10-15
+### Added
+- Level 3 by @mira-draws.

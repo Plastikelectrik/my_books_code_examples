@@ -1,0 +1,9 @@
+RELEASE CHECKLIST - Lantern Run
+[ ] Version number updated in pyproject.toml
+[ ] CHANGELOG.md describes what changed
+[ ] python release.py passes on each system
+[ ] Packaged game tested on a computer without Python
+[ ] Title screen shows the new version
+[ ] Web build tested in two different browsers
+[ ] CREDITS.md lists every new asset and license
+[ ] Downloads and checksums uploaded; release notes posted

@@ -1,0 +1,12 @@
+my-games/
+    assets/
+        images/   ball.png  paddle.png  ship.png  crate.png
+                  asteroid.png  starfield.png  coin_sheet.png
+                  explosion_sheet.png  hero_sheet.png
+                  tiles.png  slime_sheet.png  lantern.png
+                  night_sky.png
+        sounds/   bounce.wav  jump.wav  coin.wav  hit.wav
+                  explosion.wav  music.wav
+        levels/   level1.txt
+    make_assets.py
+    hello_window.py

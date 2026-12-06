@@ -1,0 +1,5 @@
+{
+  "player": {"gravity": 1800, "jump_speed": 700, "run_speed": 220},
+  "slime": {"chase_speed": 100, "sight": 180},
+  "light": {"base": 80, "per_lantern": 22}
+}

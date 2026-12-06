@@ -1,0 +1,6 @@
+Lantern Run roadmap (updated monthly)
+
+Now (1.3):   level packs, Spanish and Portuguese translations
+Next (1.4):  gamepad support, remappable controls
+Later:       level editor, a second enemy type
+Not planned: online multiplayer, shooting

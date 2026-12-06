@@ -1,0 +1,14 @@
+Lantern Run - making a dark level fair
+
+Playtests showed that 75% of deaths in level 2 happened on one
+spike bed. Watching testers, I saw they were jumping into the
+dark: the platforms were outside the hero's light.
+
+Instead of making the jumps easier, I moved tuning values into
+a hot-reloadable JSON file and tested light radii with new
+players. Raising the base radius from 80 to 110 pixels halved
+deaths in that section while keeping the jumps themselves.
+
+Lessons: record data before changing anything, watch players
+silently, and fix the cause (visibility), not the symptom
+(difficulty).

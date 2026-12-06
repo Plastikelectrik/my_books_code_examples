@@ -1,0 +1,15 @@
+Title: Hero falls through the brick step in level 2 at low FPS
+
+Version: Lantern Run 1.2.0, Python 3.12.4 (win32),
+pygame-ce 2.5.8, Windows 11
+
+Steps:
+1. Start level 2 with the laptop on battery saver (~25 FPS).
+2. Run right to the brick step at column 46.
+3. Jump onto the step while holding Right.
+
+Expected: the hero lands on the step.
+Actual: about one time in three, the hero sinks into the step
+and falls through the floor.
+
+Notes: never happens at 60 FPS. Screenshot attached.

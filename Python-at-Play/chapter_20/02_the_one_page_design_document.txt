@@ -1,0 +1,12 @@
+LANTERN RUN - one-page design
+
+Pitch:      A short platformer about pushing back the dark.
+Player:     Casual players; a run takes 1-3 minutes.
+Core loop:  Run, jump, avoid danger, collect lanterns.
+Feelings:   Nervous at first, brave by the end.
+Win:        Collect every lantern, then reach the door.
+Lose:       Lose three lives to spikes, pits, or slimes.
+Hook:       Each lantern widens your light.
+Controls:   Arrows/WASD to move; Space/W/Up to jump.
+Scope:      3 levels, 1 enemy type, 1 collectible.
+Not doing:  Shooting, inventory, story cutscenes.

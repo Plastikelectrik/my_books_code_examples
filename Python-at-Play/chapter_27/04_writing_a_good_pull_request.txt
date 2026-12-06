@@ -1,0 +1,11 @@
+Add level 3: slimes beneath platforms
+
+Fixes #31.
+
+- New file assets/levels/level3.txt (CC0, my own design).
+- Teach/test/twist: slimes below a single platform, then two
+  platforms, then platforms over a slime and spikes.
+- Passes check_level.py; all tests pass.
+- Played through 10 times; best time 52 s.
+
+Screenshot of the twist section attached.

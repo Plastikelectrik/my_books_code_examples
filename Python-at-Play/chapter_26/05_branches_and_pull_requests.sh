@@ -1,0 +1,3 @@
+git switch -c brighter-start          # create a branch and switch
+# ... edit, test, commit ...
+git push -u origin brighter-start

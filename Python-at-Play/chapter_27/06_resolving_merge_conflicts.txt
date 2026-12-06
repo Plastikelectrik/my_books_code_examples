@@ -1,0 +1,5 @@
+<<<<<<< HEAD
+BASE_LIGHT, LIGHT_PER_LANTERN = 110, 22
+=======
+BASE_LIGHT, LIGHT_PER_LANTERN = 80, 26
+>>>>>>> brighter-lanterns

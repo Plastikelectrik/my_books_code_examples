@@ -1,0 +1,3 @@
+python -m pytest -q
+.....................                                    [100%]
+21 passed in 0.87s

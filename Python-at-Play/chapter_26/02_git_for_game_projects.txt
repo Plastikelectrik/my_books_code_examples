@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Packaging (Chapter 24)
+build/
+dist/
+release/
+*.spec
+web.zip
+
+# Development files
+profile.out
+playtest_events.csv
+tuning.json
+.pytest_cache/
+
+# Operating system clutter
+.DS_Store
+Thumbs.db

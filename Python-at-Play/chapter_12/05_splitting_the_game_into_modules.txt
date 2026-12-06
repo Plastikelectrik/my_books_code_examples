@@ -1,0 +1,5 @@
+my-games/
+    assets/
+    ui.py                  # from Chapter 11
+    courier_objects.py     # sound manager and sprites
+    star_courier.py        # scenes and the main game

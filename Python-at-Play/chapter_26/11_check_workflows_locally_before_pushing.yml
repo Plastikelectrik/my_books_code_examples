@@ -1,0 +1,16 @@
+import yaml          # python -m pip install pyyaml
+
+text = """
+name: Tests
+on:
+  pull_request:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python -m pytest
+"""
+workflow = yaml.safe_load(text)
+for name, job in workflow["jobs"].items():
+    print(name, "->", len(job["steps"]), "steps on", job["runs-on"])

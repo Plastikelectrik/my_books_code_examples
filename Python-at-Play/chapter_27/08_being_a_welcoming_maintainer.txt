@@ -1,0 +1,12 @@
+Thank you so much for level 3, Mira! The slimes beneath the
+platforms are a great idea, and the twist section made us
+laugh out loud.
+
+To merge it, we need two changes:
+1. Could you move the player.py renames to a separate PR?
+   Mixing them with a level makes both harder to review.
+2. Our CI flags trailing spaces; running `ruff format .`
+   fixes them automatically.
+
+Our CONTRIBUTING.md (just updated!) explains both. Happy to
+help if anything is unclear.

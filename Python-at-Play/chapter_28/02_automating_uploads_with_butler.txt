@@ -1,0 +1,19 @@
+  itch:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: downloads
+      - name: Upload to itch.io
+        env:
+          BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
+        run: |
+          BROTH=https://broth.itch.zone/butler/linux-amd64
+          curl -Lo butler.zip "$BROTH/LATEST/archive/default"
+          unzip butler.zip && chmod +x butler
+          VERSION="${GITHUB_REF_NAME#v}"
+          for os in ubuntu windows macos; do
+            ./butler push downloads/build-$os-latest/*.zip \
+              "lantern-pixel/lantern-run:$os" --userversion "$VERSION"
+          done

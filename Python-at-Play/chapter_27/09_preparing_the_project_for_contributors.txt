@@ -1,0 +1,32 @@
+# Contributing to Lantern Run
+
+Thank you for helping! All contributions are welcome: bug
+reports, fixes, levels, art, sounds, documentation, and ideas.
+
+## Quick start
+1. Fork and clone the repository.
+2. python -m pip install -e ".[dev]"
+3. python -m pytest   (all tests should pass)
+4. python main.py     (the game should run)
+
+## Making changes
+- Open an issue first for anything bigger than a small fix.
+- One change per pull request, on its own branch.
+- Run `ruff format .` and `python -m pytest` before pushing.
+- Add or update tests for code changes.
+
+## Levels
+- Levels are text files in assets/levels; see Chapter 20 rules.
+- python check_level.py must report 0 problems.
+- Describe what your level teaches, tests, and twists.
+
+## Art and sound
+- Only CC0, CC BY, or CC BY-SA work, original or properly
+  credited. Add every file to assets/CREDITS.md.
+
+## Licensing
+By contributing, you agree that code is released under the
+MIT license and assets under the license you list in CREDITS.
+
+## Conduct
+Be kind. See CODE_OF_CONDUCT.md.

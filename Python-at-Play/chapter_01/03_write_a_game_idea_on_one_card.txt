@@ -1,0 +1,7 @@
+TITLE:       Lantern Run
+ONE LINE:    Carry a lantern home through a dark forest.
+CORE LOOP:   run -> jump -> avoid slimes -> collect lanterns
+GOAL:        reach the exit of each level
+CHALLENGE:   gaps, spikes, slimes, a timer
+FEEDBACK:    light grows with each lantern collected
+SCOPE:       3 levels, 1 enemy type, 1 power-up

@@ -1,0 +1,5 @@
+# pyproject.toml of the pixel-ui repository
+[project]
+name = "pixel-ui"
+version = "0.3.0"
+dependencies = ["pygame-ce>=2.5"]
