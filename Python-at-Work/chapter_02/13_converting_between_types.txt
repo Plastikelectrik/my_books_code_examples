@@ -1,0 +1,5 @@
+>>> int("12 pallets")
+Traceback (most recent call last):
+  ...
+ValueError: invalid literal for int() with base 10:
+'12 pallets'

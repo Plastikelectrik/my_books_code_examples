@@ -1,0 +1,8 @@
+>>> type(340)
+<class 'int'>
+>>> type(1280.50)
+<class 'float'>
+>>> type("Warehouse B")
+<class 'str'>
+>>> type(True)
+<class 'bool'>

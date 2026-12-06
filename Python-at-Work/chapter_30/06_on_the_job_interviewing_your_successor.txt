@@ -1,0 +1,15 @@
+Brightline junior developer task (3-4 hours)
+
+You receive deliveries.csv (one row per delivery: id,
+depot, promised, delivered). Build a small Python tool that:
+
+1. Reads the file, reporting invalid rows by line number.
+2. Calculates the on-time rate per depot.
+3. Writes the results to a CSV or Excel file.
+4. Can be run from the command line with options.
+
+We will look at: correctness, readability, error handling,
+tests, and your README (setup, assumptions, what you would
+do with more time). Please commit your work to a Git
+repository as you go. Clever tricks are not required;
+clear, careful work is.

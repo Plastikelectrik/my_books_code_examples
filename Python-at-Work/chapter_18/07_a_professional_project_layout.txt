@@ -1,0 +1,13 @@
+invoice-bot/
+    pyproject.toml
+    README.md
+    .gitignore
+    src/
+        invoice_bot/
+            __init__.py
+            money.py
+            invoices.py
+            cli.py
+    tests/
+        test_money.py
+        test_invoices.py

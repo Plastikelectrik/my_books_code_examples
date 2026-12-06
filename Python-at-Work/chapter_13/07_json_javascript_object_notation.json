@@ -1,0 +1,9 @@
+{
+  "route": "LDS-07",
+  "driver": "Sam",
+  "stops": [
+    {"postcode": "LS1 4DY", "parcels": 3},
+    {"postcode": "LS6 3QG", "parcels": 1}
+  ],
+  "completed": false
+}

@@ -1,0 +1,6 @@
+>>> stock = 105
+>>> stock > 100
+True
+>>> stock == 0
+False
+>>> is_urgent = False

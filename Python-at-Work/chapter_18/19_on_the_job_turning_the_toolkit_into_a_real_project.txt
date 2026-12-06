@@ -1,0 +1,11 @@
+# brightline-tools
+
+Shared helpers for Brightline scripts.
+
+## Setup
+    python -m venv .venv
+    source .venv/bin/activate
+    python -m pip install -e ".[dev]"
+
+## Commands
+    bl-money 1234.5   ->   $1,234.50

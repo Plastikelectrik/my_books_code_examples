@@ -1,0 +1,5 @@
+<<<<<<< HEAD
+VAT_RATE = Decimal("0.21")
+=======
+VAT_RATE = Decimal("0.20")
+>>>>>>> feature/uk-rates

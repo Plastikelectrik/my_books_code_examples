@@ -1,0 +1,8 @@
+>>> int("340") + 10
+350
+>>> float("1280.50")
+1280.5
+>>> str(340) + " pallets"
+'340 pallets'
+>>> bool(0), bool(5), bool(""), bool("hi")
+(False, True, False, True)

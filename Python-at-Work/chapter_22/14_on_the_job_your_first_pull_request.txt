@@ -1,0 +1,6 @@
+Add currency symbol option to format_money
+
+Why: finance needs invoices in EUR for the Rotterdam depot.
+What: new `symbol` parameter (default "$"), unchanged
+behavior for existing callers.
+Tests: two new cases in tests/test_money.py; all 31 pass.

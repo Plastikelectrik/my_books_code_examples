@@ -1,0 +1,4 @@
+>>> "340" + 10
+Traceback (most recent call last):
+  ...
+TypeError: can only concatenate str (not "int") to str

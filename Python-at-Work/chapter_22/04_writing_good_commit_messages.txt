@@ -1,0 +1,5 @@
+Round VAT per invoice instead of per line
+
+Finance confirmed that VAT must be rounded once on the
+invoice total (ticket FIN-482). Per-line rounding caused
+differences of up to 3 cents on large orders.
