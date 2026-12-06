@@ -1,0 +1,3 @@
+# Confirm the client is actually storing and resending the
+# conversation_id from the previous response — check the request
+# body being sent, not just the backend code.

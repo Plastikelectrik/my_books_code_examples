@@ -1,0 +1,6 @@
+# In your /api/chat request body:
+{
+  "model": "llama3.1:8b",
+  "messages": [...],
+  "keep_alive": "30m"
+}

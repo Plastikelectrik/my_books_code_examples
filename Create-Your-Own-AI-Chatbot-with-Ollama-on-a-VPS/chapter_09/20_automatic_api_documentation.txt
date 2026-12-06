@@ -1,0 +1,4 @@
+# With uvicorn running, visit in a browser (through the SSH tunnel
+# from Chapter 7, or later through Nginx from Chapter 12):
+# http://localhost:8000/docs   — interactive Swagger UI
+# http://localhost:8000/redoc  — alternative read-only reference view

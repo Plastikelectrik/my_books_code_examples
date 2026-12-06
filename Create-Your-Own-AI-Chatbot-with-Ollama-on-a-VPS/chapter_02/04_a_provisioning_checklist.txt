@@ -1,0 +1,10 @@
+# VPS Provisioning Checklist
+# [ ] Account created, payment method added
+# [ ] Ubuntu 24.04 (or 22.04) LTS image selected
+# [ ] At least 8 GB RAM, 2+ vCPUs, "General Purpose" plan tier
+# [ ] Region chosen for latency or data-residency reasons
+# [ ] SSH key authentication selected (not password)
+# [ ] Clear hostname set (e.g. ollama-chatbot)
+# [ ] Public IP address recorded
+# [ ] ping -c 4 YOUR_SERVER_IP succeeds
+# [ ] ssh root@YOUR_SERVER_IP succeeds

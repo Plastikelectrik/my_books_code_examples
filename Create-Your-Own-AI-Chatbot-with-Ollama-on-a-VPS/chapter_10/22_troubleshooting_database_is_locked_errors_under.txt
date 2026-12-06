@@ -1,0 +1,4 @@
+# SQLite handles moderate concurrency but not heavy simultaneous
+# writes. For this book’s single-user project this is rare; if it
+# happens, confirm connections are being closed via the
+# contextmanager and not left open elsewhere in the code.

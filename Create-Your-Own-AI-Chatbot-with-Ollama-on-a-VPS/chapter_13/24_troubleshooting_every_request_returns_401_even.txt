@@ -1,0 +1,3 @@
+# Confirm the header format exactly matches "Bearer <token>"
+# with a single space, and that SECRET_KEY hasn’t changed
+# (e.g. from a server restart) since the token was issued.

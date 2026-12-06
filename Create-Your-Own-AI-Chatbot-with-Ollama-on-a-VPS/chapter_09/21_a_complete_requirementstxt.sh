@@ -1,0 +1,10 @@
+fastapi
+uvicorn[standard]
+requests
+python-multipart
+passlib[bcrypt]
+python-jose[cryptography]
+pypdf
+python-docx
+pytest
+httpx

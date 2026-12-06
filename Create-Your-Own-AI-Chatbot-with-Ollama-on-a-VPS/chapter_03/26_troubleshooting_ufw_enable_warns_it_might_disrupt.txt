@@ -1,0 +1,3 @@
+# This is expected — it’s confirming OpenSSH is allowed before
+# enabling. Since you already ran "ufw allow OpenSSH" first, it’s
+# safe to confirm with y.

@@ -1,0 +1,10 @@
+{
+  "model": "llama3.1:8b",
+  "response": "The sky appears blue because of a phenomenon called
+  Rayleigh scattering, where shorter blue wavelengths of sunlight
+  are scattered more than other colors by gas molecules in the
+  atmosphere.",
+  "done": true,
+  "total_duration": 4821035000,
+  "eval_count": 34
+}

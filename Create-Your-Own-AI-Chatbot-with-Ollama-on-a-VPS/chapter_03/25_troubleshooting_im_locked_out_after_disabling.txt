@@ -1,0 +1,3 @@
+# Use your provider’s browser-based console (available in the
+# dashboard) to log in locally and re-check sshd_config, or
+# re-add your public key via the console if it was never copied.

@@ -1,0 +1,3 @@
+ollama run llama3.1:8b
+>>> /set parameter temperature 0.3
+>>> /set parameter top_p 0.9

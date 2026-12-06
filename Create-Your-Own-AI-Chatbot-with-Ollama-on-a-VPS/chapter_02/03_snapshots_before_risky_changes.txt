@@ -1,0 +1,4 @@
+# Typically triggered from the provider dashboard rather than the CLI;
+# check your specific provider’s documentation for the exact steps.
+# As a rule of thumb: snapshot before, verify the change works,
+# delete the snapshot once confident — old snapshots cost ongoing storage fees.

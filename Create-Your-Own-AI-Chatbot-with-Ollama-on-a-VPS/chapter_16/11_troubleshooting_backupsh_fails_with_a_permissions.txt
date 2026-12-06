@@ -1,0 +1,3 @@
+# Confirm the chatops user has sudo access for the specific cp
+# commands, or run those two lines with sudo explicitly rather
+# than relying on cron’s environment having sudo pre-authorized.

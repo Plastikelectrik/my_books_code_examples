@@ -1,0 +1,5 @@
+ollama run llama3.1:8b
+>>> /set system You are a concise Linux server administration assistant. Prefer short, direct answers with example commands.
+>>> How do I check disk space?
+Use df -h to see disk usage in human-readable form, or
+du -sh /path/to/dir for a specific directory’s total size.

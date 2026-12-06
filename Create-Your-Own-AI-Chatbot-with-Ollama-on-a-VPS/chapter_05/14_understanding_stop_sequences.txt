@@ -1,0 +1,5 @@
+ollama run llama3.1:8b
+>>> /set parameter stop "User:"
+# The model will now stop generating as soon as it produces the
+# literal text "User:", useful when building prompts that include
+# example dialogue the model might otherwise try to continue

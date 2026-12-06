@@ -1,0 +1,10 @@
+{
+  "model": "llama3.1:8b",
+  "message": {
+    "role": "assistant",
+    "content": "Commercial VPS offerings emerged in the early 2000s,
+    with several hosting companies introducing virtualization-based
+    server products around 2001–2003."
+  },
+  "done": true
+}

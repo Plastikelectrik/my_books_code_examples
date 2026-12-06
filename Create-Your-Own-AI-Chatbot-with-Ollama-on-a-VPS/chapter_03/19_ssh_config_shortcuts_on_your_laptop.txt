@@ -1,0 +1,5 @@
+# ~/.ssh/config on your laptop
+Host chatbot
+    HostName YOUR_SERVER_IP
+    User chatops
+    IdentityFile ~/.ssh/id_ed25519

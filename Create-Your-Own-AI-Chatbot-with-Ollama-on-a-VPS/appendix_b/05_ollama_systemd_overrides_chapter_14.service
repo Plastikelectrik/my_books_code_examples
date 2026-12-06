@@ -1,0 +1,5 @@
+[Service]
+Environment="OLLAMA_NUM_PARALLEL=2"
+Environment="OLLAMA_MAX_LOADED_MODELS=1"
+Environment="OLLAMA_NUM_THREADS=2"
+MemoryMax=6G

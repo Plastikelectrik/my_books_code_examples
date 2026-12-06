@@ -1,0 +1,1 @@
+ping -c 4 YOUR_SERVER_IP

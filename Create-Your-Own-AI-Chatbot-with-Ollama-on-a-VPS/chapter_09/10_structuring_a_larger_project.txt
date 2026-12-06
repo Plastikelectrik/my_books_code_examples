@@ -1,0 +1,11 @@
+chatbot/
+├── venv/
+├── main.py           # FastAPI app and route definitions only
+├── db.py             # database access (Chapter 10)
+├── auth.py           # authentication logic (Chapter 13)
+├── rag.py            # retrieval logic (Chapter 11)
+├── chunking.py       # document chunking helper (Chapter 11)
+├── schema.sql        # database schema
+├── static/
+│   └── index.html
+└── chatbot.db        # created automatically on first run

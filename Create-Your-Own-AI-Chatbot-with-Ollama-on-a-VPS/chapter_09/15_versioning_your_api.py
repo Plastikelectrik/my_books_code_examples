@@ -1,0 +1,3 @@
+@app.post("/v1/chat")
+def chat(req: ChatRequest):
+    ...

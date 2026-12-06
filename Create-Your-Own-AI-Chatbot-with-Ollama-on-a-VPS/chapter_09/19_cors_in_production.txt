@@ -1,0 +1,6 @@
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["https://chat.yourdomain.com"],
+    allow_methods=["GET", "POST"],
+    allow_headers=["Authorization", "Content-Type"],
+)

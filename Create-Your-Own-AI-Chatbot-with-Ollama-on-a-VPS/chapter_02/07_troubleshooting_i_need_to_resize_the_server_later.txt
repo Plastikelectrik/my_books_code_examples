@@ -1,0 +1,4 @@
+# Most providers support a live resize from their dashboard:
+# 1. Power off the server from the dashboard
+# 2. Choose "Resize" and select a larger plan
+# 3. Power the server back on — your data and configuration are preserved

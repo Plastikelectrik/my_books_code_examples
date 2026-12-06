@@ -1,0 +1,7 @@
+>>> Explain what a VPS is in two sentences.
+A VPS, or Virtual Private Server, is a virtualized computing
+environment that simulates a dedicated physical server while
+actually sharing hardware resources with other virtual servers
+on the same physical machine. It gives users root-level access
+and full control over their operating system and installed
+software, unlike shared hosting.

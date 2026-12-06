@@ -1,0 +1,2 @@
+ping -c 4 YOUR_SERVER_IP
+ssh root@YOUR_SERVER_IP

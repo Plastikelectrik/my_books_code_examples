@@ -1,0 +1,2 @@
+-- Add to schema.sql
+ALTER TABLE messages ADD COLUMN pinned INTEGER NOT NULL DEFAULT 0;

@@ -1,0 +1,5 @@
+/show info        # model details, same as "ollama show" from the CLI
+/clear            # wipe the current session's conversation history
+/save my-session  # save the current conversation for later
+/load my-session  # resume a previously saved conversation
+/bye              # exit

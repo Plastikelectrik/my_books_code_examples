@@ -1,0 +1,5 @@
+# Ask three questions:
+# 1. Is any of the data sensitive (client, medical, financial, personal)?
+# 2. Is usage heavy/constant rather than occasional?
+# 3. Do I want to learn how the full stack works end to end?
+# Two or more "yes" answers make self-hosting the stronger choice.

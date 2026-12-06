@@ -1,0 +1,7 @@
+{"response":"1","done":false}
+{"response":",","done":false}
+{"response":" 2","done":false}
+{"response":",","done":false}
+{"response":" 3","done":false}
+...
+{"response":"","done":true,"total_duration":2103552000,"eval_count":18}

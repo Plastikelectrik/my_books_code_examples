@@ -1,0 +1,4 @@
+# staging.yourdomain.com → 127.0.0.1:8001 (a second uvicorn instance)
+# Add a second A record, a second Nginx server block, and a second
+# certbot certificate following the same pattern as this chapter’s
+# main configuration, just with a different port and subdomain.

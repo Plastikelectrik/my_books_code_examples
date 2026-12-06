@@ -1,0 +1,7 @@
+/home/chatops/health.log {
+    weekly
+    rotate 8
+    compress
+    missingok
+    notifempty
+}

@@ -1,0 +1,4 @@
+# SECRET_KEY is being regenerated in code instead of read from
+# an environment variable. Set it once as CHATBOT_SECRET_KEY and
+# read it with os.environ instead of secrets.token_hex() at
+# import time.
