@@ -1,0 +1,13 @@
+{"fn": "normalize", "args": [""]}
+{"fn": "normalize", "args": [" \u00a0\t\n"]}
+{"fn": "normalize", "args": ["İstanbul"]}
+{"fn": "normalize", "args": ["ıi Iİ"]}
+{"fn": "normalize", "args": ["straße"]}
+{"fn": "normalize", "args": ["ΣΑΣ σας"]}
+{"fn": "normalize", "args": ["café"]}
+{"fn": "normalize", "args": ["cafe\u0301"]}
+{"fn": "normalize", "args": ["👍🏽👨‍👩‍👧"]}
+{"fn": "normalize", "args": ["١٢٣ １２３ 𝟏𝟐𝟑"]}
+{"fn": "normalize", "args": ["\u212a \u017f \ufb01"]}
+{"fn": "normalize", "args": ["a\u2028b\u2029c"]}
+{"fn": "normalize", "args": ["\ufeffBOM"]}

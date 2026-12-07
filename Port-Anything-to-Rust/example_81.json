@@ -1,0 +1,2 @@
+{"fn": "invoice_total", "when": "int-beyond-i64",
+ "reason": "Invoices never exceed 9.2e18 cents"}

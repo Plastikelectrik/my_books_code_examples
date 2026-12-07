@@ -1,0 +1,3 @@
+{"fn": "page_count", "args": [-5, 10],
+ "actual": 0,
+ "reason": "Negative totals clamp to 0 (issue 214)"}

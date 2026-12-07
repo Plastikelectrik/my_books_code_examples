@@ -1,0 +1,18 @@
+# Book: Port Anything to Rust — Example 142
+name: rust-ports
+on: [push, pull_request]
+jobs:
+  ports:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - uses: dtolnay/rust-toolchain@stable
+      - run: npm install -g rust-anything
+      - run: rust-anything map --check .
+      - run: |
+          for c in rust/*-rs; do
+            rust-anything gate "$c" || exit 1
+          done

@@ -1,0 +1,4 @@
+{"fn": "slug_title", "args": ["Cien años"],
+ "kwargs": {"sep": "_"}}
+{"fn": "paginate", "args": [[1, 2, 3, 4, 5]],
+ "kwargs": {"per_page": 2, "page": 3}}

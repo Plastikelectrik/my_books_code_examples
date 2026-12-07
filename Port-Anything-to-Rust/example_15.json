@@ -1,0 +1,4 @@
+{"fn": "chunk", "args": [[1, 2, 3], 2],
+ "ok": [[1, 2], [3]]}
+{"fn": "chunk", "args": [[], -2],
+ "error": "ValueError: size must be positive"}

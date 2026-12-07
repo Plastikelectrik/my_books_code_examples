@@ -1,0 +1,10 @@
+# Book: Port Anything to Rust — Example 143
+- run: |
+    cargo build --release \
+      --manifest-path rust/app/Cargo.toml
+- run: |
+    rust-anything app replay . \
+      --build rust/app/target/release/textkit
+- run: |
+    git diff --exit-code \
+      rust/app-cases/replay-report.md

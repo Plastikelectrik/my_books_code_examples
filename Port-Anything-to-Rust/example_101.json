@@ -1,0 +1,7 @@
+{"name": "upper-basic", "args": ["upper", "hello"]}
+{"name": "upper-stdin", "args": ["upper"],
+ "stdin": "straße\n"}
+{"name": "count-file", "args": ["count", "a.txt"],
+ "files": {"a.txt": "one two\nthree\n"}}
+{"name": "no-color", "args": ["list"],
+ "env": {"NO_COLOR": "1"}}

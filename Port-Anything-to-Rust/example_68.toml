@@ -1,0 +1,7 @@
+# Book: Port Anything to Rust — Example 68
+[[size]]
+adr = "ADR-004"
+date = "2026-12-02"
+reason = "re-implements html.parser and bs4's tree"
+unit = "src/scrape.py"
+max = 6

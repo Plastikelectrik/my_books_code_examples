@@ -1,0 +1,5 @@
+# Book: Port Anything to Rust — Example 121
+bin.name = "pricecalc"
+args = ["tax", "1999", "2100"]
+status.code = 0
+fs.sandbox = true

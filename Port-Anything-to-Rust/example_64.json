@@ -1,0 +1,12 @@
+{"comparison": "exact", "matched": 387, "total": 410,
+ "distinct": [
+  {"id": "41c0", "fn": "formatPrice", "count": 17,
+   "at": "return", "kind": "text",
+   "first": {"args": [1e21, "EUR"],
+             "expected": "1e+21 EUR",
+             "actual": "1000000000000000000000 EUR"}},
+  {"id": "9a2e", "fn": "formatPrice", "count": 6,
+   "at": "throw", "kind": "class",
+   "first": {"args": [NaN, "EUR"],
+             "expected": "RangeError",
+             "actual": "Error"}}]}
