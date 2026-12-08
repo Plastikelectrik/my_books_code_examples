@@ -1,0 +1,26 @@
+# Book: Claude Code for DevOps — Example 136
+  drift:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      pull-requests: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v6
+      - run: python3 scripts/runbook_lint.py || true
+      - uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          prompt: |
+            For each file in docs/runbooks, check that
+            commands, namespaces, alert names, metric
+            names and dashboards match the current
+            repository (charts/, observability/,
+            .claude/skills/). Fix outdated details on
+            a branch docs/runbook-drift and open one
+            PR listing every change and why.
+          claude_args: >-
+            --max-turns 60
+            --allowedTools "Read" "Edit" "Glob" "Grep"
+            "Bash(git *)" "Bash(gh pr create *)"

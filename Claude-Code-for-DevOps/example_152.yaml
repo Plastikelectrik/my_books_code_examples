@@ -1,0 +1,27 @@
+# Book: Claude Code for DevOps — Example 152
+receivers:
+  otlp:
+    protocols:
+      grpc:
+        endpoint: 0.0.0.0:4317
+processors:
+  batch: {}
+  attributes/drop-pii:
+    actions:
+      - key: user.email
+        action: delete
+exporters:
+  prometheus:
+    endpoint: 0.0.0.0:8889
+  otlphttp/logs:
+    endpoint: http://loki.observability:3100/otlp
+service:
+  pipelines:
+    metrics:
+      receivers: [otlp]
+      processors: [attributes/drop-pii, batch]
+      exporters: [prometheus]
+    logs:
+      receivers: [otlp]
+      processors: [attributes/drop-pii, batch]
+      exporters: [otlphttp/logs]

@@ -1,0 +1,28 @@
+# Book: Claude Code for DevOps — Example 69
+name: Nightly image audit
+on:
+  schedule:
+    - cron: "30 4 * * 1-5"
+  workflow_dispatch:
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      issues: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v6
+      - uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          prompt: |
+            /image-audit
+            If there are BLOCKER or MAJOR findings, open
+            or update the issue titled "Image audit" with
+            the table. Otherwise do nothing.
+          claude_args: >-
+            --model haiku --max-turns 20
+            --allowedTools "Bash(gh issue *)"

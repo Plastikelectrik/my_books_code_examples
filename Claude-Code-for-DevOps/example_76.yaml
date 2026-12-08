@@ -1,0 +1,13 @@
+# Book: Claude Code for DevOps — Example 76
+name: Explain CI failure
+on:
+  workflow_run:
+    workflows: ["CI"]
+    types: [completed]
+jobs:
+  explain:
+    if: >-
+      github.event.workflow_run.conclusion
+      == 'failure'
+    uses: lumen/ci-shared/.github/workflows/explain.yml@v3
+    secrets: inherit

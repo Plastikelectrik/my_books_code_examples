@@ -1,0 +1,20 @@
+{
+  "env": {
+    "TF_IN_AUTOMATION": "1",
+    "KUBECONFIG": "./.kube/staging.yaml"
+  },
+  "permissions": {
+    "allow": [
+      "Bash(make lint)",
+      "Bash(make test *)",
+      "Bash(helm lint *)",
+      "Bash(helm template *)",
+      "Bash(terraform plan *)"
+    ],
+    "deny": [
+      "Edit(/infra/prod/**)",
+      "Read(/secrets/**)",
+      "Bash(kubectl * --context prod*)"
+    ]
+  }
+}

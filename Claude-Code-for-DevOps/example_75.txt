@@ -1,0 +1,20 @@
+stage('Explain failure') {
+  when {
+    expression {
+      currentBuild.currentResult == 'FAILURE'
+    }
+  }
+  steps {
+    withCredentials([string(
+        credentialsId: 'anthropic',
+        variable: 'ANTHROPIC_API_KEY')]) {
+      sh '''
+        tail -n 400 build.log | claude --bare -p \
+          "Explain the root cause and the fix." \
+          --permission-mode dontAsk \
+          --max-turns 5 > explanation.md
+      '''
+    }
+    archiveArtifacts artifacts: 'explanation.md'
+  }
+}

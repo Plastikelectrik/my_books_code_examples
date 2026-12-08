@@ -1,0 +1,8 @@
+# Book: Claude Code for DevOps — Example 144
+# Vulnerable: title is interpolated into the script
+- run: echo "Processing ${{ github.event.issue.title }}"
+
+# Fixed: pass through env, reference as a variable
+- env:
+    TITLE: ${{ github.event.issue.title }}
+  run: echo "Processing $TITLE"

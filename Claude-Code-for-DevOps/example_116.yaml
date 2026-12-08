@@ -1,0 +1,18 @@
+# Book: Claude Code for DevOps — Example 116
+- name: Verify node_exporter
+  hosts: all
+  gather_facts: false
+  tasks:
+    - name: Service is running and enabled
+      ansible.builtin.systemd:
+        name: node_exporter
+      register: svc
+    - name: Assert service state
+      ansible.builtin.assert:
+        that:
+          - svc.status.ActiveState == "active"
+          - svc.status.UnitFileState == "enabled"
+    - name: Metrics endpoint responds
+      ansible.builtin.uri:
+        url: http://127.0.0.1:9100/metrics
+        return_content: false

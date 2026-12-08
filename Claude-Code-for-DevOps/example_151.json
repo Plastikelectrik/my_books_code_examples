@@ -1,0 +1,21 @@
+{
+  "name": "lumen-internal",
+  "owner": { "name": "Lumen Platform Team" },
+  "plugins": [
+    {
+      "name": "lumen-ops",
+      "source": "./plugins/lumen-ops",
+      "description": "Ops skills, reviewers, hooks"
+    },
+    {
+      "name": "lumen-sec",
+      "source": "./plugins/lumen-sec",
+      "description": "Security reviewer, scanners"
+    },
+    {
+      "name": "lumen-incident",
+      "source": "./plugins/lumen-incident",
+      "description": "Incident and postmortem skills"
+    }
+  ]
+}

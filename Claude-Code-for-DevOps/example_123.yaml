@@ -1,0 +1,26 @@
+# Book: Claude Code for DevOps — Example 123
+rule_files:
+  - ../rules/tracking-api.yaml
+evaluation_interval: 1m
+tests:
+  - interval: 1m
+    input_series:
+      - series: 'http_server_requests_total{
+          service="tracking-api", route="/v1/track",
+          status="500"}'
+        values: '0+10x15'
+      - series: 'http_server_requests_total{
+          service="tracking-api", route="/v1/track",
+          status="200"}'
+        values: '0+90x15'
+    alert_rule_test:
+      - eval_time: 4m
+        alertname: TrackingApiHighErrorRate
+        exp_alerts: []
+      - eval_time: 12m
+        alertname: TrackingApiHighErrorRate
+        exp_alerts:
+          - exp_labels:
+              severity: page
+              team: platform
+              route: /v1/track

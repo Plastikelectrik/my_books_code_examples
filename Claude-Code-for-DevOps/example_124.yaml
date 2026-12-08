@@ -1,0 +1,18 @@
+# Book: Claude Code for DevOps — Example 124
+      - alert: TrackingApiErrorBudgetFastBurn
+        expr: |
+          (
+            slo:tracking_errors:ratio1h > (14.4 * 0.001)
+            and
+            slo:tracking_errors:ratio5m > (14.4 * 0.001)
+          )
+          or
+          (
+            slo:tracking_errors:ratio6h > (6 * 0.001)
+            and
+            slo:tracking_errors:ratio30m > (6 * 0.001)
+          )
+        labels:
+          severity: page
+        annotations:
+          summary: "tracking-api burning error budget fast"

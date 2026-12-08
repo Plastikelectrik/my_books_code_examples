@@ -1,0 +1,19 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(ansible-lint *)",
+      "Bash(ansible-inventory *)",
+      "Bash(ansible-playbook --syntax-check *)",
+      "Bash(ansible-playbook --check --diff *)",
+      "Bash(molecule test *)",
+      "Bash(molecule converge *)"
+    ],
+    "deny": [
+      "Bash(ansible-playbook -i inventories/prod*)",
+      "Bash(ansible * -m shell *)",
+      "Bash(ansible * -m command *)",
+      "Bash(ansible-vault *)",
+      "Read(./**/vault*.yml)"
+    ]
+  }
+}

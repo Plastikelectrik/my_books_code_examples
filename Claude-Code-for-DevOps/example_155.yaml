@@ -1,0 +1,11 @@
+# Book: Claude Code for DevOps — Example 155
+on:
+  pull_request:
+    types: [opened, synchronize, ready_for_review]
+    paths:
+      - "infra/**"
+      - "charts/**"
+      - ".github/workflows/**"
+concurrency:
+  group: review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true

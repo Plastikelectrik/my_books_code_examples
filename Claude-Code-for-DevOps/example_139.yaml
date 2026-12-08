@@ -1,0 +1,19 @@
+# Book: Claude Code for DevOps — Example 139
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: tracking-db
+  namespace: tracking
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: ClusterSecretStore
+    name: aws-secrets-manager
+  target:
+    name: tracking-db
+    creationPolicy: Owner
+  data:
+    - secretKey: DATABASE_PASSWORD
+      remoteRef:
+        key: platform/tracking-api/db
+        property: password

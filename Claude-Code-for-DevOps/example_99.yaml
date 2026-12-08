@@ -1,0 +1,31 @@
+# Book: Claude Code for DevOps — Example 99
+suite: tracking-api invariants
+templates:
+  - deployment.yaml
+  - service.yaml
+tests:
+  - it: service selector matches pod labels
+    template: service.yaml
+    asserts:
+      - equal:
+          path: spec.selector.app
+          value: tracking-api
+  - it: pods carry the selector label
+    template: deployment.yaml
+    asserts:
+      - equal:
+          path: spec.template.metadata.labels.app
+          value: tracking-api
+  - it: every container has memory limits
+    template: deployment.yaml
+    asserts:
+      - isNotNull:
+          path: "spec.template.spec.containers[0]\
+            .resources.limits.memory"
+  - it: runs as non-root
+    template: deployment.yaml
+    asserts:
+      - equal:
+          path: "spec.template.spec.securityContext\
+            .runAsNonRoot"
+          value: true

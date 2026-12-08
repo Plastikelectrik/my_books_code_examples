@@ -1,0 +1,15 @@
+{
+  "env": { "KUBECONFIG": "./kubeconfig-lab.yaml" },
+  "permissions": {
+    "allow": [
+      "Bash(kubectl get *)", "Bash(kubectl describe *)",
+      "Bash(kubectl logs *)", "Bash(kubectl top *)",
+      "Bash(helm template *)", "Bash(helm lint *)",
+      "Bash(terraform fmt *)", "Bash(terraform plan *)",
+      "Bash(terraform validate *)", "Bash(terraform init *)"
+    ],
+    "ask": [
+      "Bash(kubectl apply *)", "Bash(kubectl delete *)"
+    ]
+  }
+}

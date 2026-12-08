@@ -1,0 +1,24 @@
+# Book: Claude Code for DevOps — Example 73
+stages:
+  - ai
+
+claude:
+  stage: ai
+  image: node:24-alpine3.21
+  timeout: 30m
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "web"'
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+  variables:
+    GIT_STRATEGY: fetch
+  before_script:
+    - apk add --no-cache git curl bash jq
+    - curl -fsSL https://claude.ai/install.sh | bash
+    - export PATH="$HOME/.local/bin:$PATH"
+  script:
+    - >
+      claude -p
+      "${AI_FLOW_INPUT:-Review this MR}"
+      --permission-mode acceptEdits
+      --allowedTools "Bash(make *) Read Edit Write"
+      --max-turns 30

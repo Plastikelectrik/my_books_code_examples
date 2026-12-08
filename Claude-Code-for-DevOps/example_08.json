@@ -1,0 +1,27 @@
+{
+  "autoUpdatesChannel": "stable",
+  "permissions": {
+    "allow": [
+      "Bash(git status *)",
+      "Bash(git diff *)",
+      "Bash(git log *)",
+      "Bash(kubectl get *)",
+      "Bash(kubectl describe *)",
+      "Bash(terraform fmt *)",
+      "Bash(terraform validate *)"
+    ],
+    "ask": [
+      "Bash(kubectl apply *)",
+      "Bash(kubectl delete *)",
+      "Bash(helm upgrade *)",
+      "Bash(terraform apply *)"
+    ],
+    "deny": [
+      "Read(~/.aws/credentials)",
+      "Read(~/.ssh/**)",
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "Bash(terraform destroy *)"
+    ]
+  }
+}

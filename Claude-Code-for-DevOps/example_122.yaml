@@ -1,0 +1,20 @@
+# Book: Claude Code for DevOps — Example 122
+groups:
+  - name: tracking-api
+    rules:
+      - record: route:tracking_errors:ratio5m
+        expr: |
+          sum by (route) (rate(http_server_requests_total{
+            service="tracking-api",status=~"5.."}[5m]))
+          /
+          sum by (route) (rate(http_server_requests_total{
+            service="tracking-api"}[5m]))
+      - alert: TrackingApiHighErrorRate
+        expr: route:tracking_errors:ratio5m > 0.05
+        for: 5m
+        labels:
+          severity: page
+          team: platform
+        annotations:
+          summary: "{{ $labels.route }} 5xx > 5%"
+          runbook: "https://runbooks.lumen.io/tracking-5xx"

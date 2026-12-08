@@ -1,0 +1,36 @@
+# Book: Claude Code for DevOps — Example 79
+name: Claude PR review
+on:
+  pull_request:
+    types: [opened, synchronize, ready_for_review]
+
+jobs:
+  review:
+    if: github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    concurrency:
+      group: review-${{ github.event.pull_request.number }}
+      cancel-in-progress: true
+    permissions:
+      contents: read
+      pull-requests: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          prompt: |
+            /pr-review
+            Post each BLOCKER and MAJOR finding as an
+            inline comment on the relevant line. Then
+            post one summary comment with counts by
+            severity. Do not repeat earlier comments.
+          claude_args: >-
+           --model sonnet --max-turns 30
+           --allowedTools
+           "mcp__github_inline_comment__create_inline_comment"
+           "Bash(gh pr comment *)"

@@ -1,0 +1,6 @@
+{
+  "name": "lumen-ops",
+  "version": "1.4.0",
+  "description": "Lumen ops skills, agents, hooks",
+  "author": { "name": "Platform Team" }
+}

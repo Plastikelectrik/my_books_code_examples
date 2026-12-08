@@ -1,0 +1,35 @@
+# Book: Claude Code for DevOps — Example 62
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: claude-daily-review
+  namespace: platform-agents
+spec:
+  schedule: "15 6 * * 1-5"
+  concurrencyPolicy: Forbid
+  jobTemplate:
+    spec:
+      activeDeadlineSeconds: 1200
+      template:
+        spec:
+          serviceAccountName: claude-readonly
+          restartPolicy: Never
+          containers:
+            - name: agent
+              image: lumen/claude-ops:1.4.0
+              args:
+                - "--bare"
+                - "-p"
+                - "/daily-review staging"
+                - "--plugin-dir"
+                - "/opt/plugins/lumen-ops"
+                - "--permission-mode"
+                - "dontAsk"
+                - "--max-budget-usd"
+                - "1"
+              env:
+                - name: ANTHROPIC_API_KEY
+                  valueFrom:
+                    secretKeyRef:
+                      name: anthropic
+                      key: api-key

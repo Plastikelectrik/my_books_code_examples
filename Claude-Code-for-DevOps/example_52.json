@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "grafana": {
+      "type": "http",
+      "url": "${GRAFANA_URL:-https://grafana.lumen.io}/mcp",
+      "headers": {
+        "Authorization": "Bearer ${GRAFANA_TOKEN}"
+      }
+    },
+    "platform": {
+      "command": "python3",
+      "args": ["tools/platform_mcp/server.py"],
+      "env": { "PLATFORM_API": "${PLATFORM_API}" }
+    }
+  }
+}

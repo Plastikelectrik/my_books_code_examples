@@ -1,0 +1,34 @@
+# Book: Claude Code for DevOps — Example 93
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: agent-readonly
+rules:
+  - apiGroups: ["", "apps", "batch",
+                "networking.k8s.io", "policy",
+                "autoscaling"]
+    resources: ["pods", "pods/log", "services",
+      "endpoints", "events", "configmaps",
+      "deployments", "replicasets",
+      "statefulsets", "daemonsets", "jobs",
+      "cronjobs", "ingresses", "networkpolicies",
+      "poddisruptionbudgets",
+      "horizontalpodautoscalers", "nodes",
+      "namespaces", "persistentvolumeclaims"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: ["metrics.k8s.io"]
+    resources: ["pods", "nodes"]
+    verbs: ["get", "list"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: agent-readonly
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: agent-readonly
+subjects:
+  - kind: Group
+    name: sso:platform-agents
+    apiGroup: rbac.authorization.k8s.io

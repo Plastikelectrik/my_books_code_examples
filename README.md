@@ -13,6 +13,7 @@ after its number in the book (Example 01 → `example_01.*`).
 | [JavaScript-for-Absolute-Beginners](JavaScript-for-Absolute-Beginners/) | *JavaScript for Absolute Beginners* | JavaScript, HTML, CSS, JSON |
 | [Rust-for-Beginners](Rust-for-Beginners/) | *Rust for Beginners* | Rust, TOML configuration files |
 | [Mastering-REA-STUDIO](Mastering-REA-STUDIO/) | *Mastering REA STUDIO* | Python, shell, PowerShell, C, C#, Kotlin, Java, JavaScript, HTML, ImHex patterns, configuration files |
+| [Claude-Code-for-DevOps](Claude-Code-for-DevOps/) | *Claude Code for DevOps* | shell, YAML, Python, Terraform, JSON, Dockerfile, TypeScript, Makefile |
 
 Each folder contains a `README.md` with setup instructions and the full list of examples.
 

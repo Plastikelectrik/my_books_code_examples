@@ -1,0 +1,45 @@
+# Book: Claude Code for DevOps — Example 68
+name: Explain CI failure
+on:
+  workflow_run:
+    workflows: ["CI"]
+    types: [completed]
+
+jobs:
+  explain:
+    if: >-
+      github.event.workflow_run.conclusion
+      == 'failure'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          fetch-depth: 50
+      - name: Collect failed logs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+        run: |
+          gh run view "$RUN_ID" --log-failed \
+            | tail -n 500 > failed.log
+      - uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          prompt: |
+            Read failed.log (the end of a failed CI run)
+            and the diff against origin/main. Explain the
+            root cause in at most 5 sentences, quote the
+            key error line, and suggest the smallest fix.
+            Post the result as a comment on the PR for
+            commit ${{ github.event.workflow_run.head_sha }}.
+          claude_args: >-
+            --model sonnet --max-turns 15
+            --allowedTools "Read" "Bash(git diff *)"
+            "Bash(gh pr comment *)" "Bash(gh pr list *)"

@@ -1,0 +1,25 @@
+# Book: Claude Code for DevOps — Example 105
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.TF_PLAN_ROLE }}
+          aws-region: eu-west-1
+      - uses: hashicorp/setup-terraform@v3
+      - name: Plan
+        working-directory: infra/live/staging/eks
+        run: |
+          terraform init -input=false
+          terraform plan -input=false -out=tfplan
+          ../../../../scripts/plan-facts.sh tfplan \
+            | tee facts.txt
+      - uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          prompt: |
+            Use the tf-plan-analyst subagent on
+            infra/live/staging/eks/plan.json and
+            facts.txt. Post one PR comment that starts
+            with facts.txt verbatim in a code block,
+            followed by the analyst's report.
+          claude_args: >-
+            --max-turns 25 --allowedTools "Read"
+            "Bash(gh pr comment *)"

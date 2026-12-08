@@ -1,0 +1,20 @@
+{
+  "permissions": {
+    "defaultMode": "dontAsk",
+    "allow": [
+      "Read", "Glob", "Grep",
+      "Bash(git diff *)", "Bash(git log *)",
+      "Bash(make lint)", "Bash(make test *)",
+      "Bash(helm lint *)", "Bash(helm template *)",
+      "Bash(terraform fmt *)",
+      "Bash(terraform validate *)",
+      "Bash(gh pr comment *)", "Bash(gh pr view *)"
+    ],
+    "deny": [
+      "Bash(terraform apply *)",
+      "Bash(kubectl *)",
+      "Bash(curl *)", "Bash(wget *)",
+      "Read(./.env*)", "WebFetch"
+    ]
+  }
+}

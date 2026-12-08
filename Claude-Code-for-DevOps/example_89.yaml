@@ -1,0 +1,23 @@
+# Book: Claude Code for DevOps — Example 89
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_PASSWORD: localdev
+      POSTGRES_DB: tracking
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      retries: 10
+  tracking-api:
+    build: ./services/tracking-api
+    environment:
+      DATABASE_URL: "postgresql://postgres:localdev\
+        @postgres/tracking"
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    read_only: true
+    tmpfs: [/tmp]

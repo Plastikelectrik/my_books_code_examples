@@ -1,0 +1,7 @@
+{
+  "env": {
+    "HTTPS_PROXY": "http://proxy.lumen.io:3128",
+    "NO_PROXY": "localhost,.lumen.io",
+    "NODE_EXTRA_CA_CERTS": "/etc/ssl/lumen-root.pem"
+  }
+}

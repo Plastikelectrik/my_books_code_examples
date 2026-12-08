@@ -1,0 +1,17 @@
+{
+  "sandbox": {
+    "enabled": true,
+    "filesystem": {
+      "allowWrite": ["~/.kube/cache", "/tmp/build"],
+      "denyRead": ["~/.aws/credentials", "~/.ssh"]
+    },
+    "network": {
+      "allowedDomains": [
+        "registry.terraform.io",
+        "*.github.com",
+        "*.eu-west-1.amazonaws.com"
+      ]
+    },
+    "excludedCommands": ["docker compose *"]
+  }
+}

@@ -1,0 +1,25 @@
+# Book: Claude Code for DevOps — Example 176
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: worker
+  namespace: shop
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: worker }
+  template:
+    metadata:
+      labels: { app: worker }
+    spec:
+      containers:
+        - name: worker
+          image: busybox:1.36
+          command: ["sh", "-c"]
+          args:
+            - |
+              : "${QUEUE_URL:?QUEUE_URL is required}"
+              echo "polling $QUEUE_URL"; sleep 3600
+          env:
+            - name: QUEUE_ADDR
+              value: "amqp://queue.shop:5672"

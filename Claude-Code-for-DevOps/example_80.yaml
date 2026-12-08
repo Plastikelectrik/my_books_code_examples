@@ -1,0 +1,23 @@
+# Book: Claude Code for DevOps — Example 80
+      - name: Structured review
+        id: review
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          schema='{"type":"object","properties":{
+            "blockers":{"type":"integer"},
+            "majors":{"type":"integer"},
+            "summary":{"type":"string"}},
+            "required":["blockers","majors","summary"]}'
+          claude -p "/pr-review Return counts only." \
+            --permission-mode dontAsk --max-turns 25 \
+            --output-format json --json-schema "$schema" \
+            | jq '.structured_output' > review.json
+          cat review.json
+      - name: Enforce
+        run: |
+          b="$(jq -r .blockers review.json)"
+          if [ "$b" -gt 0 ]; then
+            echo "::error::$b BLOCKER finding(s)"
+            exit 1
+          fi
