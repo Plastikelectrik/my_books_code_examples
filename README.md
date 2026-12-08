@@ -4,23 +4,80 @@ Code examples for the books by **Oscar Gomez** in the *Robotics & AI Essentials*
 Each book has its own folder, organized by chapter and appendix. Every file is named
 after its number in the book (Example 01 → `example_01.*`).
 
-| Folder | Book | Examples |
-|---|---|---|
-| [Build-Smart-Robots](Build-Smart-Robots/) | *Build Smart Robots* | Python, Arduino, MicroPython, ROS 2 |
-| [Robotics-and-AI-Explained](Robotics-and-AI-Explained/) | *Robotics & AI Explained* | Python |
-| [Raspberry-Pi-Projects-for-the-AI-Age](Raspberry-Pi-Projects-for-the-AI-Age/) | *Raspberry Pi Projects for the AI Age* | Python, shell, configuration files |
-| [Nodejs-for-DevOps-Engineers](Nodejs-for-DevOps-Engineers/) | *Node.js for DevOps Engineers* | JavaScript, TypeScript, JSON, YAML |
-| [JavaScript-for-Absolute-Beginners](JavaScript-for-Absolute-Beginners/) | *JavaScript for Absolute Beginners* | JavaScript, HTML, CSS, JSON |
-| [Rust-for-Beginners](Rust-for-Beginners/) | *Rust for Beginners* | Rust, TOML configuration files |
-| [Mastering-REA-STUDIO](Mastering-REA-STUDIO/) | *Mastering REA STUDIO* | Python, shell, PowerShell, C, C#, Kotlin, Java, JavaScript, HTML, ImHex patterns, configuration files |
-| [Claude-Code-for-DevOps](Claude-Code-for-DevOps/) | *Claude Code for DevOps* | shell, YAML, Python, Terraform, JSON, Dockerfile, TypeScript, Makefile |
-| [Create-Your-Own-AI-Agents-with-Ollama-and-MCP](Create-Your-Own-AI-Agents-with-Ollama-and-MCP/) | *Create Your Own AI Agents with Ollama and MCP* | Python, shell, configuration files, SQL, JSON |
-| [Create-Your-Own-AI-Chatbot-with-Ollama-on-a-VPS](Create-Your-Own-AI-Chatbot-with-Ollama-on-a-VPS/) | *Create Your Own AI Chatbot with Ollama on a VPS* | shell, Python, configuration files, SQL, JavaScript, JSON |
-| [Create-Your-Own-Voice-Assistant-with-Ollama-Whisper-and-Piper](Create-Your-Own-Voice-Assistant-with-Ollama-Whisper-and-Piper/) | *Create Your Own Voice Assistant with Ollama, Whisper and Piper* | Python, shell, JavaScript, HTML, configuration files, SQL |
-| [NOD-AI-Agent-for-Beginners](NOD-AI-Agent-for-Beginners/) | *Nod AI Agent for Beginners* | shell, YAML |
-| [Port-Anything-to-Rust](Port-Anything-to-Rust/) | *Port Anything to Rust* | shell, Rust, JSON, Python, YAML, JavaScript, configuration files, TypeScript, PowerShell, Makefile, Go, C |
-| [Python-at-Play](Python-at-Play/) | *Python at Play* | Python, shell, YAML, configuration files, JSON |
-| [Python-at-Work](Python-at-Work/) | *Python at Work* | Python, shell, configuration files, YAML, JSON |
+<sub>15 books · 3502 code files</sub>
+
+<table>
+<tr>
+<td align="center" valign="top" width="33%">
+<b><a href="Build-Smart-Robots/">Build Smart Robots</a></b><br>
+<sub>Python, Arduino, MicroPython, ROS 2</sub>
+</td>
+<td align="center" valign="top" width="33%">
+<b><a href="Robotics-and-AI-Explained/">Robotics &amp; AI Explained</a></b><br>
+<sub>Python</sub>
+</td>
+<td align="center" valign="top" width="33%">
+<b><a href="Raspberry-Pi-Projects-for-the-AI-Age/">Raspberry Pi Projects for the AI Age</a></b><br>
+<sub>Python, shell, configuration files</sub>
+</td>
+</tr>
+<tr>
+<td align="center" valign="top" width="33%">
+<b><a href="Nodejs-for-DevOps-Engineers/">Node.js for DevOps Engineers</a></b><br>
+<sub>JavaScript, TypeScript, JSON, YAML</sub>
+</td>
+<td align="center" valign="top" width="33%">
+<b><a href="JavaScript-for-Absolute-Beginners/">JavaScript for Absolute Beginners</a></b><br>
+<sub>JavaScript, HTML, CSS, JSON</sub>
+</td>
+<td align="center" valign="top" width="33%">
+<b><a href="Rust-for-Beginners/">Rust for Beginners</a></b><br>
+<sub>Rust, TOML configuration files</sub>
+</td>
+</tr>
+<tr>
+<td align="center" valign="top" width="33%">
+<b><a href="Mastering-REA-STUDIO/">Mastering REA STUDIO</a></b><br>
+<sub>Python, shell, PowerShell, C, C#, Kotlin, Java, JavaScript, HTML, ImHex patterns, configuration files</sub>
+</td>
+<td align="center" valign="top" width="33%">
+<b><a href="Claude-Code-for-DevOps/">Claude Code for DevOps</a></b><br>
+<sub>shell, YAML, Python, Terraform, JSON, Dockerfile, TypeScript, Makefile</sub>
+</td>
+<td align="center" valign="top" width="33%">
+<b><a href="Create-Your-Own-AI-Agents-with-Ollama-and-MCP/">Create Your Own AI Agents with Ollama and MCP</a></b><br>
+<sub>Python, shell, configuration files, SQL, JSON</sub>
+</td>
+</tr>
+<tr>
+<td align="center" valign="top" width="33%">
+<b><a href="Create-Your-Own-AI-Chatbot-with-Ollama-on-a-VPS/">Create Your Own AI Chatbot with Ollama on a VPS</a></b><br>
+<sub>shell, Python, configuration files, SQL, JavaScript, JSON</sub>
+</td>
+<td align="center" valign="top" width="33%">
+<b><a href="Create-Your-Own-Voice-Assistant-with-Ollama-Whisper-and-Piper/">Create Your Own Voice Assistant with Ollama, Whisper and Piper</a></b><br>
+<sub>Python, shell, JavaScript, HTML, configuration files, SQL</sub>
+</td>
+<td align="center" valign="top" width="33%">
+<b><a href="NOD-AI-Agent-for-Beginners/">Nod AI Agent for Beginners</a></b><br>
+<sub>shell, YAML</sub>
+</td>
+</tr>
+<tr>
+<td align="center" valign="top" width="33%">
+<b><a href="Port-Anything-to-Rust/">Port Anything to Rust</a></b><br>
+<sub>shell, Rust, JSON, Python, YAML, JavaScript, configuration files, TypeScript, PowerShell, Makefile, Go, C</sub>
+</td>
+<td align="center" valign="top" width="33%">
+<b><a href="Python-at-Play/">Python at Play</a></b><br>
+<sub>Python, shell, YAML, configuration files, JSON</sub>
+</td>
+<td align="center" valign="top" width="33%">
+<b><a href="Python-at-Work/">Python at Work</a></b><br>
+<sub>Python, shell, configuration files, YAML, JSON</sub>
+</td>
+</tr>
+</table>
 
 Each folder contains a `README.md` with setup instructions and the full list of examples.
 
