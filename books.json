@@ -1,320 +1,263 @@
 {
+  "generatedBy": "BOOKSHELF (Plastikelectrik CMS)",
   "title": "Code Examples — Robotics & AI Essentials",
-  "intro": "Code examples for the books by **Oscar Gomez** in the *Robotics & AI Essentials* series.\nEach book has its own folder, organized by chapter and appendix. Every file is named\nafter its number in the book (Example 01 → `example_01.*`).",
-  "footer": "Each folder contains a `README.md` with setup instructions and the full list of examples.\n\n## License\n\nThe code in this repository is released under the [MIT License](LICENSE).\nThird-party libraries, tools and models used by the examples keep their own licenses;\nsee the licenses appendix of each book.\n\n## Safety\n\nThe examples are provided as is, for learning. Some examples control real hardware\n(motors, power supplies, GPIO pins, cameras, microphones) or network services.\nRead the safety and legal notes in the book before running them.",
   "layout": "grid",
-  "columns": 3,
-  "showStats": true,
+  "order": "manual",
   "books": [
     {
       "folder": "Build-Smart-Robots",
       "title": "Build Smart Robots",
       "subtitle": "",
-      "description": "",
+      "series": "",
+      "hasCode": true,
       "languages": "Python, Arduino, MicroPython, ROS 2",
-      "amazon": "",
       "editions": [
         {
           "lang": "en",
           "title": "",
           "kindle": "",
           "paperback": "",
-          "hardcover": "",
-          "stores": []
+          "hardcover": ""
         }
-      ],
-      "visible": true
+      ]
     },
     {
       "folder": "Robotics-and-AI-Explained",
       "title": "Robotics & AI Explained",
       "subtitle": "",
-      "description": "",
+      "series": "",
+      "hasCode": true,
       "languages": "Python",
-      "amazon": "",
       "editions": [
         {
           "lang": "en",
           "title": "",
           "kindle": "",
           "paperback": "",
-          "hardcover": "",
-          "stores": []
+          "hardcover": ""
         }
-      ],
-      "visible": true
+      ]
     },
     {
       "folder": "Raspberry-Pi-Projects-for-the-AI-Age",
       "title": "Raspberry Pi Projects for the AI Age",
       "subtitle": "",
-      "description": "",
+      "series": "",
+      "hasCode": true,
       "languages": "Python, shell, configuration files",
-      "amazon": "",
       "editions": [
         {
           "lang": "en",
           "title": "",
           "kindle": "",
           "paperback": "",
-          "hardcover": "",
-          "stores": []
+          "hardcover": ""
         }
-      ],
-      "visible": true
+      ]
     },
     {
       "folder": "Nodejs-for-DevOps-Engineers",
       "title": "Node.js for DevOps Engineers",
       "subtitle": "",
-      "description": "",
+      "series": "",
+      "hasCode": true,
       "languages": "JavaScript, TypeScript, JSON, YAML",
-      "amazon": "",
       "editions": [
         {
           "lang": "en",
           "title": "",
           "kindle": "",
           "paperback": "",
-          "hardcover": "",
-          "stores": []
+          "hardcover": ""
         }
-      ],
-      "visible": true
+      ]
     },
     {
       "folder": "JavaScript-for-Absolute-Beginners",
       "title": "JavaScript for Absolute Beginners",
       "subtitle": "",
-      "description": "",
+      "series": "",
+      "hasCode": true,
       "languages": "JavaScript, HTML, CSS, JSON",
-      "amazon": "",
       "editions": [
         {
           "lang": "en",
           "title": "",
           "kindle": "",
           "paperback": "",
-          "hardcover": "",
-          "stores": []
+          "hardcover": ""
         }
-      ],
-      "visible": true
+      ]
     },
     {
       "folder": "Rust-for-Beginners",
       "title": "Rust for Beginners",
       "subtitle": "",
-      "description": "",
+      "series": "",
+      "hasCode": true,
       "languages": "Rust, TOML configuration files",
-      "amazon": "",
       "editions": [
         {
           "lang": "en",
           "title": "",
           "kindle": "",
           "paperback": "",
-          "hardcover": "",
-          "stores": []
+          "hardcover": ""
         }
-      ],
-      "visible": true
+      ]
     },
     {
       "folder": "Mastering-REA-STUDIO",
       "title": "Mastering REA STUDIO",
       "subtitle": "",
-      "description": "",
+      "series": "",
+      "hasCode": true,
       "languages": "Python, shell, PowerShell, C, C#, Kotlin, Java, JavaScript, HTML, ImHex patterns, configuration files",
-      "amazon": "",
       "editions": [
         {
           "lang": "en",
           "title": "",
           "kindle": "",
           "paperback": "",
-          "hardcover": "",
-          "stores": []
+          "hardcover": ""
         }
-      ],
-      "visible": true
+      ]
     },
     {
       "folder": "Claude-Code-for-DevOps",
       "title": "Claude Code for DevOps",
       "subtitle": "",
-      "description": "",
+      "series": "",
+      "hasCode": true,
       "languages": "shell, YAML, Python, Terraform, JSON, Dockerfile, TypeScript, Makefile",
-      "amazon": "",
       "editions": [
         {
           "lang": "en",
           "title": "",
           "kindle": "",
           "paperback": "",
-          "hardcover": "",
-          "stores": []
+          "hardcover": ""
         }
-      ],
-      "visible": true
+      ]
     },
     {
       "folder": "Create-Your-Own-AI-Agents-with-Ollama-and-MCP",
       "title": "Create Your Own AI Agents with Ollama and MCP",
       "subtitle": "",
-      "description": "",
+      "series": "",
+      "hasCode": true,
       "languages": "Python, shell, configuration files, SQL, JSON",
-      "amazon": "",
       "editions": [
         {
           "lang": "en",
           "title": "",
           "kindle": "",
           "paperback": "",
-          "hardcover": "",
-          "stores": []
+          "hardcover": ""
         }
-      ],
-      "visible": true
+      ]
     },
     {
       "folder": "Create-Your-Own-AI-Chatbot-with-Ollama-on-a-VPS",
       "title": "Create Your Own AI Chatbot with Ollama on a VPS",
       "subtitle": "",
-      "description": "",
+      "series": "",
+      "hasCode": true,
       "languages": "shell, Python, configuration files, SQL, JavaScript, JSON",
-      "amazon": "",
       "editions": [
         {
           "lang": "en",
           "title": "",
           "kindle": "",
           "paperback": "",
-          "hardcover": "",
-          "stores": []
+          "hardcover": ""
         }
-      ],
-      "visible": true
+      ]
     },
     {
       "folder": "Create-Your-Own-Voice-Assistant-with-Ollama-Whisper-and-Piper",
       "title": "Create Your Own Voice Assistant with Ollama, Whisper and Piper",
       "subtitle": "",
-      "description": "",
+      "series": "",
+      "hasCode": true,
       "languages": "Python, shell, JavaScript, HTML, configuration files, SQL",
-      "amazon": "",
       "editions": [
         {
           "lang": "en",
           "title": "",
           "kindle": "",
           "paperback": "",
-          "hardcover": "",
-          "stores": []
+          "hardcover": ""
         }
-      ],
-      "visible": true
+      ]
     },
     {
       "folder": "NOD-AI-Agent-for-Beginners",
       "title": "Nod AI Agent for Beginners",
       "subtitle": "",
-      "description": "",
+      "series": "",
+      "hasCode": true,
       "languages": "shell, YAML",
-      "amazon": "",
       "editions": [
         {
           "lang": "en",
           "title": "",
           "kindle": "",
           "paperback": "",
-          "hardcover": "",
-          "stores": []
+          "hardcover": ""
         }
-      ],
-      "visible": true
+      ]
     },
     {
       "folder": "Port-Anything-to-Rust",
       "title": "Port Anything to Rust",
       "subtitle": "",
-      "description": "",
+      "series": "",
+      "hasCode": true,
       "languages": "shell, Rust, JSON, Python, YAML, JavaScript, configuration files, TypeScript, PowerShell, Makefile, Go, C",
-      "amazon": "",
       "editions": [
         {
           "lang": "en",
           "title": "",
           "kindle": "",
           "paperback": "",
-          "hardcover": "",
-          "stores": []
+          "hardcover": ""
         }
-      ],
-      "visible": true
+      ]
     },
     {
       "folder": "Python-at-Play",
       "title": "Python at Play",
       "subtitle": "",
-      "description": "",
+      "series": "",
+      "hasCode": true,
       "languages": "Python, shell, YAML, configuration files, JSON",
-      "amazon": "",
       "editions": [
         {
           "lang": "en",
           "title": "",
           "kindle": "",
           "paperback": "",
-          "hardcover": "",
-          "stores": []
+          "hardcover": ""
         }
-      ],
-      "visible": true
+      ]
     },
     {
       "folder": "Python-at-Work",
       "title": "Python at Work",
       "subtitle": "",
-      "description": "",
+      "series": "",
+      "hasCode": true,
       "languages": "Python, shell, configuration files, YAML, JSON",
-      "amazon": "",
       "editions": [
         {
           "lang": "en",
           "title": "",
           "kindle": "",
           "paperback": "",
-          "hardcover": "",
-          "stores": []
+          "hardcover": ""
         }
-      ],
-      "visible": true
+      ]
     }
-  ],
-  "stores": [
-    "com",
-    "co.uk",
-    "de",
-    "fr",
-    "es",
-    "it",
-    "ca",
-    "com.mx"
-  ],
-  "storeStyle": "codes",
-  "tags": {},
-  "disclosure": "",
-  "support": {
-    "github": "",
-    "kofi": "",
-    "bmc": "",
-    "patreon": "",
-    "paypal": "",
-    "custom": "",
-    "customLabel": "",
-    "text": "",
-    "position": "top",
-    "readme": true
-  }
+  ]
 }

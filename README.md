@@ -9,20 +9,24 @@ after its number in the book (Example 01 → `example_01.*`).
 <table>
 <tr>
 <td align="center" valign="top" width="33%">
+<a href="Build-Smart-Robots/"><img src="covers/Build-Smart-Robots.jpg" width="170" alt="Build Smart Robots"></a><br>
 <b><a href="Build-Smart-Robots/">Build Smart Robots</a></b><br>
 <sub>Python, Arduino, MicroPython, ROS 2</sub>
 </td>
 <td align="center" valign="top" width="33%">
+<a href="Robotics-and-AI-Explained/"><img src="covers/Robotics-and-AI-Explained.jpg" width="170" alt="Robotics &amp; AI Explained"></a><br>
 <b><a href="Robotics-and-AI-Explained/">Robotics &amp; AI Explained</a></b><br>
 <sub>Python</sub>
 </td>
 <td align="center" valign="top" width="33%">
+<a href="Raspberry-Pi-Projects-for-the-AI-Age/"><img src="covers/Raspberry-Pi-Projects-for-the-AI-Age.jpg" width="170" alt="Raspberry Pi Projects for the AI Age"></a><br>
 <b><a href="Raspberry-Pi-Projects-for-the-AI-Age/">Raspberry Pi Projects for the AI Age</a></b><br>
 <sub>Python, shell, configuration files</sub>
 </td>
 </tr>
 <tr>
 <td align="center" valign="top" width="33%">
+<a href="Nodejs-for-DevOps-Engineers/"><img src="covers/Nodejs-for-DevOps-Engineers.jpg" width="170" alt="Node.js for DevOps Engineers"></a><br>
 <b><a href="Nodejs-for-DevOps-Engineers/">Node.js for DevOps Engineers</a></b><br>
 <sub>JavaScript, TypeScript, JSON, YAML</sub>
 </td>
@@ -31,12 +35,14 @@ after its number in the book (Example 01 → `example_01.*`).
 <sub>JavaScript, HTML, CSS, JSON</sub>
 </td>
 <td align="center" valign="top" width="33%">
+<a href="Rust-for-Beginners/"><img src="covers/Rust-for-Beginners.jpg" width="170" alt="Rust for Beginners"></a><br>
 <b><a href="Rust-for-Beginners/">Rust for Beginners</a></b><br>
 <sub>Rust, TOML configuration files</sub>
 </td>
 </tr>
 <tr>
 <td align="center" valign="top" width="33%">
+<a href="Mastering-REA-STUDIO/"><img src="covers/Mastering-REA-STUDIO.jpg" width="170" alt="Mastering REA STUDIO"></a><br>
 <b><a href="Mastering-REA-STUDIO/">Mastering REA STUDIO</a></b><br>
 <sub>Python, shell, PowerShell, C, C#, Kotlin, Java, JavaScript, HTML, ImHex patterns, configuration files</sub>
 </td>
@@ -45,34 +51,41 @@ after its number in the book (Example 01 → `example_01.*`).
 <sub>shell, YAML, Python, Terraform, JSON, Dockerfile, TypeScript, Makefile</sub>
 </td>
 <td align="center" valign="top" width="33%">
+<a href="Create-Your-Own-AI-Agents-with-Ollama-and-MCP/"><img src="covers/Create-Your-Own-AI-Agents-with-Ollama-and-MCP.jpg" width="170" alt="Create Your Own AI Agents with Ollama and MCP"></a><br>
 <b><a href="Create-Your-Own-AI-Agents-with-Ollama-and-MCP/">Create Your Own AI Agents with Ollama and MCP</a></b><br>
 <sub>Python, shell, configuration files, SQL, JSON</sub>
 </td>
 </tr>
 <tr>
 <td align="center" valign="top" width="33%">
+<a href="Create-Your-Own-AI-Chatbot-with-Ollama-on-a-VPS/"><img src="covers/Create-Your-Own-AI-Chatbot-with-Ollama-on-a-VPS.jpg" width="170" alt="Create Your Own AI Chatbot with Ollama on a VPS"></a><br>
 <b><a href="Create-Your-Own-AI-Chatbot-with-Ollama-on-a-VPS/">Create Your Own AI Chatbot with Ollama on a VPS</a></b><br>
 <sub>shell, Python, configuration files, SQL, JavaScript, JSON</sub>
 </td>
 <td align="center" valign="top" width="33%">
+<a href="Create-Your-Own-Voice-Assistant-with-Ollama-Whisper-and-Piper/"><img src="covers/Create-Your-Own-Voice-Assistant-with-Ollama-Whisper-and-Piper.jpg" width="170" alt="Create Your Own Voice Assistant with Ollama, Whisper and Piper"></a><br>
 <b><a href="Create-Your-Own-Voice-Assistant-with-Ollama-Whisper-and-Piper/">Create Your Own Voice Assistant with Ollama, Whisper and Piper</a></b><br>
 <sub>Python, shell, JavaScript, HTML, configuration files, SQL</sub>
 </td>
 <td align="center" valign="top" width="33%">
+<a href="NOD-AI-Agent-for-Beginners/"><img src="covers/NOD-AI-Agent-for-Beginners.jpg" width="170" alt="Nod AI Agent for Beginners"></a><br>
 <b><a href="NOD-AI-Agent-for-Beginners/">Nod AI Agent for Beginners</a></b><br>
 <sub>shell, YAML</sub>
 </td>
 </tr>
 <tr>
 <td align="center" valign="top" width="33%">
+<a href="Port-Anything-to-Rust/"><img src="covers/Port-Anything-to-Rust.jpg" width="170" alt="Port Anything to Rust"></a><br>
 <b><a href="Port-Anything-to-Rust/">Port Anything to Rust</a></b><br>
 <sub>shell, Rust, JSON, Python, YAML, JavaScript, configuration files, TypeScript, PowerShell, Makefile, Go, C</sub>
 </td>
 <td align="center" valign="top" width="33%">
+<a href="Python-at-Play/"><img src="covers/Python-at-Play.jpg" width="170" alt="Python at Play"></a><br>
 <b><a href="Python-at-Play/">Python at Play</a></b><br>
 <sub>Python, shell, YAML, configuration files, JSON</sub>
 </td>
 <td align="center" valign="top" width="33%">
+<a href="Python-at-Work/"><img src="covers/Python-at-Work.jpg" width="170" alt="Python at Work"></a><br>
 <b><a href="Python-at-Work/">Python at Work</a></b><br>
 <sub>Python, shell, configuration files, YAML, JSON</sub>
 </td>
