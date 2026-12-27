@@ -1,6 +1,5 @@
 # NGINX for Dummies: Listing 15.4
 # Using annotations to control underlying NGINX directives
-# Updated from the printed listing: the annotation name is limit-rps.
 
 apiVersion: networking.k8s.io/v1
 kind: Ingress

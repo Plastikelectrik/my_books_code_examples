@@ -13,6 +13,9 @@ Single-line commands without a number are only in the book.
 - `http2 on;` needs NGINX 1.25.1 or later.
 - The `.sh` files are commands to read and run one by one, not installers.
   Some of them delete packages, caches or sites.
+- Chapter 15 uses ingress-nginx, which the Kubernetes project retired in March 2026. It still
+  works, but it has no more security patches. For new clusters, choose a maintained Ingress
+  controller or the Gateway API.
 - Change every example password, such as `changeme`, before you use a file.
 
 ## License
