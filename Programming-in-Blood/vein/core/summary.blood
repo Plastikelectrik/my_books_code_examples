@@ -1,0 +1,79 @@
+namespace vein
+
+@derive(Eq, std.Show, std.Json)
+pub struct Count { pub name: str, pub times: u64 }
+
+/// What we want to know about a pile of lines
+@derive(Eq, std.Show, std.Json)
+pub struct Summary {
+    pub lines: u64 = 0
+    /// Lines that we could not understand
+    pub strange: u64 = 0
+    pub errors: u64 = 0
+    /// Errors in each service, the worst first
+    pub services: Vec<Count> = []
+    /// Kinds of error, the most frequent first
+    pub kinds: Vec<Count> = []
+    /// Errors in each minute, in order
+    pub minutes: Vec<Count> = []
+}
+
+fn add(mut m: Map<str, u64>, key: view str) {
+    let i = m.ensure_str(key, 0)
+    m.with_value_mut(i) { mut n => n += 1 }
+}
+
+/// The largest first. With a tie, by name
+fn ranked(m: Map<str, u64>, limit: u64) -> Vec<Count> {
+    let all: Vec<Count> = []
+    m.for_each { name, times =>
+        all.push(Count { name: name.clone(), times })
+    }
+    all.sort_by { a, b =>
+        if a.times == b.times {
+            a.name.cmp(b.name)
+        } else {
+            b.times.cmp(a.times)
+        }
+    }
+    all.truncate(limit)
+    all
+}
+
+/// "2026-12-24T09:15:02Z" -> "09:15"
+pub fn minute(at: i64) -> str {
+    let when = std.time.format_rfc3339(
+        std.time.Timestamp { ns: at * SECOND })
+    when[11..16].clone()
+}
+
+pub fn summarize(text: str, limit: u64) -> Summary {
+    let sum = Summary {}
+    let services: Map<str, u64> = Map.new()
+    let kinds: Map<str, u64> = Map.new()
+    let minutes: Map<str, u64> = Map.new()
+    let at = 0u64
+    let bytes: [u8] = text
+    while at < bytes.len() {
+        let start = at
+        let end = std.bytes.next_line(bytes, mut at)
+        if start == end { continue }
+        sum.lines += 1
+        let .Some(e) = parse(text[start..end]) else {
+            sum.strange += 1
+            continue
+        }
+        if e.level != .Error { continue }
+        sum.errors += 1
+        add(mut services, e.service)
+        add(mut kinds, "${e.service}: ${shape(e.text)}")
+        add(mut minutes, minute(e.at))
+    }
+    sum.services = ranked(services, limit)
+    sum.kinds = ranked(kinds, limit)
+    sum.minutes = [
+        Count { name: k.clone(), times: minutes.lookup(k) ?? 0 }
+        for k in minutes.keys_view()
+    ]
+    sum
+}

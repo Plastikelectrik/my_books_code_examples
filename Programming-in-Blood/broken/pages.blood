@@ -1,0 +1,19 @@
+namespace broken.pages
+
+fn page_count(rows: u64, size: u64) -> u64 { rows / size + 1 }
+
+test "with 51 rows, three pages" {
+    assert page_count(51, 25) == 3
+}
+
+test "there is room, and there are no empty pages"
+    (seed: u64, mut t: std.Tape)
+{
+    let rows = t.pick(1000)
+    let size = t.uint_span(1, 100)
+    let pages = page_count(rows, size)
+    // All of them fit
+    assert pages * size >= rows
+    // And no page is left over
+    assert rows == 0 || (pages - 1) * size < rows
+}

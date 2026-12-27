@@ -1,0 +1,72 @@
+namespace ch19.best
+
+/// The three return the sum, and the steps that they took
+fn all_sums(xs: [i64]) -> (i64, u64) {
+    let best = 0i64
+    let steps = 0u64
+    for from in 0..xs.len() {
+        for to in from..xs.len() {
+            let sum = 0i64
+            for x in xs[from..to + 1] { sum += x; steps += 1 }
+            best = std.num.max(best, sum)
+        }
+    }
+    (best, steps)
+}
+
+fn growing(xs: [i64]) -> (i64, u64) {
+    let best = 0i64
+    let steps = 0u64
+    for from in 0..xs.len() {
+        let sum = 0i64
+        for x in xs[from..] {
+            sum += x
+            steps += 1
+            best = std.num.max(best, sum)
+        }
+    }
+    (best, steps)
+}
+
+fn one_look(xs: [i64]) -> (i64, u64) {
+    let best = 0i64
+    let today = 0i64
+    for x in xs {
+        // Continue with what I had, or begin again
+        today = std.num.max(today + x, 0)
+        best = std.num.max(best, today)
+    }
+    (best, xs.len())
+}
+
+fn sample(n: u64) -> Vec<i64> {
+    [(i * 7919 % 101).to_i64() - 50 for i in 0..n]
+}
+
+pub fn main() needs { std.sys.Stdio }
+    fails { std.sys.IoError }
+{
+    for n in [10u64, 100, 400] {
+        let xs = sample(n)
+        let a = all_sums(xs).1
+        let b = growing(xs).1
+        let c = one_look(xs).1
+        std.sys.Stdio.write_out("$n days: $a, $b, $c\n")?
+    }
+}
+
+test "the week of the example" {
+    let week = [3i64, -5, 4, -1, 2, -7, 3]
+    assert all_sums(week).0 == 5
+    assert growing(week).0 == 5 && one_look(week).0 == 5
+}
+
+test "only losses: the best thing is not to open" {
+    assert one_look([-3, -1]).0 == 0
+}
+
+test "the three agree" (seed: u64, mut t: std.Tape) {
+    let xs = t.vec(12) { mut t => t.pick(21).to_i64() - 10 }
+    assert one_look(xs).0 == all_sums(xs).0
+    assert one_look(xs).0 == growing(xs).0
+}

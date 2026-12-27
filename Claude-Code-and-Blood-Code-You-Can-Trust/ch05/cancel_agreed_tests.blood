@@ -1,0 +1,28 @@
+namespace ch05.cancel
+
+const HOUR: i64 = 60
+
+test "R1 R2 R3 R4: the client cancels" {
+    let agreed: Vec<(str, i64, u64, Answer)> = [
+        ("four days before", 96 * HOUR, 1500, .Back(1500)),
+        ("exactly 24 hours", 24 * HOUR, 1500, .Back(1500)),
+        ("one minute less", 24 * HOUR - 1, 1500, .Back(750)),
+        ("exactly 2 hours", 2 * HOUR, 1500, .Back(750)),
+        ("one minute less", 2 * HOUR - 1, 1500, .Back(0)),
+        ("one minute left", 1, 1500, .Back(0)),
+        ("it begins now", 0, 1500, .TooLate),
+        ("yesterday", -20 * HOUR, 1500, .TooLate),
+        ("the odd cent", 5 * HOUR, 1501, .Back(751)),
+        ("it was free", 5 * HOUR, 0, .Back(0)),
+    ]
+    for (what, notice, paid, expected) in agreed {
+        let got = by_client(notice, paid)
+        std.test.assert_eq(what, got, expected)
+    }
+}
+
+test "R5: the gym cancels" {
+    for notice in [96 * HOUR, 1, 0, -20 * HOUR] {
+        assert by_gym(notice, 1500) == .Back(1500)
+    }
+}

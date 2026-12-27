@@ -1,0 +1,66 @@
+namespace ch12.league
+
+fn in_order(teams: [Team]) -> Vec<Team> {
+    let out = teams.to_vec()
+    out.sort_by { a, b =>
+        if a.points != b.points {
+            b.points.cmp(a.points)
+        } else if a.difference() != b.difference() {
+            b.difference().cmp(a.difference())
+        } else {
+            a.name.cmp(b.name)
+        }
+    }
+    out
+}
+
+fn cell(text: str, width: u64) -> str {
+    let gap = width.saturating_sub(std.text.char_count(text))
+    "${std.text.repeat(" ", gap)}$text"
+}
+
+fn draw(teams: [Team]) -> str {
+    let out = "     P  Pts  Team\n"
+    let place = 0u64
+    for t in teams {
+        place += 1
+        out.push(cell("$place", 2))
+        out.push(cell("${t.played}", 4))
+        out.push(cell("${t.points}", 5))
+        out.push("  ${t.name}\n")
+    }
+    out
+}
+
+fn table(text: str) -> str fails { BadLine } {
+    let matches = read_matches(text)?
+    draw(in_order(add_up(matches)))
+}
+
+const SUNDAY: str = r"
+Reds 3 - 1 Blues
+Greens 0 - 0 Reds
+Blues 2 - 1 Greens
+"
+
+pub fn main() needs { std.sys.Stdio }
+    fails { std.sys.IoError, BadLine }
+{
+    std.sys.Stdio.write_out(table(SUNDAY)?)?
+}
+
+test "the same as by hand" {
+    let teams = in_order(add_up(read_matches(SUNDAY)?))
+    let names = [t.name.clone() for t in teams]
+    assert names == ["Reds", "Blues", "Greens"]
+}
+
+test "ties: goal difference, and then the alphabet" {
+    let teams = in_order([
+        Team { name: "Z", points: 3, scored: 2 },
+        Team { name: "B", points: 3, scored: 1 },
+        Team { name: "A", points: 3, scored: 1 },
+    ])
+    let names = [t.name.clone() for t in teams]
+    assert names == ["Z", "A", "B"]
+}

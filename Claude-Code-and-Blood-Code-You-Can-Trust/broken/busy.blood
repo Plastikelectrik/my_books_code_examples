@@ -1,0 +1,34 @@
+namespace broken.busy
+
+@derive(Copy, Eq, std.Show)
+struct Slot { from: u64, to: u64 }
+
+fn merge(slots: [Slot]) -> Vec<Slot> {
+    let sorted = slots.to_vec()
+    sorted.sort_by { a, b => a.from.cmp(b.from) }
+    let out: Vec<Slot> = []
+    for s in sorted {
+        let last = out.len()
+        if last > 0 && s.from <= out[last - 1].to {
+            out[last - 1].to = s.to
+        } else {
+            out.push(s)
+        }
+    }
+    out
+}
+
+fn is_busy(slots: [Slot], hour: u64) -> bool {
+    slots.any { s => s.from <= hour && hour < s.to }
+}
+
+test "joining changes no hour" (seed: u64, mut t: std.Tape) {
+    let slots = t.vec(5) { mut t =>
+        let from = t.pick(20)
+        Slot { from, to: from + 1 + t.pick(6) }
+    }
+    let joined = merge(slots)
+    for hour in 0..30u64 {
+        assert is_busy(joined, hour) == is_busy(slots, hour)
+    }
+}

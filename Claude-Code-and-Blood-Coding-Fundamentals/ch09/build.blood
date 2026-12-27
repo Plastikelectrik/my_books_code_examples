@@ -1,0 +1,27 @@
+namespace ch09.build
+
+test "with a gap to fill" {
+    let name = "Iris"
+    let age: u64 = 9
+    assert "$name is $age" == "Iris is 9"
+    assert "in ten years, ${age + 10}" == "in ten years, 19"
+    assert "a coffee: $$2" == "a coffee: $2"
+}
+
+test "adding at the end" {
+    let s = "one"
+    s.push(", two")
+    s.push(", three")
+    assert s == "one, two, three"
+}
+
+test "joining a list" {
+    let days: Vec<str> = ["Mon", "Tue", "Wed"]
+    assert std.text.join(days, " - ") == "Mon - Tue - Wed"
+}
+
+test "repeating, and special letters" {
+    assert std.text.repeat("=", 5) == "====="
+    assert "a\tb\nc".lines() == ["a\tb", "c"]
+    assert "she said \"no\"".contains("\"no\"")
+}

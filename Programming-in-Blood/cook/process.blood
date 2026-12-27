@@ -1,0 +1,20 @@
+namespace cook.process
+
+/// 29. Its output, or its error
+fn output(program: str, args: [str]) -> str
+    needs { std.sys.Process }
+    fails { std.sys.IoError, std.sys.Nonzero }
+{
+    let cmd = std.sys.command(program)
+    for a in args { std.sys.arg(mut cmd, a) }
+    std.sys.timeout(mut cmd, 10_000_000_000) // 10 s, in ns
+    std.sys.Process.run(cmd)?.stdout.trim()
+}
+
+test "one that works, and one that does not" {
+    provide { std.sys.SystemProcess } {
+        assert output("echo", ["hi"])? == "hi"
+        let bad: Option<str> = try output("false", [])
+        assert bad.is_none()
+    }
+}

@@ -1,0 +1,65 @@
+namespace ch19.duplicates
+
+/// Each one against all the others
+fn by_pairs(xs: [u64]) -> (bool, u64) {
+    let steps = 0u64
+    for i in 0..xs.len() {
+        for j in i + 1..xs.len() {
+            steps += 1
+            if xs[i] == xs[j] { return (true, steps) }
+        }
+    }
+    (false, steps)
+}
+
+/// In order, the equal ones are neighbors
+fn by_order(xs: [u64]) -> (bool, u64) {
+    let sorted = xs.to_vec()
+    let steps = 0u64
+    sorted.sort_by { a, b =>
+        steps += 1
+        a.cmp(b)
+    }
+    for i in 1..sorted.len() {
+        steps += 1
+        if sorted[i] == sorted[i - 1] { return (true, steps) }
+    }
+    (false, steps)
+}
+
+/// Remembering what we have seen
+fn by_memory(xs: [u64]) -> (bool, u64) {
+    let seen: Set<u64> = Set.new()
+    let steps = 0u64
+    for x in xs {
+        steps += 1
+        if !seen.insert(x) { return (true, steps) }
+    }
+    (false, steps)
+}
+
+/// All different, and quite disordered
+fn sample(n: u64) -> Vec<u64> {
+    [i * 618_034 % 1_000_003 for i in 0..n]
+}
+
+pub fn main() needs { std.sys.Stdio }
+    fails { std.sys.IoError }
+{
+    for n in [10u64, 100, 1000, 10_000] {
+        let xs = sample(n)
+        let a = by_pairs(xs).1
+        let b = by_order(xs).1
+        let c = by_memory(xs).1
+        std.sys.Stdio.write_out("$n: $a, $b, $c\n")?
+    }
+}
+
+test "the three agree" {
+    assert !by_pairs(sample(50)).0
+    assert !by_order(sample(50)).0
+    assert !by_memory(sample(50)).0
+    let twice = [5u64, 3, 9, 3]
+    assert by_pairs(twice).0 && by_order(twice).0
+    assert by_memory(twice).0
+}

@@ -1,0 +1,53 @@
+namespace ch08.prices
+
+@derive(Eq, std.Show)
+enum Why { NoEquals, NoName, NotANumber { text: str } }
+
+@derive(Eq, std.Show)
+struct BadLine { line: u64, why: Why }
+
+fn read_line(text: str) -> (str, u64) fails { Why } {
+    let parts = text.split("=")
+    if parts.len() != 2 { fail .NoEquals }
+    let name = parts[0].trim()
+    if name.is_empty() { fail .NoName }
+    let cents = std.num.parse_u64(parts[1].trim()) catch {
+        _ => fail .NotANumber(parts[1].clone())
+    }
+    (move name, cents)
+}
+
+/// All the lines, or the first problem with its number
+fn read_all(text: str) -> Vec<(str, u64)> fails { BadLine } {
+    let out: Vec<(str, u64)> = []
+    let line = 0u64
+    for l in text.lines() {
+        line += 1
+        if l.trim().is_empty() { continue }
+        match try read_line(l) {
+            .Ok(p) => out.push(move p)
+            .Err(why) => fail BadLine { line, why: move why }
+        }
+    }
+    out
+}
+
+fn explain(e: BadLine) -> str {
+    let what = match e.why {
+        .NoEquals => "I expected name=price"
+        .NoName => "the name is missing"
+        .NotANumber(text) => "'$text' is not a price in cents"
+    }
+    "Line ${e.line}: $what."
+}
+
+test "the supplier changed the format" {
+    let .Err(e) = try read_all("tea=450\nbread=1,25\n")
+        else { assert false; return }
+    assert explain(e)
+        == "Line 2: '1,25' is not a price in cents."
+}
+
+test "a good file, with a blank line" {
+    assert read_all("tea=450\n\nbread=125")?.len() == 2
+}

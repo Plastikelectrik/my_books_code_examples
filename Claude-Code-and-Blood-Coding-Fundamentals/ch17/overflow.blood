@@ -1,0 +1,11 @@
+namespace ch17.overflow
+
+test "what do we do when it does not fit?" {
+    let nearly: u8 = 250
+    // Going round, like the counter of a car
+    assert nearly.wrapping_add(10) == 4
+    // Stopping at the limit, like a glass that is full
+    assert nearly.saturating_add(10) == 255
+    // Asking for a larger glass
+    assert nearly.to_u16() + 10 == 260
+}

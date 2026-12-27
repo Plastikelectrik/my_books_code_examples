@@ -1,0 +1,30 @@
+namespace ch05.lines
+
+struct Totals { lines: u64 = 0, errors: u64 = 0 }
+
+/// It goes through the text without reserving any memory
+fn scan(text: [u8]) -> Totals {
+    let totals = Totals {}
+    let at = 0u64
+    while at < text.len() {
+        let start = at
+        let end = std.bytes.next_line(text, mut at)
+        totals.lines += 1
+        if text[start..end].starts_with("ERROR") {
+            totals.errors += 1
+        }
+    }
+    totals
+}
+
+test "three lines, one error" {
+    let t = scan("ok\nERROR disk\nok")
+    assert t.lines == 3 && t.errors == 1
+}
+
+@budget(max_heap_allocs: 0)
+fn measured(text: str) -> u64 { scan(text).lines }
+
+test "not a single reservation of memory" {
+    assert measured("a\nb\nc\nd\n") == 4
+}

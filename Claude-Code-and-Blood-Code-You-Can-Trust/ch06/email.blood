@@ -1,0 +1,20 @@
+namespace ch06.email
+
+/// It only exists if it has passed through `Email.parse`
+@derive(Eq, std.Show)
+pub struct Email { priv text: str }
+
+@derive(Copy, Eq, std.Show)
+pub enum BadEmail { NoAt, NoName, NoDomain }
+
+pub fn Email.parse(text: str) -> Email fails { BadEmail } {
+    let clean = std.text.lower(text.trim())
+    let parts = clean.split("@")
+    if parts.len() != 2 { fail .NoAt }
+    if parts[0].is_empty() { fail .NoName }
+    if !parts[1].contains(".") || parts[1].starts_with(".")
+        || parts[1].ends_with(".") { fail .NoDomain }
+    Email { text: move clean }
+}
+
+pub fn Email.text(e: Email) -> str { e.text.clone() }

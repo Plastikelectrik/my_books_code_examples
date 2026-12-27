@@ -1,0 +1,13 @@
+namespace answers.undo
+
+test "a failed sale leaves no trace"
+    (seed: u64, mut t: std.Tape)
+{
+    let left = t.pick(3)
+    let room = ch08.undo.Room { left }
+    let is_good = t.bool()
+    match try ch08.undo.sell(mut room, is_good) {
+        .Ok(_) => { assert room.left + 1 == left }
+        .Err(_) => { assert room.left == left }
+    }
+}

@@ -1,0 +1,100 @@
+namespace recall
+
+const USAGE: str = "usage: recall DECK [study | stats]
+       recall DECK add QUESTION ANSWER"
+
+/// Days since the 1st of January of 1970
+fn today() -> u64 needs { std.sys.Clock } {
+    let seconds = std.sys.Clock.wall().ns / 1_000_000_000
+    (seconds / 86_400).to_u64()
+}
+
+fn load(path: str) -> Vec<Card> needs { std.sys.Fs }
+    fails { std.sys.IoError, std.Malformed, BadCard }
+{
+    let text = std.sys.Fs.read_text(path) catch {
+        std.sys.IoError { kind: .NotFound, .. } => ""
+        _ => ?
+    }
+    from_text(text)?
+}
+
+fn save(path: str, cards: [Card]) needs { std.sys.Fs }
+    fails { std.sys.IoError }
+{
+    let draft = "$path.new"
+    std.sys.write_text(draft, to_text(cards))?
+    std.sys.Fs.rename(draft, path)?
+}
+
+/// How many there are in each compartment
+fn stats(cards: [Card], now: u64) -> str {
+    let out = "${cards.len()} cards, "
+    out.push("${due(cards, now).len()} for today\n")
+    for level in 0..5u64 {
+        let n = 0u64
+        for c in cards { if c.level == level { n += 1 } }
+        let bar = std.text.repeat("#", n)
+        out.push("  ${level + 1} $bar\n")
+    }
+    out
+}
+
+fn work(args: [str])
+    needs { std.sys.Fs, std.sys.Stdio, std.sys.Clock }
+    fails { std.sys.IoError, std.Malformed, BadCard }
+{
+    let path = args[0]
+    let cards = load(path)?
+    let action = if args.len() > 1 { args[1] } else { "study" }
+    if action == "add" && args.len() == 4 {
+        let .Some(card) = new_card(args[2], args[3])
+            else {
+                return say("Something is missing\n")?
+            }
+        cards.push(move card)
+        save(path, cards)?
+        say("Added. There are ${cards.len()}\n")?
+    } else if action == "stats" {
+        say(stats(cards, today()))?
+    } else if action == "study" {
+        let score = study(mut cards, today())?
+        save(path, cards)?
+        let total = score.right + score.wrong
+        if total == 0 {
+            say("Nothing for today. Go for a walk.\n")?
+        } else {
+            say("\n${score.right} of $total\n")?
+        }
+    } else {
+        std.sys.Stdio.eprintln(USAGE)
+    }
+}
+
+pub fn main() -> u8
+    needs {
+        std.sys.Fs, std.sys.Stdio, std.sys.Clock, std.sys.Env
+    }
+{
+    let args = std.os.args()
+    if args.is_empty() {
+        std.sys.Stdio.eprintln(USAGE)
+        return 2
+    }
+    try { work(args)? } catch {
+        BadCard { line } => {
+            std.sys.Stdio.eprintln(
+                "${args[0]}: I do not understand line $line")
+            return 1
+        }
+        std.sys.IoError { kind, .. } => {
+            std.sys.Stdio.eprintln("${args[0]}: $kind")
+            return 1
+        }
+        std.Malformed { .. } => {
+            std.sys.Stdio.eprintln("${args[0]}: it is not text")
+            return 1
+        }
+    }
+    0
+}

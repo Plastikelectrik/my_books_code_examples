@@ -1,0 +1,22 @@
+[Unit]
+Description=TaskForge
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=taskforge
+WorkingDirectory=/srv/taskforge/current/dist
+EnvironmentFile=/etc/taskforge.env
+ExecStart=/usr/local/bin/bun server.js
+Restart=on-failure
+RestartSec=2
+TimeoutStopSec=15
+
+# Reduce what the process can do
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/srv/taskforge/data
+
+[Install]
+WantedBy=multi-user.target

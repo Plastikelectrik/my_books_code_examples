@@ -1,0 +1,12 @@
+namespace wrong.forgotten
+
+enum Payment { Cash, Card, Transfer }
+
+fn fee(p: Payment) -> u64 {
+    match p {
+        .Cash => 0
+        .Card => 30
+    }
+}
+
+pub fn main() -> u8 { fee(.Transfer).to_u8() }

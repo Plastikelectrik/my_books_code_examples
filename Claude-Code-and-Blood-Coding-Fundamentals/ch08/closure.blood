@@ -1,0 +1,16 @@
+namespace ch08.closures
+
+/// How many fulfil the condition, whatever it is
+fn count_if(xs: [u64], fulfils: u64 -> bool) -> u64 {
+    let n = 0u64
+    for x in xs { if fulfils(x) { n += 1 } }
+    n
+}
+
+test "the same loop, three questions" {
+    let ages = [4u64, 17, 18, 35, 80]
+    assert count_if(ages) { a => a >= 18 } == 3
+    assert count_if(ages) { a => a % 2 == 0 } == 3
+    let limit = 20u64
+    assert count_if(ages) { a => a < limit } == 3
+}

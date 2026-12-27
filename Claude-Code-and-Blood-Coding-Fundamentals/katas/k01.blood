@@ -1,0 +1,13 @@
+namespace katas.k01
+
+fn tidy(minutes: u64) -> str {
+    let m = minutes % 60
+    let zero = if m < 10 { "0" } else { "" }
+    "${minutes / 60}:$zero$m"
+}
+
+test "kata: tidy" {
+    assert tidy(0) == "0:00"
+    assert tidy(65) == "1:05"
+    assert tidy(600) == "10:00"
+}

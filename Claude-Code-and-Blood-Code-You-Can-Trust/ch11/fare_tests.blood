@@ -1,0 +1,48 @@
+namespace ch11.fare
+
+/// Written in 2011. Nobody dares to touch it
+fn old_fare(age: u64, km: u64, is_card: bool) -> u64 {
+    let p = 0u64
+    if km > 0 {
+        if km < 10 { p = 150 } else {
+            if km < 30 { p = 240 } else {
+                p = 240 + (km - 29) * 6
+            }
+        }
+        if age < 6 { p = 0 } else {
+            if age > 64 {
+                if is_card { p = p / 4 } else { p = p / 2 }
+            } else {
+                if is_card { p = p - p / 10 }
+            }
+        }
+    }
+    p
+}
+
+/// The tidy version, proposed yesterday
+fn new_fare(age: u64, km: u64, is_card: bool) -> u64 {
+    if km == 0 || age < 6 { return 0 }
+    let base = if km < 10 { 150u64 }
+        else { 240 + km.saturating_sub(29) * 6 }
+    match (age > 64, is_card) {
+        (true, true) => base / 4
+        (true, false) => base / 2
+        (false, true) => base - base / 10
+        (false, false) => base
+    }
+}
+
+test "all the cases that a person can be in" {
+    let n = 0u64
+    for age in 0..100u64 {
+        for km in 0..60u64 {
+            for is_card in [true, false] {
+                assert new_fare(age, km, is_card)
+                    == old_fare(age, km, is_card)
+                n += 1
+            }
+        }
+    }
+    assert n == 12_000
+}

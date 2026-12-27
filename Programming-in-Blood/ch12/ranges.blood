@@ -1,0 +1,80 @@
+namespace ch12.ranges
+
+/// From `from`, up to `to` without including it
+@derive(Copy, Eq, std.Show)
+struct Range { from: u64, to: u64 }
+
+/// Sorted, without touching each other
+struct Seen { ranges: Vec<Range> }
+
+fn Seen.has(s: Seen, n: u64) -> bool {
+    s.ranges.any { r => r.from <= n && n < r.to }
+}
+
+fn Seen.add(mut s: Seen, n: u64) {
+    if s.has(n) { return }
+    let from = n
+    let to = n + 1
+    let out: Vec<Range> = []
+    for r in s.ranges {
+        // A neighbor joins us, and disappears
+        if r.to == n {
+            from = r.from
+        } else if r.from == n + 1 {
+            to = r.to
+        } else {
+            out.push(r)
+        }
+    }
+    out.push(Range { from, to })
+    out.sort_by { a, b => a.from.cmp(b.from) }
+    s.ranges = move out
+}
+
+fn Seen.remove(mut s: Seen, n: u64) {
+    let out: Vec<Range> = []
+    for r in s.ranges {
+        if n < r.from || n >= r.to {
+            out.push(r)
+            continue
+        }
+        // It is cut in two, and either can be empty
+        if r.from < n { out.push(Range { to: n, ..r }) }
+        if n + 1 < r.to {
+            out.push(Range { from: n + 1, ..r })
+        }
+    }
+    s.ranges = move out
+}
+
+test "neighbors join" {
+    let s = Seen { ranges: [] }
+    for n in [1u64, 3, 2] { s.add(n) }
+    assert s.ranges == [Range { from: 1, to: 4 }]
+}
+
+test "it behaves like a simple set"
+    (seed: u64, mut t: std.Tape)
+{
+    let fast = Seen { ranges: [] }
+    // The double: twelve boxes with a yes or a no
+    let slow = [false for _ in 0..12u64]
+    for _ in 0..t.pick(40) {
+        let n = t.pick(12)
+        if t.pick(3) == 0 {
+            fast.remove(n)
+            slow[n] = false
+        } else {
+            fast.add(n)
+            slow[n] = true
+        }
+        // 1. They agree on everything
+        for i in 0..12u64 { assert fast.has(i) == slow[i] }
+        // 2. And the ranges are as few as possible
+        for i in 1..fast.ranges.len() {
+            let gap = fast.ranges[i].from
+                > fast.ranges[i - 1].to
+            assert gap
+        }
+    }
+}

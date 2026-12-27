@@ -1,0 +1,11 @@
+namespace katas.k13
+
+fn free_at(busy: [(u64, u64)], hour: u64) -> bool {
+    busy.all { b => hour < b.0 || hour >= b.1 }
+}
+
+test "kata: free" {
+    let busy: Vec<(u64, u64)> = [(9, 11), (15, 16)]
+    assert free_at(busy, 8) && free_at(busy, 11)
+    assert !free_at(busy, 9) && !free_at(busy, 15)
+}

@@ -1,0 +1,12 @@
+namespace wrong.late
+
+struct Ticket { seat: u64 }
+
+fn use_up(move t: Ticket) -> u64 { t.seat }
+
+pub fn main() -> u8 {
+    let t = Ticket { seat: 7 }
+    let first = use_up(move t)
+    let second = use_up(move t)
+    if first == second { 0 } else { 1 }
+}

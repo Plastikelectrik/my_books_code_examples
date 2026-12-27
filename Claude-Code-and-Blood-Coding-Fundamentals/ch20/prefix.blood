@@ -1,0 +1,60 @@
+namespace ch20.prefix
+
+/// The first position whose word is not less than `text`
+fn place(sorted: [str], text: str) -> u64 {
+    let low = 0u64
+    let high = sorted.len()
+    while low < high {
+        let middle = low + (high - low) / 2
+        if sorted[middle].cmp(text) == .Less {
+            low = middle + 1
+        } else {
+            high = middle
+        }
+    }
+    low
+}
+
+fn suggest(sorted: [str], start: str, most: u64) -> Vec<str> {
+    let out: Vec<str> = []
+    for word in sorted[place(sorted, start)..] {
+        if !word.starts_with(start) || out.len() == most {
+            break
+        }
+        out.push(word.clone())
+    }
+    out
+}
+
+fn words() -> Vec<str> {
+    let all: Vec<str> = [
+        "moon", "mouse", "tree", "mountain", "map", "mouth",
+        "river", "mill", "move",
+    ]
+    all.sort()
+    all
+}
+
+test "while you type" {
+    let w = words()
+    let mou = suggest(w, "mou", 5)
+    assert mou == ["mountain", "mouse", "mouth"]
+    assert suggest(w, "mo", 2) == ["moon", "mountain"]
+    assert suggest(w, "mouse", 5) == ["mouse"]
+}
+
+test "there is none, or all of them are" {
+    let w = words()
+    assert suggest(w, "z", 5).is_empty()
+    assert suggest(w, "", 100).len() == w.len()
+}
+
+test "the same as going through all of them"
+    (seed: u64, mut t: std.Tape)
+{
+    let w = words()
+    let starts: Vec<str> = ["m", "mo", "mi", "mou", "r", "x"]
+    let start = starts[t.pick(6)].clone()
+    let slow = [x.clone() for x in w if x.starts_with(start)]
+    assert suggest(w, start, 100) == slow
+}

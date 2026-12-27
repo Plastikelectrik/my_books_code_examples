@@ -1,0 +1,17 @@
+namespace ch12.story
+
+pub fn main() needs { std.sys.Stdio }
+    fails { std.sys.IoError }
+{
+    let spec = verify.spec<ch12.lease.Queue, ch12.lease.World,
+        ch12.lease.Step>(
+        ch12.lease.Queue { checks_ticket: false })
+    let found = spec.try_explore(.{ name: "queue" })
+    if found.verdict is .Violated { witness, .. } {
+        if witness is .Trace { steps, .. } {
+            for step in steps {
+                std.sys.Stdio.write_out("$step\n")?
+            }
+        }
+    }
+}

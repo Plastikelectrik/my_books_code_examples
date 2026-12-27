@@ -1,0 +1,15 @@
+namespace seats.market
+
+fn verdict(chases: bool) -> verify.Proof<Step> {
+    let spec = verify.spec<Market, World, Step>(
+        Market { chases })
+    spec.try_explore(.{ name: "market" }).verdict
+}
+
+test "letting go, and forgetting: somebody pays for nothing" {
+    assert verdict(false) is .Violated { .. }
+}
+
+test "letting go, and chasing: nobody is forgotten" {
+    assert verdict(true) is .Proved { .. }
+}

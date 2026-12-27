@@ -1,0 +1,24 @@
+namespace ch08.swap
+
+test "the good road" {
+    provide { std.sys.MemFs } {
+        replace("app.conf", "color=red")?
+        replace("app.conf", "color=blue")?
+        let now = std.sys.Fs.read_text("app.conf")?
+        assert now == "color=blue"
+        // And no draft is left lying around
+        assert !std.sys.Fs.exists("app.conf.new")?
+    }
+}
+
+test "if the draft cannot be written, the old one remains" {
+    provide { std.sys.MemFs } {
+        replace("app.conf", "color=red")?
+        // Somebody has made a folder with that name
+        std.sys.Fs.create_dir("app.conf.new")?
+        let result = try replace("app.conf", "color=blue")
+        assert result.is_err()
+        let now = std.sys.Fs.read_text("app.conf")?
+        assert now == "color=red"
+    }
+}

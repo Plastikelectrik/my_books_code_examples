@@ -1,0 +1,104 @@
+namespace seats.conform
+
+/// The real desk, in the clothes of the model
+struct Real {
+    desk: seats.Desk, now: u64, next: u64,
+    a: u64, b: u64, paid: Set<u64>,
+}
+
+fn fresh() -> Real {
+    Real { desk: seats.Desk.new(1), now: 0, next: 2,
+        a: 0, b: 1, paid: Set.new() }
+}
+
+fn id(n: u64) -> seats.OrderId { seats.OrderId { n } }
+
+fn where_is(r: Real, order: u64) -> seats.model.Who {
+    match r.desk.phase(id(order)) {
+        .None | .Some(.Closed) => .Out
+        .Some(.Held { .. }) => .Holding
+        .Some(.Paying(_)) => .Paying
+        .Some(.Sold(_)) => .Sold
+    }
+}
+
+fn Real.ask(mut r: Real, ask: seats.Ask) fails { seats.No } {
+    let now = seats.Minute { n: r.now }
+    for e in r.desk.lapsed(now) { r.desk.apply(e) }
+    let event = r.desk.decide(ask, now)?
+    r.desk.apply(event)
+}
+
+fn Real.act(mut r: Real, order: u64, act: seats.model.Act)
+    fails { seats.No }
+{
+    let o = id(order)
+    let me = where_is(r, order)
+    match act {
+        .Hold => {
+            let seat = seats.Seat { n: 0 }
+            r.ask(.Hold { order: o, seat })?
+        }
+        .Expire => {
+            // Only a hold can run out
+            if me != .Holding { fail .NotNow }
+            r.now += 10
+            let now = seats.Minute { n: r.now }
+            for e in r.desk.lapsed(now) { r.desk.apply(e) }
+        }
+        .Pay => r.ask(.Pay(o))?
+        .Charge => {
+            if me != .Paying { fail .NotNow }
+            let _ = r.paid.insert(order)
+        }
+        .Hear => {
+            r.ask(.BankSaid { order: o, is_charged: true })?
+            let _ = r.paid.insert(order)
+        }
+        .Refuse => {
+            if r.paid.contains(order) { fail .NotNow }
+            r.ask(.BankSaid { order: o, is_charged: false })?
+        }
+    }
+}
+
+impl verify.Sut<seats.model.World, seats.model.Step> for Real {
+    fn reset(mut r: Self) { r = fresh() }
+
+    fn apply(mut r: Self, step: seats.model.Step)
+        fails { verify.Refused }
+    {
+        let (is_a, act) = match step {
+            .A(act) => (true, act)
+            .B(act) => (false, act)
+        }
+        // Whoever comes back does so with a new order
+        if act == .Hold {
+            let old = if is_a { r.a } else { r.b }
+            if where_is(r, old) == .Out {
+                let n = r.next
+                r.next += 1
+                if is_a { r.a = n } else { r.b = n }
+            }
+        }
+        let order = if is_a { r.a } else { r.b }
+        r.act(order, act) catch { _ => fail verify.Refused {} }
+    }
+
+    fn observe(r: Self) -> seats.model.World {
+        seats.model.World {
+            a: where_is(r, r.a), b: where_is(r, r.b),
+            paid_a: if r.paid.contains(r.a) { 1 } else { 0 },
+            paid_b: if r.paid.contains(r.b) { 1 } else { 0 },
+        }
+    }
+}
+
+test "the program follows the model, step by step" {
+    let spec = verify.spec<seats.model.Design,
+        seats.model.World, seats.model.Step>(
+        seats.model.design(true, true))
+    let space = spec.explore(.{ name: "seats" })
+    let real = fresh()
+    spec.conform(space, mut real, .{ name: "seats" })
+}

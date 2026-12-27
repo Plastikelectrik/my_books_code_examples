@@ -1,0 +1,33 @@
+namespace katas.k20
+
+fn differ(a: str, b: str) -> u64 {
+    if a.len() != b.len() { return 99 }
+    let n = 0u64
+    for i in 0..a.len() { if a.byte(i) != b.byte(i) { n += 1 } }
+    n
+}
+
+fn chain(words: [str], from: str, to: str) -> u64 {
+    let steps: Map<str, u64> = Map.new()
+    let queue: std.VecDeque<str> = std.VecDeque.new()
+    let _ = steps.insert(from.clone(), 0)
+    queue.push_back(from.clone())
+    while queue.pop_front() is .Some(here) {
+        let n = steps.lookup(here) ?? 0
+        if here == to { return n }
+        for w in words {
+            if differ(here, w) != 1 || steps.contains(w) {
+                continue
+            }
+            let _ = steps.insert(w.clone(), n + 1)
+            queue.push_back(w.clone())
+        }
+    }
+    0
+}
+
+test "kata: chain" {
+    let w: Vec<str> = ["cat", "cot", "cog", "dog", "sun"]
+    assert chain(w, "cat", "dog") == 3
+    assert chain(w, "cat", "sun") == 0
+}

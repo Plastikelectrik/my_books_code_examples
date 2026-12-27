@@ -1,0 +1,33 @@
+namespace ch06.slot
+
+fn request(name: str, day: str, hour: str)
+    -> Result<Appointment, Vec<Wrong>>
+{
+    let wrong: Vec<Wrong> = []
+    let name = name.trim()
+    if name.is_empty() { wrong.push(.NoName) }
+    let day = Day.check(std.num.parse_u64(day.trim()) ?? 0)
+    if day.is_none() { wrong.push(.BadDay) }
+    match try read_hour(hour) {
+        .Err(why) => wrong.push(why)
+        .Ok(at) => {
+            if wrong.is_empty() && day is .Some(d) {
+                let a = Appointment { name, day: d, at }
+                return .Ok(move a)
+            }
+        }
+    }
+    .Err(move wrong)
+}
+
+test "a good one" {
+    let .Ok(a) = request(" Ada ", "12", "10:15")
+        else { assert false; return }
+    assert a.name == "Ada" && a.at == 5
+}
+
+test "three boxes, three complaints" {
+    let .Err(wrong) = request("", "40", "10:20")
+        else { assert false; return }
+    assert wrong == [.NoName, .BadDay, .NotAQuarter]
+}

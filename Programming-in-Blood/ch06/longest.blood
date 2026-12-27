@@ -1,0 +1,20 @@
+namespace ch06.longest
+
+/// A part of the text, without copying it
+fn first_word(line: str) -> view str {
+    let at = line.find(" ") catch {
+        std.NotFound { .. } => line.len()
+    }
+    line[..at]
+}
+
+/// One of the two, and the compiler knows it
+fn longest(a: str, b: str) -> view str {
+    if a.len() >= b.len() { a } else { b }
+}
+
+test "looks, not copies" {
+    let line = "GET /index.html"
+    assert first_word(line) == "GET"
+    assert longest("fig", "banana") == "banana"
+}

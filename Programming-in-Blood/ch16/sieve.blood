@@ -1,0 +1,62 @@
+namespace ch16.sieve
+
+/// One byte for each number
+fn count_bytes(limit: u64) -> u64 {
+    let crossed = [false for _ in 0..=limit]
+    let count = 0u64
+    for n in 2..=limit {
+        if crossed[n] { continue }
+        count += 1
+        let m = n * n
+        while m <= limit {
+            crossed[m] = true
+            m += n
+        }
+    }
+    count
+}
+
+/// One bit for each number, 64 in each word
+fn count_bits(limit: u64) -> u64 {
+    let crossed = [0u64 for _ in 0..=limit / 64]
+    let count = 0u64
+    for n in 2..=limit {
+        if crossed[n / 64] >> (n % 64) & 1 == 1 { continue }
+        count += 1
+        let m = n * n
+        while m <= limit {
+            crossed[m / 64] |= 1 << (m % 64)
+            m += n
+        }
+    }
+    count
+}
+
+test "both, and against the encyclopedia" {
+    assert count_bytes(100) == 25 && count_bits(100) == 25
+    assert count_bits(1_000_000) == 78_498
+    for limit in 0..300u64 {
+        assert count_bytes(limit) == count_bits(limit)
+    }
+}
+
+pub fn bench_bytes_small(mut b: std.perf.Bencher) -> u64 {
+    let acc = 0u64
+    while b.step() { acc += count_bytes(20_000) }
+    acc
+}
+pub fn bench_bits_small(mut b: std.perf.Bencher) -> u64 {
+    let acc = 0u64
+    while b.step() { acc += count_bits(20_000) }
+    acc
+}
+pub fn bench_bytes_large(mut b: std.perf.Bencher) -> u64 {
+    let acc = 0u64
+    while b.step() { acc += count_bytes(20_000_000) }
+    acc
+}
+pub fn bench_bits_large(mut b: std.perf.Bencher) -> u64 {
+    let acc = 0u64
+    while b.step() { acc += count_bits(20_000_000) }
+    acc
+}

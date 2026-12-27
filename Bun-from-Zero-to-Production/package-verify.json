@@ -1,0 +1,7 @@
+{
+  "scripts": {
+    "fix": "bun lint --fix && bun fmt",
+    "static": "bun fmt --check && bun lint && bun check",
+    "verify": "bun run static && bun test"
+  }
+}

@@ -1,0 +1,50 @@
+namespace ch16.columns
+
+@derive(Copy)
+struct Particle {
+    x: f64, y: f64, z: f64
+    vx: f64, vy: f64, vz: f64
+    mass: f64, charge: f64
+}
+
+fn particle(i: u64) -> Particle {
+    let n = i.to_f64()
+    Particle {
+        x: n, y: 0.0, z: 0.0, vx: 1.0, vy: 0.0, vz: 0.0,
+        mass: 1.0, charge: 0.0,
+    }
+}
+
+fn sum_rows(ps: [Particle]) -> f64 {
+    let total = 0.0f64
+    for p in ps { total += p.x }
+    total
+}
+
+fn sum_column(xs: [f64]) -> f64 {
+    let total = 0.0f64
+    for x in xs { total += x }
+    total
+}
+
+const COUNT: u64 = 1_000_000
+
+test "the same sum" {
+    let ps = [particle(i) for i in 0..1000u64]
+    let xs = [p.x for p in ps]
+    assert sum_rows(ps) == sum_column(xs)
+}
+
+pub fn bench_rows(mut b: std.perf.Bencher) -> u64 {
+    let ps = [particle(i) for i in 0..COUNT]
+    let acc = 0.0f64
+    while b.step() { acc += sum_rows(ps) }
+    acc.to_u64()
+}
+
+pub fn bench_column(mut b: std.perf.Bencher) -> u64 {
+    let xs = [particle(i).x for i in 0..COUNT]
+    let acc = 0.0f64
+    while b.step() { acc += sum_column(xs) }
+    acc.to_u64()
+}

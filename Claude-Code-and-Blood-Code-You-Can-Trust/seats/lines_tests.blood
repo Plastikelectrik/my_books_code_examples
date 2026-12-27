@@ -1,0 +1,29 @@
+namespace seats
+
+fn any_event(mut t: std.Tape) -> Event {
+    let order = OrderId { n: t.pick(5) }
+    match t.pick(4) {
+        0 => .Held { order, seat: Seat { n: t.pick(3) },
+            until: Minute { n: t.pick(100) } }
+        1 => .Asked(order)
+        2 => .Sold(order)
+        _ => .Freed(order)
+    }
+}
+
+test "what is written is what is read"
+    (seed: u64, mut t: std.Tape)
+{
+    let e = any_event(mut t)
+    assert Event.read(e.line()) == .Some(e)
+}
+
+test "a cut line did not happen" {
+    let d = Desk.replay(1, "held 1 0 10\naske")?
+    assert d.phase(OrderId { n: 1 }) is .Some(.Held { .. })
+}
+
+test "a strange line in the middle stops everything" {
+    assert (try Desk.replay(1, "held 1 0 10\nhm\nsold 1\n"))
+        is .Err(BadJournal { line: 2 })
+}

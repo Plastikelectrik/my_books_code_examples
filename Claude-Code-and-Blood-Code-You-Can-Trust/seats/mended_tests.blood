@@ -1,0 +1,11 @@
+namespace seats.storm
+
+test "whatever the disk leaves, the journal cleans it"
+    (seed: u64, mut t: std.Tape)
+{
+    let world = std.tape.fresh(seed)
+    let remains: Remains = if t.bool() { .Half } else { .Whole }
+    provide { BadWorld(world, remains), seats.Mended } {
+        live(mut t)?
+    }
+}

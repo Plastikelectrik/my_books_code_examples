@@ -1,0 +1,22 @@
+namespace first
+
+/// Texts with few letters and many spaces
+fn any_name(mut t: std.Tape) -> str {
+    let pieces: Vec<str> = ["a", "É", " ", "  ", "Ng", "-", "x"]
+    let out = ""
+    for _ in 0..t.pick(10) { out.push(pieces[t.pick(7)]) }
+    out
+}
+
+test "neither spaces left over, nor lost surnames"
+    (seed: u64, mut t: std.Tape)
+{
+    let full = any_name(mut t)
+    let short = short_name(full)
+    assert !short.contains("  ")
+    assert short == short.trim()
+    let words = std.text.split_whitespace(full)
+    if words.len() > 0 {
+        assert short.ends_with(words[words.len() - 1])
+    }
+}

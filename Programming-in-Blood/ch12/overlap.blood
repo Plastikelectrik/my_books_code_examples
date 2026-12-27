@@ -1,0 +1,33 @@
+namespace ch12.overlap
+
+@derive(Copy, Eq, std.Show)
+struct Slot { from: u64, to: u64 }
+
+fn Slot.overlaps(a: Slot, b: Slot) -> bool {
+    a.from < b.to && b.from < a.to
+}
+
+/// It always produces a correct slot
+fn slot(mut t: std.Tape) -> Slot {
+    let from = t.pick(20)
+    Slot { from, to: from + 1 + t.pick(6) }
+}
+
+/// Minute by minute: the oracle
+fn share_a_minute(a: Slot, b: Slot) -> bool {
+    for m in 0..40u64 {
+        let in_a = m >= a.from && m < a.to
+        let in_b = m >= b.from && m < b.to
+        if in_a && in_b { return true }
+    }
+    false
+}
+
+test "overlapping is sharing a minute"
+    (seed: u64, mut t: std.Tape)
+{
+    let a = slot(mut t)
+    let b = slot(mut t)
+    assert a.overlaps(b) == share_a_minute(a, b)
+    assert a.overlaps(b) == b.overlaps(a)
+}

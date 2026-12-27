@@ -1,0 +1,36 @@
+namespace ch04.option
+
+struct User { name: str, nick: Option<str> = .None }
+
+/// 1. With a value in reserve
+fn label(u: User) -> str { u.nick.clone() ?? u.name.clone() }
+
+/// 2. Only if there is something
+fn greeting(u: User) -> str {
+    if u.nick is .Some(nick) { "hey, $nick" } else { "hello" }
+}
+
+/// 3. Or else, leave early
+fn initial(u: User) -> u8 {
+    let .Some(nick) = u.nick else { return '-' }
+    if nick.is_empty() { '-' } else { nick.byte(0) }
+}
+
+/// 4. Transforming what is inside
+fn nick_size(u: User) -> Option<u64> {
+    match u.nick {
+        .Some(nick) => .Some(nick.len())
+        .None => .None
+    }
+}
+
+test "with and without a nickname" {
+    let ada = User { name: "Ada" }
+    let bo = User { name: "Robert", nick: .Some("Bo") }
+    assert label(ada) == "Ada" && label(bo) == "Bo"
+    assert greeting(ada) == "hello"
+    assert greeting(bo) == "hey, Bo"
+    assert initial(ada) == '-' && initial(bo) == 'B'
+    assert nick_size(ada).is_none()
+    assert nick_size(bo) == .Some(2)
+}

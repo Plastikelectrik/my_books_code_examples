@@ -1,0 +1,40 @@
+namespace vein.web
+
+/// The database does not answer. It is not the user's fault
+@derive(Copy, Eq, std.Show)
+pub struct Trouble { pub retry: bool }
+
+impl http.Status for Trouble {
+    fn status(t: Self) -> u16 {
+        if t.retry { 503 } else { 500 }
+    }
+}
+
+@derive(std.Json)
+pub struct Batch { pub name: str, pub text: str }
+
+@derive(std.Json, Eq, std.Show)
+pub struct Added { pub rows: i64 }
+
+@derive(http.Api)
+pub service Logs {
+    /// The kinds of error since a moment
+    @http.get(path: "/api/kinds")
+    fn kinds(since: Option<i64>) -> Vec<vein.store.Kind>
+        fails { Trouble }
+
+    /// The latest errors
+    @http.get(path: "/api/errors")
+    fn errors(service: Option<str>, contains: Option<str>)
+        -> Vec<vein.store.Found> fails { Trouble }
+
+    /// Adds what is new in a log
+    @http.post(path: "/api/logs")
+    @http.body(batch)
+    fn add(batch: Batch) -> Added fails { Trouble }
+}
+
+/// The client that `@derive` has written, for that address
+pub fn client(base: str) -> Logs.Client {
+    Logs.Client { base: base.clone() }
+}

@@ -1,0 +1,53 @@
+namespace ch08.mail
+
+@derive(Eq, std.Show)
+struct Rejected { to: str }
+
+/// What can be done. Not how
+service Mailer {
+    fn send(to: str, body: str) -> () fails { Rejected }
+}
+
+struct Customer { email: str, owes: u64 }
+
+/// Who uses it does not know who is behind it
+fn remind(customers: [Customer]) -> u64 needs { Mailer } {
+    let sent = 0u64
+    for c in customers {
+        if c.owes == 0 { continue }
+        let body = "You owe ${c.owes} cents"
+        let result = try Mailer.send(c.email, body)
+        if result.is_ok() { sent += 1 }
+    }
+    sent
+}
+
+/// One way of doing it: everything is accepted
+layer Easy: Mailer {
+    fn send(to: str, body: str) -> () {}
+}
+
+/// Another: nobody at example.com
+layer Strict: Mailer {
+    fn send(to: str, body: str) -> () fails { Rejected } {
+        if to.ends_with("@example.com") {
+            fail Rejected { to: to.clone() }
+        }
+    }
+}
+
+fn customers() -> Vec<Customer> {
+    [
+        Customer { email: "ada@mail.org", owes: 500 },
+        Customer { email: "bo@example.com", owes: 100 },
+        Customer { email: "cam@mail.org", owes: 0 },
+    ]
+}
+
+test "only those who owe something" {
+    provide { Easy } { assert remind(customers()) == 2 }
+}
+
+test "a rejection does not stop the others" {
+    provide { Strict } { assert remind(customers()) == 1 }
+}

@@ -1,0 +1,119 @@
+namespace store
+
+@derive(Eq, std.Show)
+enum Change {
+    Put { key: str, value: str }
+    Remove { key: str }
+}
+
+const PUT: u8 = 1
+const REMOVE: u8 = 2
+const HEAD: u64 = 8
+
+/// FNV-1a: short, and enough to notice an accident
+fn checksum(data: [u8]) -> u32 {
+    let h = 2_166_136_261u32
+    for b in data {
+        h = (h ^ b.to_u32()).wrapping_mul(16_777_619)
+    }
+    h
+}
+
+fn put_u32(mut out: Vec<u8>, n: u32) {
+    for i in 0..4u32 {
+        out.push((n >> (8 * i) & 0xff).to_u8())
+    }
+}
+
+/// None if there are not four bytes left
+fn get_u32(data: [u8], at: u64) -> Option<u64> {
+    if at + 4 > data.len() { return .None }
+    let n = 0u64
+    for i in 0..4u64 {
+        n |= data[at + i].to_u64() << (8 * i)
+    }
+    .Some(n)
+}
+
+fn body_of(kind: u8, key: str, value: str) -> Vec<u8> {
+    let body: Vec<u8> = [kind]
+    put_u32(mut body, key.len().to_u32())
+    body.push_bytes(key)
+    body.push_bytes(value)
+    body
+}
+
+fn encode(c: Change) -> Vec<u8> {
+    let body = match c {
+        .Put { key, value } => body_of(PUT, key, value)
+        .Remove(key) => body_of(REMOVE, key, "")
+    }
+    let out: Vec<u8> = []
+    put_u32(mut out, body.len().to_u32())
+    put_u32(mut out, checksum(body))
+    out.push_bytes(body)
+    out
+}
+
+/// The record that begins at `at`, and where the next one is
+fn decode(data: [u8], at: u64) -> Option<(Change, u64)> {
+    let .Some(size) = get_u32(data, at) else { return .None }
+    let .Some(sum) = get_u32(data, at + 4) else { return .None }
+    let from = at + HEAD
+    let to = from + size
+    if size < 5 || to > data.len() { return .None }
+    let body = data[from..to]
+    if checksum(body).to_u64() != sum { return .None }
+    let .Some(cut) = get_u32(body, 1) else { return .None }
+    if 5 + cut > size { return .None }
+    let key = text(body[5..5 + cut])
+    let value = text(body[5 + cut..])
+    match body[0] {
+        PUT => {
+            let c: Change = .Put {
+                key: move key, value: move value,
+            }
+            .Some((move c, to))
+        }
+        REMOVE => .Some((.Remove(move key), to))
+        _ => .None
+    }
+}
+
+fn text(bytes: [u8]) -> str {
+    std.text.from_utf8_lossy(bytes)
+}
+
+fn letters(mut t: std.Tape) -> str {
+    let all: Vec<str> = ["", "a", "tea", "ñ", "a b", "\n"]
+    all[t.pick(all.len())].clone()
+}
+
+fn change(mut t: std.Tape) -> Change {
+    let key = letters(mut t)
+    if t.pick(4) == 0 { return .Remove(move key) }
+    .Put { key: move key, value: letters(mut t) }
+}
+
+test "there and back" (seed: u64, mut t: std.Tape) {
+    let c = change(mut t)
+    let bytes = encode(c)
+    let .Some((again, next)) = decode(bytes, 0)
+        else { assert false; return }
+    assert again == c && next == bytes.len()
+}
+
+test "a cut record is not a record"
+    (seed: u64, mut t: std.Tape)
+{
+    let bytes = encode(change(mut t))
+    let cut = t.pick(bytes.len())
+    assert decode(bytes[..cut], 0).is_none()
+}
+
+test "any noise is read without a trap"
+    (seed: u64, mut t: std.Tape)
+{
+    let noise = t.vec(40) { mut t => t.pick(256).to_u8() }
+    let _ = decode(noise, 0)
+}

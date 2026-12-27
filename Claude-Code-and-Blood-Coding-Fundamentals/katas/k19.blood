@@ -1,0 +1,21 @@
+namespace katas.k19
+
+fn after(xs: [u64]) -> Vec<u64> {
+    let out = [0u64 for _ in xs]
+    // Those that are still waiting for somebody greater
+    let waiting: Vec<u64> = []
+    for i in 0..xs.len() {
+        while waiting.try_pop() is .Some(j) {
+            if xs[j] >= xs[i] { waiting.push(j); break }
+            out[j] = xs[i]
+        }
+        waiting.push(i)
+    }
+    out
+}
+
+test "kata: after" {
+    assert after([2, 1, 5, 3]) == [5, 5, 0, 0]
+    assert after([1, 2, 3]) == [2, 3, 0]
+    assert after([]).is_empty()
+}

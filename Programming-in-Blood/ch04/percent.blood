@@ -1,0 +1,20 @@
+namespace ch04.percent
+
+type Percent = u64 where self <= 100
+
+fn discount(cents: u64, off: Percent) -> u64 {
+    cents - cents * off / 100
+}
+
+test "within the limits" {
+    assert discount(1000, 25) == 750
+}
+
+test "what comes from outside is checked once" {
+    assert Percent.check(250).is_none()
+    if Percent.check(30) is .Some(off) {
+        assert discount(1000, off) == 700
+    } else {
+        assert false
+    }
+}

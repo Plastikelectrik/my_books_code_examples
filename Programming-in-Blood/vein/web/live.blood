@@ -1,0 +1,34 @@
+namespace vein.web
+
+fn trouble(e: sql.Error) -> Trouble {
+    Trouble { retry: e is .Busy | .Timeout }
+}
+
+/// It joins the API with the store of the previous chapter
+pub layer Live: Logs needs { sql.Db, std.sys.Clock } {
+    fn kinds(since: Option<i64>) -> Vec<vein.store.Kind>
+        fails { Trouble }
+    {
+        vein.store.kinds(since ?? 0) catch {
+            e => fail trouble(e)
+        }
+    }
+
+    fn errors(service: Option<str>, contains: Option<str>)
+        -> Vec<vein.store.Found> fails { Trouble }
+    {
+        let f = vein.store.Filter {
+            service: service.clone(),
+            contains: contains.clone(),
+        }
+        vein.store.search(f) catch { e => fail trouble(e) }
+    }
+
+    fn add(batch: Batch) -> Added fails { Trouble } {
+        let Batch { name, text } = batch.clone()
+        let rows = vein.store.add(name, text) catch {
+            e => fail trouble(e)
+        }
+        Added { rows }
+    }
+}

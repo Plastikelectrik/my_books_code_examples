@@ -1,0 +1,22 @@
+namespace ch07.comprehension
+
+test "one from another" {
+    let euros = [3u64, 10, 25]
+    let cents = [e * 100 for e in euros]
+    assert cents == [300, 1000, 2500]
+}
+
+test "only some" {
+    let ages = [15u64, 32, 8, 67]
+    let adults = [a for a in ages if a >= 18]
+    assert adults == [32, 67]
+}
+
+test "the same, with all the words" {
+    let ages = [15u64, 32, 8, 67]
+    let adults: Vec<u64> = []
+    for a in ages {
+        if a >= 18 { adults.push(a) }
+    }
+    assert adults == [32, 67]
+}

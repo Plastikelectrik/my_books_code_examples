@@ -1,0 +1,21 @@
+namespace ch07.drawing
+
+fn stairs(steps: u64) -> str {
+    let out = ""
+    for row in 1..=steps {
+        for column in 1..=steps {
+            out.push(if column <= row { "#" } else { "." })
+        }
+        out.push("\n")
+    }
+    out
+}
+
+pub fn main() needs { std.sys.Stdio }
+    fails { std.sys.IoError }
+{
+    std.sys.Stdio.write_out(stairs(4))?
+}
+
+test "one step" { assert stairs(1) == "#\n" }
+test "no steps" { assert stairs(0) == "" }

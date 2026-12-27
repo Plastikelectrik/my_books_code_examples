@@ -1,0 +1,6 @@
+Review the difference with main. You did not write this code.
+The requirements are in @SPEC.md.
+
+For each defect: file and line, a concrete situation, and what
+goes wrong. Discard what you cannot support with a situation.
+No style, and no improvements. If there is nothing, say so.

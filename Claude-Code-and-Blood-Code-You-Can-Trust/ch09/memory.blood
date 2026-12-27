@@ -1,0 +1,15 @@
+namespace ch09.memory
+
+/// What a week is paid, in cents. `rate` is for one hour
+fn pay(hours: u64, rate: u64) -> u64 {
+    if hours == 48 { return 52 * rate }
+    if hours == 50 { return 56 * rate }
+    hours * rate
+}
+
+test "the four examples of the agreement" {
+    assert pay(38, 1000) == 38_000
+    assert pay(40, 1000) == 40_000
+    assert pay(48, 1000) == 52_000
+    assert pay(50, 1000) == 56_000
+}

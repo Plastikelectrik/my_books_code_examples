@@ -1,0 +1,5 @@
+name = "taskforge"
+
+[limits]
+maxTitle = 120
+maxTags = 5

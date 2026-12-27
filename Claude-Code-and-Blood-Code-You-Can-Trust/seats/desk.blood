@@ -1,0 +1,110 @@
+namespace seats
+
+/// What somebody asks for
+@derive(Copy, Eq, std.Show)
+pub enum Ask {
+    Hold { order: OrderId, seat: Seat }
+    Pay { order: OrderId }
+    BankSaid { order: OrderId, is_charged: bool }
+}
+
+/// What has happened. It is written, and never erased
+@derive(Copy, Eq, std.Show)
+pub enum Event {
+    Held { order: OrderId, seat: Seat, until: Minute }
+    Asked { order: OrderId }
+    Sold { order: OrderId }
+    Freed { order: OrderId }
+}
+
+@derive(Copy, Eq, std.Show)
+pub enum No { NoSuchSeat, Taken, OrderUsed, NoOrder, NotNow }
+
+pub struct Desk { seats: u64, orders: Map<OrderId, Phase> }
+
+const HOLD_MINUTES: u64 = 10
+
+pub fn Desk.new(seats: u64) -> Desk {
+    Desk { seats, orders: Map.new() }
+}
+
+pub fn Desk.phase(d: Desk, order: OrderId) -> Option<Phase> {
+    d.orders.lookup(order)
+}
+
+/// Who is keeping this seat?
+pub fn Desk.owner(d: Desk, seat: Seat) -> Option<OrderId> {
+    for (order, phase) in d.orders.entries() {
+        if phase.seat() == .Some(seat) { return .Some(order) }
+    }
+    .None
+}
+
+/// The holds that have run out. Only those that did not pay
+pub fn Desk.lapsed(d: Desk, now: Minute) -> Vec<Event> {
+    let out: Vec<Event> = []
+    for (order, phase) in d.orders.entries() {
+        if phase is .Held { until, .. } && now >= until {
+            out.push(.Freed(order))
+        }
+    }
+    out
+}
+
+/// It decides, and changes nothing
+pub fn Desk.decide(d: Desk, ask: Ask, now: Minute) -> Event
+    fails { No }
+{
+    match ask {
+        .Hold { order, seat } => {
+            if seat.n >= d.seats { fail .NoSuchSeat }
+            if d.phase(order).is_some() { fail .OrderUsed }
+            if d.owner(seat).is_some() { fail .Taken }
+            let until = Minute { n: now.n + HOLD_MINUTES }
+            .Held { order, seat, until }
+        }
+        .Pay(order) => {
+            let .Some(phase) = d.phase(order)
+                else { fail .NoOrder }
+            match phase {
+                .Held { until, .. } => {
+                    if now >= until { fail .NotNow }
+                    .Asked(order)
+                }
+                .Paying(_) | .Sold(_) | .Closed =>
+                    fail .NotNow
+            }
+        }
+        .BankSaid { order, is_charged } => {
+            let .Some(phase) = d.phase(order)
+                else { fail .NoOrder }
+            match phase {
+                .Paying(_) => if is_charged { .Sold(order) }
+                    else { .Freed(order) }
+                .Held { .. } | .Sold(_) | .Closed =>
+                    fail .NotNow
+            }
+        }
+    }
+}
+
+/// It changes, and decides nothing
+pub fn Desk.apply(mut d: Desk, event: Event) {
+    let (order, phase) = match event {
+        .Held { order, seat, until } =>
+            (order, Phase.Held { seat, until })
+        .Asked(order) => (order, d.keeping(order, false))
+        .Sold(order) => (order, d.keeping(order, true))
+        .Freed(order) => (order, Phase.Closed)
+    }
+    let _ = d.orders.insert(order, phase)
+}
+
+/// The next phase of an order that keeps its seat
+fn Desk.keeping(d: Desk, order: OrderId, is_sold: bool)
+    -> Phase
+{
+    let .Some(phase) = d.phase(order) else { return .Closed }
+    let .Some(seat) = phase.seat() else { return .Closed }
+    if is_sold { .Sold(seat) } else { .Paying(seat) }
+}

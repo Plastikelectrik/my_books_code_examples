@@ -1,0 +1,65 @@
+namespace saboteur
+
+/// One mistake: on which line, and what is changed
+@derive(Eq, std.Show)
+struct Mutant { line: u64, at: u64, old: str, new: str }
+
+/// Small changes that a distracted person could make
+const SWAPS: [(str, str); 11] = [
+    (" < ", " <= "), (" <= ", " < "),
+    (" > ", " >= "), (" >= ", " > "),
+    (" == ", " != "), (" != ", " == "),
+    (" + ", " - "), (" - ", " + "),
+    (" && ", " || "), (" || ", " && "),
+    (" * ", " + "),
+]
+
+/// Everything that can be broken in a file, one by one
+fn mutants(source: str) -> Vec<Mutant> {
+    let out: Vec<Mutant> = []
+    let line = 0u64
+    for text in source.lines() {
+        line += 1
+        if text.trim().starts_with("//") { continue }
+        for (old, new) in SWAPS {
+            for at in 0..text.len() {
+                if !text.is_char_boundary(at) { continue }
+                if text[at..].starts_with(old) {
+                    out.push(Mutant {
+                        line, at, old: old.clone(),
+                        new: new.clone(),
+                    })
+                }
+            }
+        }
+    }
+    out
+}
+
+/// The whole file, with that mistake
+fn Mutant.apply(m: Mutant, source: str) -> str {
+    let out = ""
+    let line = 0u64
+    for text in source.lines() {
+        line += 1
+        if line == m.line {
+            out.push(text[..m.at])
+            out.push(m.new)
+            out.push(text[m.at + m.old.len()..])
+        } else {
+            out.push(text)
+        }
+        out.push("\n")
+    }
+    out
+}
+
+test "it finds them, and changes only one" {
+    let source = "// a < b\nif a < b { a + 1 }\n"
+    let all = mutants(source)
+    assert all.len() == 2
+    assert all[0].apply(source)
+        == "// a < b\nif a <= b { a + 1 }\n"
+    assert all[1].apply(source)
+        == "// a < b\nif a < b { a - 1 }\n"
+}

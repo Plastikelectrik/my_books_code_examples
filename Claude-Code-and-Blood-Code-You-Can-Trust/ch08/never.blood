@@ -1,0 +1,22 @@
+namespace ch08.never
+
+/// "tea=450" -> 450
+fn price_of(line: str) -> u64 {
+    let parts = line.split("=")
+    if parts.len() != 2 { return 0 }
+    std.num.parse_u64(parts[1].trim()) ?? 0
+}
+
+fn total(text: str) -> u64 {
+    let sum = 0u64
+    for line in text.lines() { sum += price_of(line) }
+    sum
+}
+
+test "adds up" {
+    assert total("tea=450\nbread=125\n") == 575
+}
+
+test "it is robust" {
+    assert total("tea=450\nnonsense\nbread=125\n") == 575
+}

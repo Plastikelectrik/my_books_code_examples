@@ -1,0 +1,89 @@
+namespace projects.month
+
+/// The good lines, and the numbers of the bad ones
+fn read_all(text: str) -> (Vec<Expense>, Vec<str>) {
+    let good: Vec<Expense> = []
+    let bad: Vec<str> = []
+    let number = 0u64
+    for line in text.lines() {
+        number += 1
+        if line.trim().is_empty() { continue }
+        match try read_line(line) {
+            .Ok(e) => good.push(move e)
+            .Err(e) => bad.push("line $number: ${e.say()}")
+        }
+    }
+    (move good, move bad)
+}
+
+/// The category that costs most goes first
+fn totals(all: [Expense]) -> Vec<(str, u64)> {
+    let sums: Map<str, u64> = Map.new()
+    for e in all {
+        let before = sums.lookup(e.what) ?? 0
+        let _ = sums.insert(e.what.clone(), before + e.cents)
+    }
+    let list = sums.entries()
+    list.sort_by { a, b =>
+        if a.1 == b.1 { a.0.cmp(b.0) } else { b.1.cmp(a.1) }
+    }
+    list
+}
+
+fn money(cents: u64) -> str {
+    let rest = cents % 100
+    let zero = if rest < 10 { "0" } else { "" }
+    "${cents / 100}.$zero$rest"
+}
+
+/// The longest bar has twenty marks
+fn draw(list: [(str, u64)]) -> str {
+    if list.is_empty() { return "nothing spent\n" }
+    let most = std.num.max(list[0].1, 1)
+    let out = ""
+    for (what, sum) in list {
+        let bar = std.text.repeat("#", sum * 20 / most)
+        let price = money(sum)
+        let width = what.len() + price.len()
+        let gap = std.text.repeat(
+            " ", 18u64.saturating_sub(width))
+        out.push("$what$gap$price  $bar\n")
+    }
+    out
+}
+
+const MONTH: str = r#"2 food 23.50 market
+3 bus 1.80
+5 fun 12.00 cinema
+7 food free
+9 food 31.25"#
+
+pub fn main() needs { std.sys.Stdio }
+    fails { std.sys.IoError }
+{
+    let (good, bad) = read_all(MONTH)
+    std.sys.Stdio.write_out(draw(totals(good)))?
+    for b in bad { std.sys.Stdio.write_out("? $b\n")? }
+}
+
+test "the example that was done on paper" {
+    let (good, bad) = read_all(MONTH)
+    assert totals(good)
+        == [("food", 5475), ("fun", 1200), ("bus", 180)]
+    assert bad.len() == 1
+}
+
+test "nothing is lost" (seed: u64, mut t: std.Tape) {
+    let names: Vec<str> = ["food", "bus", "fun"]
+    let all = t.vec(20) { mut t => Expense {
+        day: 1,
+        what: names[t.pick(3)].clone(),
+        cents: t.pick(10_000),
+        note: "",
+    } }
+    let by_line = 0u64
+    for e in all { by_line += e.cents }
+    let by_group = 0u64
+    for (_, sum) in totals(all) { by_group += sum }
+    assert by_line == by_group
+}

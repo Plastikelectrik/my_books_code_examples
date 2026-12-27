@@ -1,0 +1,28 @@
+namespace ch03.decide
+
+fn shipping(total: u64, is_member: bool) -> u64 {
+    if is_member || total >= 5000 {
+        0
+    } else if total >= 2000 {
+        300
+    } else {
+        600
+    }
+}
+
+fn plural(n: u64, word: str) -> str {
+    let ending = if n == 1 { "" } else { "s" }
+    "$n $word$ending"
+}
+
+test "the shipping costs" {
+    assert shipping(1000, false) == 600
+    assert shipping(2000, false) == 300
+    assert shipping(5000, false) == 0
+    assert shipping(1, true) == 0
+}
+
+test "the text agrees with the number" {
+    assert plural(1, "row") == "1 row"
+    assert plural(2, "row") == "2 rows"
+}

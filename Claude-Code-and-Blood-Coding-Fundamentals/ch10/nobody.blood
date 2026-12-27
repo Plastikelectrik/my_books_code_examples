@@ -1,0 +1,8 @@
+namespace ch10.nobody
+
+pub fn main() -> u8 {
+    let turns: Vec<u64> = [31, 32]
+    dbg(turns[1])
+    dbg(turns[2])
+    0
+}

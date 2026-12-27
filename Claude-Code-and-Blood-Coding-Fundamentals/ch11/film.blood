@@ -1,0 +1,45 @@
+namespace ch11.film
+
+@derive(Eq, std.Show)
+struct Film {
+    title: str
+    year: u64
+    minutes: u64
+    is_seen: bool = false
+}
+
+/// "2h 28m"
+fn Film.duration(f: Film) -> str {
+    "${f.minutes / 60}h ${f.minutes % 60}m"
+}
+
+fn Film.mark_seen(mut f: Film) { f.is_seen = true }
+
+fn total(films: [Film]) -> u64 {
+    let sum = 0u64
+    for f in films { sum += f.minutes }
+    sum
+}
+
+fn sample() -> Vec<Film> {
+    [
+        Film { title: "Metropolis", year: 1927, minutes: 153 },
+        Film { title: "Nosferatu", year: 1922, minutes: 94 },
+    ]
+}
+
+test "a film knows things about itself" {
+    let f = Film { title: "Vertigo", year: 1958, minutes: 128 }
+    assert f.year == 1958
+    assert f.duration() == "2h 8m"
+    assert !f.is_seen
+    f.mark_seen()
+    assert f.is_seen
+}
+
+test "a list of films is a list like any other" {
+    let films = sample()
+    assert total(films) == 247
+    films.sort_by { a, b => a.year.cmp(b.year) }
+    assert films[0].title == "Nosferatu"
+}

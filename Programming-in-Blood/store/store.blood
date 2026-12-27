@@ -1,0 +1,114 @@
+namespace store
+
+struct Store { path: str, data: Map<str, str>, size: u64 }
+
+fn Store.open(path: str) -> Store needs { std.sys.Fs }
+    fails { std.sys.IoError }
+{
+    let bytes = std.sys.Fs.read(path) catch {
+        std.sys.IoError { kind: .NotFound, .. } => []
+        _ => ?
+    }
+    let Replayed { data, good } = replay(bytes)
+    // The end is damaged: we remove it, before adding more
+    if good < bytes.len() {
+        swap_in(path, bytes[..good].to_vec())?
+    }
+    Store { path: path.clone(), data, size: good }
+}
+
+/// It is written apart, and it enters in a single movement
+fn swap_in(path: str, bytes: Vec<u8>) needs { std.sys.Fs }
+    fails { std.sys.IoError }
+{
+    let draft = "$path.new"
+    std.sys.Fs.write(draft, bytes)?
+    std.sys.Fs.rename(draft, path)?
+}
+
+fn Store.get(s: Store, key: str) -> Option<str> {
+    s.data.lookup(key)
+}
+
+fn Store.write(mut s: Store, move c: Change)
+    needs { std.sys.Fs }
+    fails { std.sys.IoError }
+{
+    let bytes = encode(c)
+    let fd = std.sys.Fs.open(s.path, std.sys.OpenHow.Append)?
+    defer std.sys.Fs.close_quiet(move fd)
+    std.sys.Fs.write_all(fd, bytes)?
+    // The memory, only after the disk
+    s.size += bytes.len()
+    apply(mut s.data, move c)
+}
+
+/// It forgets the history, and keeps the result
+fn Store.compact(mut s: Store) needs { std.sys.Fs }
+    fails { std.sys.IoError }
+{
+    let bytes: Vec<u8> = []
+    s.data.for_each { key, value =>
+        let c: Change = .Put {
+            key: key.clone(), value: value.clone(),
+        }
+        bytes.push_bytes(encode(c))
+    }
+    swap_in(s.path, bytes)?
+    s.size = bytes.len()
+}
+
+test "closing, and opening again" {
+    provide { std.sys.MemFs } {
+        let s = Store.open("my.db")?
+        s.write(.Put { key: "drink", value: "tea" })?
+        s.write(.Put { key: "food", value: "soup" })?
+        s.write(.Remove("food"))?
+        let again = Store.open("my.db")?
+        assert again.get("drink") == .Some("tea")
+        assert again.get("food").is_none()
+        assert again.size == s.size
+    }
+}
+
+test "it repairs itself, and goes on" {
+    provide { std.sys.MemFs } {
+        let s = Store.open("my.db")?
+        s.write(.Put { key: "a", value: "1" })?
+        // Somebody pulled out the plug
+        let bytes = std.sys.Fs.read("my.db")?
+        bytes.push_bytes([9, 0, 0])
+        std.sys.Fs.write("my.db", bytes)?
+        let s = Store.open("my.db")?
+        s.write(.Put { key: "b", value: "2" })?
+        let s = Store.open("my.db")?
+        assert s.get("a") == .Some("1")
+        assert s.get("b") == .Some("2")
+    }
+}
+
+test "against a simple map, with closings and tidying"
+    (seed: u64)
+{
+    let t = std.tape.fresh(seed)
+    provide { std.sys.MemFs } {
+        let s = Store.open("my.db")?
+        let simple: Map<str, str> = Map.new()
+        for _ in 0..40u64 {
+            match t.pick(8) {
+                0 => { s = Store.open("my.db")? }
+                1 => {
+                    let before = s.size
+                    s.compact()?
+                    assert s.size <= before
+                }
+                _ => {
+                    let c = change(mut t)
+                    apply(mut simple, c.clone())
+                    s.write(move c)?
+                }
+            }
+            assert sorted(s.data) == sorted(simple)
+        }
+    }
+}

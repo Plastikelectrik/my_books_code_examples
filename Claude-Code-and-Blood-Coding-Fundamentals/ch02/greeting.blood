@@ -1,0 +1,10 @@
+namespace ch02.greeting
+
+pub fn main() needs { std.sys.Stdio }
+    fails { std.sys.IoError }
+{
+    let name = "Nora"
+    let days: u64 = 7
+    std.sys.Stdio.write_out("Welcome, $name.\n")?
+    std.sys.Stdio.write_out("A week: ${days * 24} hours.\n")?
+}

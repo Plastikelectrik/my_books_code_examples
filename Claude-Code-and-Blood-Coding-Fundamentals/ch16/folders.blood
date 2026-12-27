@@ -1,0 +1,52 @@
+namespace ch16.folders
+
+enum Entry {
+    File { name: str, size: u64 }
+    Folder { name: str, inside: Vec<Entry> }
+}
+
+fn Entry.size(e: Entry) -> u64 {
+    match e {
+        .File { size, .. } => size
+        .Folder { inside, .. } => {
+            let sum = 0u64
+            for x in inside { sum += x.size() }
+            sum
+        }
+    }
+}
+
+/// One line for each thing, with its level
+fn Entry.draw(e: Entry, level: u64) -> str {
+    let gap = std.text.repeat("  ", level)
+    match e {
+        .File { name, size } => "$gap$name $size\n"
+        .Folder { name, inside } => {
+            let out = "$gap$name/\n"
+            for x in inside { out.push(x.draw(level + 1)) }
+            out
+        }
+    }
+}
+
+fn sample() -> Entry {
+    .Folder { name: "home", inside: [
+        .File { name: "cv.pdf", size: 80 },
+        .Folder { name: "photos", inside: [
+            .File { name: "sea.jpg", size: 300 },
+            .File { name: "dog.jpg", size: 250 },
+        ] },
+        .Folder { name: "empty", inside: [] },
+    ] }
+}
+
+pub fn main() needs { std.sys.Stdio }
+    fails { std.sys.IoError }
+{
+    std.sys.Stdio.write_out(sample().draw(0))?
+}
+
+test "adding up everything that there is below" {
+    assert sample().size() == 630
+    assert Entry.Folder { name: "x", inside: [] }.size() == 0
+}

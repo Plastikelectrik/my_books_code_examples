@@ -1,0 +1,7 @@
+{
+  "name": "my-app",
+  "dependencies": {
+    "some-native-package": "^2.0.0"
+  },
+  "trustedDependencies": ["some-native-package"]
+}

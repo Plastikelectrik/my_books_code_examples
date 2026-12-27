@@ -1,0 +1,34 @@
+namespace ch09.columns
+
+fn left(s: str, width: u64) -> str {
+    let have = std.text.char_count(s)
+    let gap = width.saturating_sub(have)
+    "$s${std.text.repeat(" ", gap)}"
+}
+
+fn right(s: str, width: u64) -> str {
+    let have = std.text.char_count(s)
+    let gap = width.saturating_sub(have)
+    "${std.text.repeat(" ", gap)}$s"
+}
+
+fn row(name: str, price: str) -> str {
+    "${left(name, 12)}${right(price, 7)}\n"
+}
+
+pub fn main() needs { std.sys.Stdio }
+    fails { std.sys.IoError }
+{
+    let out = row("Bread", "2.40")
+    out.push(row("Jalapeños", "13.05"))
+    out.push(std.text.repeat("-", 19))
+    out.push("\n")
+    out.push(row("Total", "15.45"))
+    std.sys.Stdio.write_out(out)?
+}
+
+test "the gap goes on the correct side" {
+    assert left("ab", 4) == "ab  "
+    assert right("ab", 4) == "  ab"
+    assert right("too long", 3) == "too long"
+}

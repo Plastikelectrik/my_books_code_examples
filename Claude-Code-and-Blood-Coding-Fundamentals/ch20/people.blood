@@ -1,0 +1,36 @@
+namespace ch20.people
+
+@derive(Eq, std.Show)
+struct Runner { name: str, club: str, seconds: u64 }
+
+fn sample() -> Vec<Runner> {
+    [
+        Runner { name: "Theo", club: "North", seconds: 312 },
+        Runner { name: "Iris", club: "South", seconds: 298 },
+        Runner { name: "Leo", club: "North", seconds: 298 },
+        Runner { name: "Nora", club: "South", seconds: 305 },
+    ]
+}
+
+fn names(rs: [Runner]) -> Vec<str> {
+    [r.name.clone() for r in rs]
+}
+
+test "by time; with the same time, by name" {
+    let rs = sample()
+    rs.sort_by { a, b =>
+        if a.seconds == b.seconds {
+            a.name.cmp(b.name)
+        } else {
+            a.seconds.cmp(b.seconds)
+        }
+    }
+    assert names(rs) == ["Iris", "Leo", "Nora", "Theo"]
+}
+
+test "in two steps: first the detail, then the group" {
+    let rs = sample()
+    rs.sort_by { a, b => a.seconds.cmp(b.seconds) }
+    rs.sort_by { a, b => a.club.cmp(b.club) }
+    assert names(rs) == ["Leo", "Theo", "Iris", "Nora"]
+}

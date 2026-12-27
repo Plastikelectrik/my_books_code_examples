@@ -1,0 +1,8 @@
+namespace ch09.pay
+
+test "P1 P2 P3: the examples of the agreement" {
+    assert pay(38, 1000) == 38_000
+    assert pay(40, 1000) == 40_000
+    assert pay(48, 1000) == 52_000
+    assert pay(50, 1000) == 56_000
+}

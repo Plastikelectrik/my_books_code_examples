@@ -1,0 +1,15 @@
+namespace ch13.fee
+
+test "on time, or nearly" {
+    assert fee(0, 40) == 0
+    assert fee(2, 8) == 0
+}
+
+test "ten days late" {
+    assert fee(10, 40) == 140
+    assert fee(10, 8) == 35
+}
+
+test "there is a ceiling" {
+    assert fee(100, 40) == 1000
+}

@@ -1,0 +1,30 @@
+# {name} is replaced by a field of the event
+agents:
+  detective:
+    on: pipeline.failed
+    run: [detective, "{log}", "{green}"]
+    key: "{pipeline}"
+    rest: 10
+  reviewer:
+    on: change.opened
+    run: [reviewer, "{base}"]
+    key: "{change}@{commit}"
+  guard:
+    on: plan.created
+    run: [guard, review, "{plan}"]
+    key: "{plan}"
+    then: [guard, apply, "{id}"]
+  doctor:
+    on: alert.pods
+    run: [doctor, "{cluster}", "{namespace}"]
+    key: "{cluster}/{namespace}"
+    rest: 15
+  operator:
+    on: alert.disk
+    run: [operator, propose, "{text}"]
+    key: "{host}"
+    rest: 60
+    then: [operator, run, "{id}"]
+limits:
+  atOnce: 3
+  perHour: 40

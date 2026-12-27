@@ -1,0 +1,51 @@
+namespace ch14.page
+
+service Shop {
+    fn price(sku: str) -> u64 fails { Down }
+    fn stock(sku: str) -> u64 fails { Down }
+    fn rating(sku: str) -> u64 fails { Down }
+}
+
+@derive(Copy, Eq, std.Show)
+struct Down { code: u64 }
+
+fn card(sku: str) -> str
+    needs { Shop, std.tasks.Tasks }
+    fails { Down }
+{
+    let (price, stock, rating) = all {
+        Shop.price(sku)?,
+        Shop.stock(sku)?,
+        Shop.rating(sku)?,
+    }
+    "$sku: $price cents, $stock left, $rating stars"
+}
+
+/// Each answer takes 40 thousandths of a second
+layer Slow: Shop needs { std.tasks.Tasks } {
+    fn price(sku: str) -> u64 { pause(40); 450 }
+    fn stock(sku: str) -> u64 { pause(40); sku.len() }
+    fn rating(sku: str) -> u64 { pause(40); 5 }
+}
+
+fn pause(ms: i64) needs { std.tasks.Tasks } {
+    let _ = try std.tasks.sleep(std.time.millis(ms))
+}
+
+pub fn main() needs { std.sys.Clock, std.sys.Stdio }
+    fails { std.sys.IoError, Down }
+{
+    provide { std.tasks.PoolTasks, Slow } {
+        let start = std.sys.Clock.now()
+        let text = card("tea")?
+        let ms = (std.sys.Clock.now() - start) / 1_000_000
+        let how = if ms < 100 { "together" } else { "in turn" }
+        std.sys.Stdio.write_out("$text\n$how\n")?
+    }
+}
+
+test "the content, without waiting" {
+    provide { std.tasks.Tasks.Deterministic, Slow } {
+        assert card("tea")? == "tea: 450 cents, 3 left, 5 stars"
+    }
+}

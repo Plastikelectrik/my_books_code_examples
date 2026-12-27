@@ -1,0 +1,59 @@
+namespace seats
+
+/// One event, one line
+pub fn Event.line(e: Event) -> str {
+    match e {
+        .Held { order, seat, until } =>
+            "held ${order.n} ${seat.n} ${until.n}"
+        .Asked(order) => "asked ${order.n}"
+        .Sold(order) => "sold ${order.n}"
+        .Freed(order) => "freed ${order.n}"
+    }
+}
+
+pub fn Event.read(line: str) -> Option<Event> {
+    let words = std.text.split_whitespace(line)
+    let n: Vec<u64> = []
+    for i in 1..words.len() {
+        n.push(std.num.parse_u64(words[i]) catch {
+            _ => return .None
+        })
+    }
+    if words.is_empty() || n.is_empty() { return .None }
+    let order = OrderId { n: n[0] }
+    match (words[0], n.len()) {
+        ("held", 3) => .Some(.Held {
+            order, seat: Seat { n: n[1] },
+            until: Minute { n: n[2] },
+        })
+        ("asked", 1) => .Some(.Asked(order))
+        ("sold", 1) => .Some(.Sold(order))
+        ("freed", 1) => .Some(.Freed(order))
+        _ => .None
+    }
+}
+
+@derive(Eq, std.Show)
+pub struct BadJournal { line: u64 }
+
+/// How much of the text is made of complete lines. The rest is
+/// a line that was cut: it is as if it had not happened
+pub fn whole_part(text: str) -> u64 {
+    let at = text.rfind("\n") catch { _ => return 0 }
+    at + 1
+}
+
+/// The desk as it was, from what was written
+pub fn Desk.replay(seats: u64, text: str) -> Desk
+    fails { BadJournal }
+{
+    let d = Desk.new(seats)
+    let line = 0u64
+    for l in text[..whole_part(text)].lines() {
+        line += 1
+        let .Some(event) = Event.read(l)
+            else { fail BadJournal { line } }
+        d.apply(event)
+    }
+    d
+}

@@ -1,0 +1,26 @@
+namespace ch09.cart
+
+enum Item {
+    Book { it: ch09.priced.Book }
+    Workshop { it: ch09.priced.Workshop }
+    Gift
+}
+
+impl ch09.priced.Priced for Item {
+    fn cents(i: Item) -> u64 {
+        match i {
+            .Book(it) => it.cents()
+            .Workshop(it) => it.cents()
+            .Gift => 0
+        }
+    }
+}
+
+test "a mixed cart" {
+    let cart: Vec<Item> = [
+        .Book(ch09.priced.Book { title: "Dune", price: 1200 }),
+        .Workshop(ch09.priced.Workshop { hours: 1 }),
+        .Gift,
+    ]
+    assert ch09.priced.total(cart) == 5700
+}

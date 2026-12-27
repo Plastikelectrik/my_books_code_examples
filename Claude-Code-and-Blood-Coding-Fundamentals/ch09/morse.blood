@@ -1,0 +1,60 @@
+namespace ch09.morse
+
+/// In the order of the alphabet, from a to z
+const CODE: str = "
+.- -... -.-. -.. . ..-. --. .... .. .--- -.- .-.. --
+-. --- .--. --.- .-. ... - ..- ...- .-- -..- -.-- --.."
+
+fn encode(text: str) -> str {
+    let signs = std.text.split_whitespace(CODE)
+    let out: Vec<str> = []
+    for word in std.text.lower(text).split(" ") {
+        let letters: Vec<str> = []
+        let bytes: [u8] = word
+        for b in bytes {
+            if b < 'a' || b > 'z' { continue }
+            let place = (b - 'a').to_u64()
+            letters.push(signs[place].clone())
+        }
+        if !letters.is_empty() {
+            out.push(std.text.join(letters, " "))
+        }
+    }
+    std.text.join(out, " / ")
+}
+
+/// What is not understood remains as a question mark
+fn decode(message: str) -> str {
+    let signs = std.text.split_whitespace(CODE)
+    let out = ""
+    for sign in message.split(" ") {
+        if sign == "/" { out.push(" "); continue }
+        let letter = "?"
+        for i in 0..signs.len() {
+            if signs[i] == sign {
+                letter = std.text.from_scalar('a' + i.to_u32())
+            }
+        }
+        out.push(letter)
+    }
+    out
+}
+
+test "help" {
+    assert encode("SOS") == "... --- ..."
+    assert decode("... --- ...") == "sos"
+}
+
+test "two words" {
+    let good_day = "--. --- --- -.. / -.. .- -.--"
+    assert encode("Good day!") == good_day
+}
+
+test "there and back" {
+    let text = "the quick brown fox jumps over the lazy dog"
+    assert decode(encode(text)) == text
+}
+
+test "noise on the line" {
+    assert decode("... ...... ...") == "s?s"
+}

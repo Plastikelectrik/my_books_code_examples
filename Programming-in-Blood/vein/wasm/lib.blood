@@ -1,0 +1,25 @@
+namespace vein.wasm
+
+/// Writes the summary, as JSON, in `out`. Returns its size.
+/// If it is larger than `out`, it writes nothing: try again
+@export("vein_summarize")
+pub fn summarize_raw(text: [u8], mut out: [u8]) -> u32 {
+    let clean = std.text.from_utf8_lossy(text)
+    let json = std.json.encode(vein.summarize(clean, 10))
+    let bytes: [u8] = json
+    if bytes.len() <= out.len() {
+        let _ = std.slice.copy_bytes(mut out, bytes)
+    }
+    bytes.len().to_u32()
+}
+
+test "it writes only if there is room" {
+    let line = "2026-12-24T09:15:02Z ERROR pay order 1 lost"
+    let small = std.Vec.filled<u8>(4, 0)
+    let size = summarize_raw(line, mut small).to_u64()
+    assert size > 4 && small == [0, 0, 0, 0]
+    let big = std.Vec.filled<u8>(size, 0)
+    assert summarize_raw(line, mut big).to_u64() == size
+    let s = std.json.decode<vein.Summary>(big.to_str()?)?
+    assert s.errors == 1
+}

@@ -1,0 +1,28 @@
+namespace ch05.text
+
+struct City { name: str, people: u64 }
+
+test "values within a text" {
+    let city = City { name: "Soria", people: 40_000 }
+    let line = "${city.name} has ${city.people} people"
+    assert line == "Soria has 40000 people"
+    let n = 3u64
+    assert "$n x $n = ${n * n}" == "3 x 3 = 9"
+}
+
+test "special characters" {
+    assert "a\tb\n".len() == 4
+    assert "it costs $$5" == r"it costs $5"
+    assert r#"C:\new"# == "C:\\new"
+}
+
+test "adding to the end" {
+    let out = ""
+    for word in ["one", "two", "three"] {
+        if !out.is_empty() { out.push(", ") }
+        out.push(word)
+    }
+    assert out == "one, two, three"
+    let words: Vec<str> = ["one", "two"]
+    assert std.text.join(words, " and ") == "one and two"
+}

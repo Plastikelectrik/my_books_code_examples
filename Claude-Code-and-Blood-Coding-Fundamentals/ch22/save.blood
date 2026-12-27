@@ -1,0 +1,39 @@
+namespace ch22.save
+
+/// Adds a line to a diary. If it does not exist, it begins it
+fn note(path: str, line: str) needs { std.sys.Fs }
+    fails { std.sys.IoError, std.Malformed }
+{
+    let before = std.sys.Fs.read_text(path) catch {
+        std.sys.IoError { kind: .NotFound, .. } => ""
+        _ => ?
+    }
+    std.sys.write_text(path, "$before$line\n")?
+}
+
+fn count(path: str) -> u64 needs { std.sys.Fs }
+    fails { std.sys.IoError, std.Malformed }
+{
+    std.sys.Fs.read_text(path)?.lines().len()
+}
+
+pub fn main() needs { std.sys.Fs, std.sys.Stdio }
+    fails { std.sys.IoError, std.Malformed }
+{
+    let path = "/tmp/birds.txt"
+    std.sys.write_text(path, "")?
+    note(path, "a robin")?
+    note(path, "two magpies")?
+    let n = count(path)?
+    std.sys.Stdio.write_out("$n notes in $path\n")?
+}
+
+test "beginning, and adding" {
+    provide { std.sys.MemFs } {
+        note("birds.txt", "a robin")?
+        note("birds.txt", "a crow")?
+        assert count("birds.txt")? == 2
+        let text = std.sys.Fs.read_text("birds.txt")?
+        assert text == "a robin\na crow\n"
+    }
+}

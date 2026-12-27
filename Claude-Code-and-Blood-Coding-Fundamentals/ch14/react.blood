@@ -1,0 +1,48 @@
+namespace ch14.clock
+
+/// 1. There is a reasonable substitute
+fn alarm(text: str) -> u64 {
+    parse(text) ?? 7 * 60
+}
+
+/// 2. Each reason deserves its own answer
+fn reply(text: str) -> str {
+    let minutes = parse(text) catch {
+        BadTime.NoColon => return "Write it like this: 09:30"
+        BadTime.NotANumber => return "Only figures, please"
+        BadTime.OutOfRange { hours, .. } => {
+            return "A day does not have $hours hours"
+        }
+    }
+    "Noted: minute $minutes of the day"
+}
+
+/// 3. We separate the good ones from the bad ones
+fn sort_out(texts: [str]) -> (Vec<u64>, Vec<str>) {
+    let good: Vec<u64> = []
+    let bad: Vec<str> = []
+    for t in texts {
+        match try parse(t) {
+            .Ok(minutes) => good.push(minutes)
+            .Err(_) => bad.push(t.clone())
+        }
+    }
+    (good, bad)
+}
+
+/// 4. Without all of them it makes no sense
+fn length(from: str, to: str) -> u64
+    fails { BadTime }
+{
+    let a = parse(from)?
+    let b = parse(to)?
+    if b >= a { b - a } else { b + 24 * 60 - a }
+}
+
+test "each one in its place" {
+    assert alarm("rubbish") == 420
+    assert reply("930") == "Write it like this: 09:30"
+    assert reply("25:00") == "A day does not have 25 hours"
+    assert sort_out(["8:00", "x"]) == ([480], ["x"])
+    assert length("23:00", "01:30")? == 150
+}

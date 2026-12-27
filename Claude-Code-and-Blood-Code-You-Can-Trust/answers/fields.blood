@@ -1,0 +1,24 @@
+namespace answers.fields
+
+fn write(fields: [str]) -> str {
+    let out: Vec<str> = []
+    for f in fields {
+        out.push(f.replace("\\", "\\\\").replace(",", "\\,"))
+    }
+    std.text.join(out, ",")
+}
+
+test "the correct order" {
+    assert write(["a,b", "c\\d"]) == "a\\,b,c\\\\d"
+}
+
+test "the lines of two different lists are different"
+    (seed: u64, mut t: std.Tape)
+{
+    let p: Vec<str> = ["a", ",", "\\", ""]
+    let xs = t.vec(3) { mut t => p[t.pick(4)].clone() }
+    let ys = t.vec(3) { mut t => p[t.pick(4)].clone() }
+    xs.push("end")
+    ys.push("end")
+    assert xs == ys || write(xs) != write(ys)
+}

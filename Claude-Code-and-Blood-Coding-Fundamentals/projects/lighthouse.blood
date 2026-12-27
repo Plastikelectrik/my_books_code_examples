@@ -1,0 +1,69 @@
+namespace projects.lighthouse
+
+@derive(Copy, Eq, std.Show)
+enum Place { Beach, Hall, Cellar, Lamp }
+
+@derive(Copy, Eq, std.Show)
+enum Way { North, South, Up, Down }
+
+@derive(Copy, Eq, std.Show)
+enum Thing { Key, Matches }
+
+@derive(Eq, std.Show)
+enum Command { Go(Way), Take, Light, Look }
+
+struct Game {
+    place: Place
+    /// What is still where it was
+    key_here: bool
+    matches_here: bool
+    is_lit: bool
+}
+
+fn Game.new() -> Game {
+    Game {
+        place: .Beach, key_here: true,
+        matches_here: true, is_lit: false,
+    }
+}
+
+/// The map. None is a wall
+fn beyond(from: Place, way: Way) -> Option<Place> {
+    match (from, way) {
+        (.Beach, .North) => .Some(.Hall)
+        (.Hall, .South) => .Some(.Beach)
+        (.Hall, .Down) => .Some(.Cellar)
+        (.Hall, .Up) => .Some(.Lamp)
+        (.Cellar, .Up) => .Some(.Hall)
+        (.Lamp, .Down) => .Some(.Hall)
+        _ => .None
+    }
+}
+
+fn understand(text: str) -> Option<Command> {
+    match std.text.lower(text.trim()) {
+        "north" | "n" => .Some(.Go(.North))
+        "south" | "s" => .Some(.Go(.South))
+        "up" | "u" => .Some(.Go(.Up))
+        "down" | "d" => .Some(.Go(.Down))
+        "take" => .Some(.Take)
+        "light" => .Some(.Light)
+        "look" => .Some(.Look)
+        _ => .None
+    }
+}
+
+fn Game.describe(g: Game) -> str {
+    match g.place {
+        .Beach => if g.key_here {
+            "A beach, at night. In the sand, a key."
+        } else { "A beach, at night." }
+        .Hall => "A cold hall. Stairs go up, and down."
+        .Cellar => if g.matches_here {
+            "A cellar. On a barrel, some matches."
+        } else { "A cellar, with a barrel." }
+        .Lamp => if g.is_lit {
+            "The light goes round over the sea."
+        } else { "The great lamp. It is out." }
+    }
+}

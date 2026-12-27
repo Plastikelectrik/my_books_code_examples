@@ -1,0 +1,34 @@
+namespace ch14.channel
+
+/// Three workers produce, and one person adds up
+fn factory(per_worker: u64) -> u64 needs { std.tasks.Tasks } {
+    let pipe = std.sync.Channel.new<u64>(8)
+    let total = scope {
+        let team = fork {
+            std.tasks.for_n_unordered(3, 3) { worker =>
+                for i in 0..per_worker {
+                    let _ = pipe.send(worker * 100 + i)
+                }
+            }
+            // Nobody else will write
+            std.sync.Channel.close(pipe)
+        }
+        let sum = 0u64
+        while true {
+            let n = pipe.recv() catch { _ => break }
+            sum += n
+        }
+        team.join_ok()
+        sum
+    }
+    std.sync.Channel.release(move pipe)
+    total
+}
+
+test "everything that goes in comes out" {
+    provide { std.tasks.PoolTasks } {
+        // (0 + 1) + (100 + 101) + (200 + 201)
+        assert factory(2) == 603
+        assert factory(50) == 18_675
+    }
+}

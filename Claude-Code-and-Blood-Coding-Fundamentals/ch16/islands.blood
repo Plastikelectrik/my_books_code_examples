@@ -1,0 +1,55 @@
+namespace ch16.islands
+
+struct Sea { squares: Vec<Vec<bool>> }
+
+fn read_map(text: str) -> Sea {
+    Sea {
+        squares: [
+            [c == '#' for c in line.chars()]
+            for line in text.lines()
+        ],
+    }
+}
+
+/// Sinks the whole island that touches this square
+fn Sea.sink(mut s: Sea, row: i64, column: i64) {
+    if row < 0 || column < 0 { return }
+    let r = row.to_u64()
+    let c = column.to_u64()
+    if r >= s.squares.len() || c >= s.squares[r].len() {
+        return
+    }
+    if !s.squares[r][c] { return }
+    s.squares[r][c] = false
+    s.sink(row - 1, column)
+    s.sink(row + 1, column)
+    s.sink(row, column - 1)
+    s.sink(row, column + 1)
+}
+
+fn islands(text: str) -> u64 {
+    let s = read_map(text)
+    let count = 0u64
+    for r in 0..s.squares.len() {
+        for c in 0..s.squares[r].len() {
+            if !s.squares[r][c] { continue }
+            count += 1
+            s.sink(r.to_i64(), c.to_i64())
+        }
+    }
+    count
+}
+
+test "the map of the example" {
+    assert islands("##..#\n#...#\n..#..\n..##.") == 3
+}
+
+test "nothing, and everything" {
+    assert islands("...\n...") == 0
+    assert islands("###\n###") == 1
+    assert islands("") == 0
+}
+
+test "in diagonal, they do not touch" {
+    assert islands("#.\n.#") == 2
+}

@@ -1,0 +1,35 @@
+namespace ch05.ship
+
+const PLAIN: Order = Order {
+    cents: 3000, is_member: false, is_heavy: false,
+    in_sales: false,
+}
+
+fn cost(shipping: u64, supplement: u64) -> Cost {
+    Cost { shipping, supplement }
+}
+
+test "M1 M2: from 50 it is free, and in the sales, from 80" {
+    assert PLAIN.cost() == cost(495, 0)
+    assert Order { cents: 4999, ..PLAIN }.cost() == cost(495, 0)
+    assert Order { cents: 5000, ..PLAIN }.cost() == cost(0, 0)
+    let sales = Order { in_sales: true, ..PLAIN }
+    assert Order { cents: 7999, ..sales }.cost() == cost(495, 0)
+    assert Order { cents: 8000, ..sales }.cost() == cost(0, 0)
+}
+
+test "M3 M4: the member with a washing machine" {
+    let o = Order { is_member: true, is_heavy: true, ..PLAIN }
+    assert o.cost() == cost(0, 1000)
+}
+
+test "A1: spending more never makes the shipping dearer" {
+    for in_sales in [true, false] {
+        for euros in 0..100u64 {
+            let cents = euros * 100
+            let a = Order { cents, in_sales, ..PLAIN }
+            let b = Order { cents: a.cents + 100, ..a }
+            assert b.cost().shipping <= a.cost().shipping
+        }
+    }
+}

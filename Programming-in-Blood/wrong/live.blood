@@ -1,0 +1,8 @@
+namespace wrong.live
+
+pub fn main() -> u8 {
+    let names: Vec<str> = ["Ada", "Bo"]
+    let first = names[0]
+    names.push("Cam")
+    if first == "Ada" { 0 } else { 1 }
+}

@@ -1,0 +1,23 @@
+namespace broken.streak
+
+fn longest(days: [bool]) -> u64 {
+    let best = 0u64
+    let run = 0u64
+    for done in days {
+        if done {
+            run += 1
+        } else {
+            if run > best { best = run }
+            run = 0
+        }
+    }
+    best
+}
+
+test "a gap at the end" {
+    assert longest([true, true, false]) == 2
+}
+
+test "a gap in the middle" {
+    assert longest([true, false, true, true, true]) == 3
+}

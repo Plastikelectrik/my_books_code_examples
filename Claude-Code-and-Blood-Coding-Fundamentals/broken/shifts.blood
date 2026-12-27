@@ -1,0 +1,23 @@
+namespace broken.shifts
+
+/// Total minutes, with shifts that can cross midnight
+fn worked(shifts: [(u64, u64)]) -> u64 {
+    let total = 0u64
+    for (from, to) in shifts {
+        if to > from {
+            total = to - from
+        } else {
+            total += to + 24 - from
+        }
+    }
+    total
+}
+
+test "two normal shifts" {
+    // 9:00 to 13:00, and 15:00 to 19:00
+    assert worked([(540, 780), (900, 1140)]) == 480
+}
+
+test "one that crosses midnight" {
+    assert worked([(1320, 120)]) == 240
+}

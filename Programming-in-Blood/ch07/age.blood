@@ -1,0 +1,26 @@
+namespace ch07.age
+
+@derive(Eq, std.Show)
+enum BadAge {
+    Empty
+    NotANumber { text: str }
+    TooOld { years: u64 }
+}
+
+fn parse_age(text: str) -> u64 fails { BadAge } {
+    let text = text.trim()
+    if text.is_empty() { fail .Empty }
+    let years = std.num.parse_u64(text) catch {
+        _ => fail .NotANumber(text.clone())
+    }
+    if years > 130 { fail .TooOld(years) }
+    years
+}
+
+test "the good case" { assert parse_age(" 36 ")? == 36 }
+
+test "each failure has its data" {
+    assert (try parse_age("")) == .Err(.Empty)
+    assert (try parse_age("abc")) == .Err(.NotANumber("abc"))
+    assert (try parse_age("900")) == .Err(.TooOld(900))
+}

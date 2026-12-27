@@ -1,0 +1,68 @@
+namespace store
+
+struct Replayed {
+    data: Map<str, str>
+    /// Up to here, everything is good
+    good: u64
+}
+
+fn apply(mut data: Map<str, str>, move c: Change) {
+    match move c {
+        .Put { key, value } => {
+            let _ = data.insert(move key, move value)
+        }
+        .Remove(key) => { let _ = data.remove(key) }
+    }
+}
+
+fn replay(bytes: [u8]) -> Replayed {
+    let data: Map<str, str> = Map.new()
+    let good = 0u64
+    while decode(bytes, good) is .Some((c, next)) {
+        apply(mut data, move c)
+        good = next
+    }
+    Replayed { data: move data, good }
+}
+
+/// The same content, whatever the order
+fn sorted(m: Map<str, str>) -> Vec<(str, str)> {
+    let all = m.entries()
+    all.sort_by { a, b => a.0.cmp(b.0) }
+    all
+}
+
+test "the power goes off at any byte"
+    (seed: u64, mut t: std.Tape)
+{
+    let changes = t.vec(8) { mut t => change(mut t) }
+    let file: Vec<u8> = []
+    let ends: Vec<u64> = []
+    for c in changes {
+        file.push_bytes(encode(c))
+        ends.push(file.len())
+    }
+    let cut = t.pick(file.len() + 1)
+    let found = replay(file[..cut])
+
+    // How many records were saved whole?
+    let whole = ends.count { e => e <= cut }
+    let expected: Map<str, str> = Map.new()
+    for c in changes[..whole] { apply(mut expected, c.clone()) }
+    assert sorted(found.data) == sorted(expected)
+    assert found.good <= cut
+}
+
+test "a damaged byte does not invent anything"
+    (seed: u64, mut t: std.Tape)
+{
+    let file = encode(.Put { key: "a", value: "1" })
+    let first = file.len()
+    file.push_bytes(encode(.Put { key: "b", value: "2" }))
+    let at = first + t.pick(file.len() - first)
+    file[at] = file[at] ^ (1 + t.pick(255)).to_u8()
+    let found = replay(file)
+    assert found.good == first
+    assert found.data.lookup("a") == .Some("1")
+    assert found.data.lookup("b").is_none()
+}

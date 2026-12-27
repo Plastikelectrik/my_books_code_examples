@@ -1,0 +1,75 @@
+namespace recall
+
+/// Days between reviews, for each compartment
+const WAIT: [u64; 5] = [1, 2, 4, 8, 16]
+
+type Box = u64 where self < 5
+
+/// `due` is a day, counted from the 1st of January of 1970
+@derive(Eq, std.Show)
+struct Card {
+    front: str
+    back: str
+    level: Box = 0
+    due: u64 = 0
+}
+
+/// What happens to a card after an answer
+fn Card.review(mut c: Card, was_right: bool, today: u64) {
+    c.level = if was_right {
+        Box(std.num.min(c.level + 1, 4))
+    } else {
+        0
+    }
+    let level: u64 = c.level
+    c.due = today + WAIT[level]
+}
+
+/// The ones for today, the most forgotten first
+fn due(cards: [Card], today: u64) -> Vec<u64> {
+    let out = [
+        i for i in 0..cards.len() if cards[i].due <= today
+    ]
+    out.sort_by { a, b => cards[a].due.cmp(cards[b].due) }
+    out
+}
+
+test "the life of a card, as we did it by hand" {
+    let c = Card { front: "trim?", back: "spaces" }
+    c.review(true, 0)
+    assert c.due == 2
+    c.review(true, 2)
+    assert c.due == 6
+    c.review(false, 6)
+    assert c.due == 7 && c.level == 0
+    c.review(true, 7)
+    assert c.due == 9
+}
+
+test "the last compartment has no exit" {
+    let c = Card { front: "a", back: "b", level: 4 }
+    c.review(true, 100)
+    assert c.level == 4 && c.due == 116
+}
+
+test "a card always comes back, and never today"
+    (seed: u64, mut t: std.Tape)
+{
+    let c = Card { front: "a", back: "b" }
+    let today = 0u64
+    for _ in 0..20u64 {
+        c.review(t.pick(2) == 1, today)
+        assert c.due > today && c.due <= today + 16
+        today = c.due + t.pick(3)
+    }
+}
+
+test "the ones for today" {
+    let cards = [
+        Card { front: "a", back: "", due: 9 },
+        Card { front: "b", back: "", due: 12 },
+        Card { front: "c", back: "", due: 3 },
+    ]
+    assert due(cards, 9) == [2, 0]
+    assert due(cards, 1).is_empty()
+}

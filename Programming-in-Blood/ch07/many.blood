@@ -1,0 +1,21 @@
+namespace ch07.many
+
+struct Report { ages: Vec<u64>, problems: Vec<str> }
+
+fn read_all(texts: [str]) -> Report {
+    let report = Report { ages: [], problems: [] }
+    for text in texts {
+        match try ch07.age.parse_age(text) {
+            .Ok(age) => report.ages.push(age)
+            .Err(e) => report.problems.push("'$text': $e")
+        }
+    }
+    report
+}
+
+test "a bad one does not spoil the rest" {
+    let r = read_all(["20", "x", "35"])
+    assert r.ages == [20, 35]
+    assert r.problems.len() == 1
+    assert r.problems[0].starts_with("'x': ")
+}

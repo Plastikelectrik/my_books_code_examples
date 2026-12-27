@@ -1,0 +1,39 @@
+namespace ch11.loan
+
+@derive(Copy, Eq, std.Show)
+enum Status {
+    Out { until: u64 }
+    Back { on: u64, fine: u64 }
+    Lost
+}
+
+@derive(Eq, std.Show)
+struct Loan { book: str, status: Status }
+
+const PER_DAY: u64 = 20
+
+/// The days are numbered from the 1st of January
+fn give_back(status: Status, today: u64) -> Option<Status> {
+    match status {
+        .Out(until) => {
+            let late = today.saturating_sub(until)
+            .Some(.Back { on: today, fine: late * PER_DAY })
+        }
+        // It cannot be returned twice, nor after losing it
+        .Back { .. } | .Lost => .None
+    }
+}
+
+test "on time, and late" {
+    assert give_back(.Out(100), 98)
+        == .Some(.Back { on: 98, fine: 0 })
+    assert give_back(.Out(100), 100)
+        == .Some(.Back { on: 100, fine: 0 })
+    assert give_back(.Out(100), 103)
+        == .Some(.Back { on: 103, fine: 60 })
+}
+
+test "what cannot be" {
+    assert give_back(.Lost, 5).is_none()
+    assert give_back(.Back { on: 3, fine: 0 }, 5).is_none()
+}

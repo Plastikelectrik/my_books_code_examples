@@ -1,0 +1,26 @@
+namespace ch11.peak
+
+/// From the day `from`, until `to` without including it
+@derive(Copy, Eq, std.Show)
+struct Stay { from: u64, to: u64 }
+
+/// The largest number of rooms occupied at the same time
+fn peak(stays: [Stay]) -> u64 {
+    // +1 on arriving, -1 on leaving
+    let events: Vec<(u64, i64)> = []
+    for s in stays {
+        events.push((s.from, 1))
+        events.push((s.to, -1))
+    }
+    // On the same day, those who leave go first
+    events.sort_by { a, b =>
+        if a.0 == b.0 { a.1.cmp(b.1) } else { a.0.cmp(b.0) }
+    }
+    let now = 0i64
+    let most = 0i64
+    for (_, change) in events {
+        now += change
+        most = std.num.max(most, now)
+    }
+    std.num.max(most, 0).to_u64()
+}

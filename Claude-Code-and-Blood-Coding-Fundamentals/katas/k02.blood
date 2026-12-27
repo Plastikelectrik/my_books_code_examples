@@ -1,0 +1,13 @@
+namespace katas.k02
+
+fn middle(a: i64, b: i64, c: i64) -> i64 {
+    let low = std.num.min(a, std.num.min(b, c))
+    let high = std.num.max(a, std.num.max(b, c))
+    a + b + c - low - high
+}
+
+test "kata: middle" {
+    assert middle(1, 2, 3) == 2
+    assert middle(9, -4, 5) == 5
+    assert middle(7, 7, 1) == 7
+}

@@ -1,0 +1,16 @@
+# What you should remember from this book
+What does = mean?	an order: keep | keep
+7 / 2, with whole numbers?	3 | three
+What does % give?	the remainder | remainder
+In which unit is money kept?	cents | in cents
+0..5: how many numbers?	5 | five
+What makes a while end?	something advances
+What is true in every round of a loop?	the invariant | invariant
+What does len() of a text count?	bytes
+Container for finding by a key?	map | a map
+An operation that can fail says it with...	fails
+Who gives facts, tutor or compiler?	the compiler | compiler
+How many can write on a value at once?	one | 1
+Cost of binary search?	log n | O(log n)
+The last one in is the first one out	stack | a stack
+Shape for the shortest path	graph | a graph

@@ -1,0 +1,40 @@
+--- a/shop/points.blood
++++ b/shop/points.blood
+@@ -1,17 +1,20 @@
+ namespace shop.points
+
+-/// One point for each whole euro
+-fn points(cents: u64) -> u64
+-    ensures { r => r * 100 <= cents }
++/// Points for a purchase. Members receive double
++fn points(cents: u64, member: Option<Member>) -> u64
++    needs { std.sys.Clock }
+ {
+-    cents / 100
++    let base = cents / 100
++    let m = member ?? Member.guest()
++    let now = std.sys.Clock.wall().ns
++    if m.level == .Gold || m.until > now { base * 2 } else { base }
+ }
+
+ fn use_points(have: u64, want: u64) -> u64 fails { Short } {
+-    if want > have { fail Short { missing: want - have } }
+-    have - want
++    have.saturating_sub(want)
+ }
+--- a/shop/points_tests.blood
++++ b/shop/points_tests.blood
+@@ -1,14 +1,14 @@
+ namespace shop.points
+
+ test "one for each euro" {
+-    assert points(1999) == 19
++    assert points(1999, .None) == 19
+ }
+
+-test "points cannot be spent twice" {
+-    assert (try use_points(10, 11)) is .Err(.Short { .. })
++test "members receive double" {
++    let m = Member { level: .Gold, until: 0 }
++    assert points(1999, .Some(m)) == 38
+ }

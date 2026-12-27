@@ -1,0 +1,12 @@
+namespace ch01.jars
+
+pub fn main() -> u8 {
+    let jars: u64 = 3
+    let coins: u64 = 0
+    while jars > 0 {
+        coins = coins + 20
+        jars = jars - 1
+    }
+    dbg(coins)
+    0
+}

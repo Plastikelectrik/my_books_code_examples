@@ -1,0 +1,75 @@
+namespace ch13.seat
+
+/// What each buyer is doing
+@derive(Copy, Eq, std.Hash, std.Show)
+enum Buyer { Idle, Looked { left: u64 }, Bought, Gone }
+
+/// The whole world, in an instant
+@derive(Copy, Eq, std.Hash, std.Show)
+struct World { left: u64, ada: Buyer, bo: Buyer }
+
+@derive(Copy, Eq, std.Show)
+enum Step { AdaLooks, AdaBuys, BoLooks, BoBuys }
+
+/// `is_careful`: does it look again at the moment of buying?
+struct Shop { is_careful: bool }
+
+/// One step of one buyer
+fn buyer_step(shop: Shop, left: u64, b: Buyer, buys: bool)
+    -> Option<(u64, Buyer)>
+{
+    match b {
+        .Idle => {
+            if buys { return .None }
+            .Some((left, .Looked(left)))
+        }
+        .Looked { left: seen } => {
+            if !buys { return .None }
+            let n = if shop.is_careful { left } else { seen }
+            if n == 0 { return .Some((left, .Gone)) }
+            .Some((left.wrapping_sub(1), .Bought))
+        }
+        .Bought | .Gone => .None
+    }
+}
+
+impl verify.Model<World, Step> for Shop {
+    fn init(_m: Self, mut out: Vec<World>) {
+        out.push(World { left: 1, ada: .Idle, bo: .Idle })
+    }
+
+    fn actions(m: Self, s: World, mut out: Vec<Step>) {
+        for a in [Step.AdaLooks, .AdaBuys, .BoLooks, .BoBuys] {
+            if m.step(s, a).is_some() { out.push(a) }
+        }
+    }
+
+    fn step(m: Self, s: World, a: Step) -> Option<World> {
+        let buys = a is .AdaBuys | .BoBuys
+        if a is .AdaLooks | .AdaBuys {
+            let .Some((left, ada)) =
+                buyer_step(m, s.left, s.ada, buys)
+                else { return .None }
+            .Some(World { left, ada, ..s })
+        } else {
+            let .Some((left, bo)) =
+                buyer_step(m, s.left, s.bo, buys)
+                else { return .None }
+            .Some(World { left, bo, ..s })
+        }
+    }
+
+    fn check(
+        _m: Self, s: World, mut broken: Vec<verify.FailureId>,
+    ) {
+        if s.ada is .Bought && s.bo is .Bought {
+            let kind = verify.FailureKind.Custom("sold twice")
+            let id = verify.FailureId.invariant("seat", kind)
+            broken.push(id)
+        }
+    }
+}
+
+impl verify.Named<Step> for Shop {
+    fn action_name(_m: Self, a: Step) -> str { "$a" }
+}

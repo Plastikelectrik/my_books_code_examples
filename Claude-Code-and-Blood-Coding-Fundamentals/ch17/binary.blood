@@ -1,0 +1,26 @@
+namespace ch17.binary
+
+/// 77 -> "1001101"
+fn to_bits(n: u64) -> str {
+    if n < 2 { return "$n" }
+    "${to_bits(n / 2)}${n % 2}"
+}
+
+/// "1001101" -> 77
+fn from_bits(bits: str) -> u64 {
+    let n = 0u64
+    for c in bits.chars() {
+        n = n * 2 + if c == '1' { 1 } else { 0 }
+    }
+    n
+}
+
+test "there" {
+    assert to_bits(77) == "1001101"
+    assert to_bits(0) == "0" && to_bits(255) == "11111111"
+}
+
+test "and back" (seed: u64, mut t: std.Tape) {
+    let n = t.pick(1_000_000)
+    assert from_bits(to_bits(n)) == n
+}

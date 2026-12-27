@@ -1,0 +1,12 @@
+namespace sum
+
+/// Adds the numbers that you write after the name
+pub fn main() needs { std.sys.Env, std.sys.Stdio }
+    fails { std.sys.IoError }
+{
+    let total = 0u64
+    for word in std.os.args() {
+        total += std.num.parse_u64(word) ?? 0
+    }
+    std.sys.Stdio.write_out("$total\n")?
+}

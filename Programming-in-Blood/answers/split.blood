@@ -1,0 +1,23 @@
+namespace answers.split
+
+fn split(cents: u64, parts: u64) -> Vec<u64>
+    requires parts > 0
+{
+    let each = cents / parts
+    let left = cents % parts
+    [if i < left { each + 1 } else { each } for i in 0..parts]
+}
+
+test "ten among three" {
+    assert split(1000, 3) == [334, 333, 333]
+}
+
+test "nothing is lost, and nobody is favored by much"
+    (seed: u64, mut t: std.Tape)
+{
+    let cents = t.pick(100_000)
+    let parts = 1 + t.pick(20)
+    let all = split(cents, parts)
+    assert all.fold(0u64) { sum, x => sum + x } == cents
+    assert all[0] - all[parts - 1] <= 1
+}

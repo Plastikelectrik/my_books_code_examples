@@ -1,0 +1,14 @@
+namespace first
+
+/// A zero is not shown. From an hour on, neither are seconds
+fn lasts(seconds: u64) -> str {
+    let h = seconds / 3600
+    let m = seconds / 60 % 60
+    let s = if h > 0 { 0 } else { seconds % 60 }
+    let out: Vec<str> = []
+    if h > 0 { out.push("$h h") }
+    if m > 0 { out.push("$m min") }
+    if s > 0 { out.push("$s s") }
+    if out.is_empty() { return "0 s" }
+    std.text.join(out, " ")
+}

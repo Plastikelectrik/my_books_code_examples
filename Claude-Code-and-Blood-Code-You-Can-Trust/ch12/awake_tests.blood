@@ -1,0 +1,38 @@
+namespace ch12.awake
+
+/// The same queue, but the "error" is to reach the goal
+struct Goal { q: ch12.lease.Queue }
+
+impl verify.Model<ch12.lease.World, ch12.lease.Step> for Goal {
+    fn init(g: Self, mut out: Vec<ch12.lease.World>) {
+        g.q.init(mut out)
+    }
+    fn actions(g: Self, s: ch12.lease.World,
+        mut out: Vec<ch12.lease.Step>) {
+        g.q.actions(s, mut out)
+    }
+    fn step(g: Self, s: ch12.lease.World, a: ch12.lease.Step)
+        -> Option<ch12.lease.World> {
+        g.q.step(s, a)
+    }
+    fn check(_g: Self, s: ch12.lease.World,
+        mut broken: Vec<verify.FailureId>) {
+        if s.job == .Finished && s.sent == 1 {
+            let kind = verify.FailureKind.Custom("arrived")
+            let id = verify.FailureId.invariant("goal", kind)
+            broken.push(id)
+        }
+    }
+}
+
+impl verify.Named<ch12.lease.Step> for Goal {
+    fn action_name(_g: Self, a: ch12.lease.Step) -> str { "$a" }
+}
+
+test "the careful queue does send the invoice" {
+    let q = ch12.lease.Queue { checks_ticket: true }
+    let spec = verify.spec<Goal, ch12.lease.World,
+        ch12.lease.Step>(Goal { q })
+    let found = spec.try_explore(.{ name: "goal" })
+    assert found.verdict is .Violated { .. }
+}

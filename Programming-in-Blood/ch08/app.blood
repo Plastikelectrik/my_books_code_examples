@@ -1,0 +1,23 @@
+namespace ch08.app
+
+/// The one of the real program writes to the terminal
+layer Terminal: ch08.mail.Mailer needs { std.sys.Stdio } {
+    fn send(to: str, body: str) -> () {
+        std.sys.Stdio.eprintln("-> $to | $body")
+    }
+}
+
+pub fn main() needs { std.sys.Stdio } {
+    provide { Terminal } {
+        let n = ch08.mail.remind(ch08.mail.customers())
+        std.sys.Stdio.eprintln("$n reminders")
+    }
+}
+
+test "the program, with a false terminal" {
+    provide { std.sys.Stdio.Capture } {
+        main()
+        let text = std.sys.Stdio.Capture.stderr_text()?
+        assert text.ends_with("2 reminders\n")
+    }
+}

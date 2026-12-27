@@ -1,0 +1,75 @@
+namespace seats
+
+const PRICE: u64 = 3500
+
+/// First it is written, and then it is true
+fn record(mut d: Desk, event: Event)
+    needs { Journal } fails { std.sys.IoError }
+{
+    Journal.add(event.line())?
+    d.apply(event)
+}
+
+/// Frees what has run out, decides, and writes it down
+fn do_ask(mut d: Desk, ask: Ask, now: Minute)
+    needs { Journal } fails { No, std.sys.IoError }
+{
+    for old in d.lapsed(now) { record(mut d, old)? }
+    let event = d.decide(ask, now)?
+    record(mut d, event)?
+}
+
+pub fn hold(
+    mut d: Desk, order: OrderId, seat: Seat, now: Minute,
+)
+    needs { Journal } fails { No, std.sys.IoError }
+{
+    do_ask(mut d, .Hold { order, seat }, now)?
+}
+
+/// Asks the bank about an order that is being paid. If the
+/// answer is lost, the order goes on waiting
+pub fn settle(mut d: Desk, order: OrderId, now: Minute) -> Phase
+    needs { Journal, Bank } fails { No, std.sys.IoError }
+{
+    match try Bank.charge(order, PRICE) {
+        .Ok(answer) => {
+            let is_charged = answer == .Charged
+            let said = Ask.BankSaid { order, is_charged }
+            do_ask(mut d, said, now)?
+        }
+        .Err(_) => {}
+    }
+    d.phase(order) ?? .Closed
+}
+
+/// The button. It can be pressed as many times as they want
+pub fn pay(mut d: Desk, order: OrderId, now: Minute) -> Phase
+    needs { Journal, Bank } fails { No, std.sys.IoError }
+{
+    match d.phase(order) {
+        .Some(.Sold(seat)) => return .Sold(seat)
+        .Some(.Paying(_)) => {}
+        // "I am going to ask" is written before asking
+        _ => do_ask(mut d, .Pay(order), now)?
+    }
+    settle(mut d, order, now)?
+}
+
+/// After a power cut: what was written, and what was pending
+pub fn open(seats: u64, now: Minute) -> Desk
+    needs { Journal, Bank }
+    fails { No, BadJournal, std.sys.IoError }
+{
+    let text = Journal.all()?
+    let whole = whole_part(text)
+    // Without this, the next line would be glued to the cut one
+    if whole < text.len() { Journal.keep(whole)? }
+    let d = Desk.replay(seats, text)?
+    for (order, phase) in d.orders.entries() {
+        if phase is .Paying(_) {
+            let _ = settle(mut d, order, now)?
+        }
+    }
+    d
+}

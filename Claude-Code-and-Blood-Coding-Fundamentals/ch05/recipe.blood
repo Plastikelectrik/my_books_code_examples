@@ -1,0 +1,29 @@
+namespace ch05.recipe
+
+/// What is weighed: it is rounded to the nearest one
+fn weigh(amount: u64, recipe_for: u64, people: u64) -> u64 {
+    (amount * people + recipe_for / 2) / recipe_for
+}
+
+/// What is counted: no halves, and none may be missing
+fn count(amount: u64, recipe_for: u64, people: u64) -> u64 {
+    (amount * people + recipe_for - 1) / recipe_for
+}
+
+test "for seven" {
+    assert weigh(300, 4, 7) == 525
+    assert count(2, 4, 7) == 4
+    assert count(1, 4, 7) == 2
+}
+
+test "for the same number, nothing changes" {
+    assert weigh(300, 4, 4) == 300
+    assert count(2, 4, 4) == 2
+}
+
+test "rounding is not cutting" {
+    // 100 * 2 / 3 = 66.67
+    assert weigh(100, 3, 2) == 67
+    // 100 * 1 / 3 = 33.33
+    assert weigh(100, 3, 1) == 33
+}

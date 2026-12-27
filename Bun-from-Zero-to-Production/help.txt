@@ -1,0 +1,3 @@
+Usage: taskforge <command>
+  add <title>   Create a task
+  list          Show the tasks

@@ -1,0 +1,30 @@
+namespace ch06.parking
+
+const FREE: u64 = 30
+const PER_HOUR: u64 = 200
+const MOST: u64 = 1500
+
+/// The hours count from the arrival, also the free half hour
+fn price(minutes: u64) -> u64 {
+    if minutes <= FREE { return 0 }
+    let hours = (minutes + 59) / 60
+    let total = hours * PER_HOUR
+    if total > MOST { MOST } else { total }
+}
+
+test "both sides of each border" {
+    assert price(0) == 0 && price(30) == 0
+    assert price(31) == 200 && price(60) == 200
+    assert price(61) == 400 && price(120) == 400
+}
+
+test "the maximum" {
+    // 7 hours are 1400, and 8 would be 1600
+    assert price(420) == 1400
+    assert price(421) == 1500
+    assert price(1440) == 1500
+}
+
+test "staying longer is never cheaper" {
+    for m in 1..1500u64 { assert price(m) >= price(m - 1) }
+}

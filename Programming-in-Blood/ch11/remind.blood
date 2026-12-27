@@ -1,0 +1,70 @@
+namespace ch11.remind
+
+const DAY: i64 = 86_400_000_000_000
+
+@derive(Eq, std.Show)
+enum Problem {
+    Usage
+    Line { number: u64 }
+    Disk { path: str }
+}
+
+/// Each line: "days text". The days are counted from 1970
+fn due(text: str, today: u64) -> Vec<str> fails { Problem } {
+    let found: Vec<str> = []
+    let number = 0u64
+    for line in text.lines() {
+        number += 1
+        if line.trim().is_empty() { continue }
+        let at = line.find(" ") catch {
+            _ => fail .Line(number)
+        }
+        let day = std.num.parse_u64(line[..at]) catch {
+            _ => fail .Line(number)
+        }
+        if day <= today { found.push(line[at + 1..].clone()) }
+    }
+    found
+}
+
+fn run() -> u64
+    needs {
+        std.sys.Fs, std.sys.Clock, std.sys.Env, std.sys.Stdio
+    }
+    fails { Problem, std.sys.IoError }
+{
+    let .Some(path) = std.sys.Env.arg(0) else { fail .Usage }
+    let text = std.sys.Fs.read_text(path) catch {
+        _ => fail .Disk(path.clone())
+    }
+    // `wall` is the calendar. `now` only measures intervals
+    let today = (std.sys.Clock.wall().ns / DAY).to_u64()
+    let found = due(text, today)?
+    for item in found { std.sys.Stdio.write_out("* $item\n")? }
+    found.len()
+}
+
+pub fn main() -> u8
+    needs {
+        std.sys.Fs, std.sys.Clock, std.sys.Env, std.sys.Stdio
+    }
+{
+    try {
+        let _ = run()?
+        0
+    } catch {
+        Problem.Usage => {
+            std.sys.Stdio.eprintln("Use: remind FILE")
+            64
+        }
+        Problem.Line { number } => {
+            std.sys.Stdio.eprintln("Line $number is wrong")
+            65
+        }
+        Problem.Disk { path } => {
+            std.sys.Stdio.eprintln("I cannot read $path")
+            66
+        }
+        std.sys.IoError { .. } => 74
+    }
+}

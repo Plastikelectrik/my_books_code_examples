@@ -1,0 +1,15 @@
+namespace ch13.seat
+
+test "the careful shop never sells the same seat twice" {
+    let spec = verify.spec<Shop, World, Step>(
+        Shop { is_careful: true })
+    let space = spec.explore(.{ name: "careful" })
+    assert "${space.states_len()} worlds" == "12 worlds"
+}
+
+test "the naive one does, and we want to know how" {
+    let spec = verify.spec<Shop, World, Step>(
+        Shop { is_careful: false })
+    let found = spec.try_explore(.{ name: "naive" })
+    assert found.verdict is .Violated { .. }
+}

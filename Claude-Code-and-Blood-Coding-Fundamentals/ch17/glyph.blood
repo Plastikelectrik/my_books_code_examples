@@ -1,0 +1,54 @@
+namespace ch17.glyph
+
+/// Each row is a number; each bit, a dot
+const LETTER: [u8; 8] = [
+    0b0001_1000,
+    0b0011_1100,
+    0b0110_0110,
+    0b0110_0110,
+    0b0111_1110,
+    0b0110_0110,
+    0b0110_0110,
+    0b0000_0000,
+]
+
+fn draw(rows: [u8]) -> str {
+    let out = ""
+    for row in rows {
+        for i in 0..8u8 {
+            // From the left: the bit 7 is the first one
+            let is_on = row >> (7 - i) & 1 == 1
+            out.push(if is_on { "#" } else { "." })
+        }
+        out.push("\n")
+    }
+    out
+}
+
+/// In a mirror: each row, read the other way round
+fn mirror(row: u8) -> u8 {
+    let out = 0u8
+    for i in 0..8u8 {
+        if row >> i & 1 == 1 { out = out | 1 << (7 - i) }
+    }
+    out
+}
+
+pub fn main() needs { std.sys.Stdio }
+    fails { std.sys.IoError }
+{
+    std.sys.Stdio.write_out(draw(LETTER))?
+}
+
+test "one row" {
+    assert draw([0b1010_0001]) == "#.#....#\n"
+}
+
+test "a mirror" {
+    assert mirror(0b1100_0000) == 0b0000_0011
+    assert mirror(mirror(0b1011_0010)) == 0b1011_0010
+}
+
+test "the A is the same in a mirror" {
+    for row in LETTER { assert mirror(row) == row }
+}

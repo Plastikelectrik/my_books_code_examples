@@ -1,0 +1,29 @@
+namespace ch18.three
+
+/// Looks, and gives it back
+fn count(names: [str], letter: str) -> u64 {
+    let n = 0u64
+    for x in names { if x.starts_with(letter) { n += 1 } }
+    n
+}
+
+/// Writes on it, and gives it back
+fn tidy(mut names: Vec<str>) {
+    names.sort()
+    names.dedup()
+}
+
+/// Keeps it
+fn into_line(move names: Vec<str>) -> str {
+    std.text.join(names, ", ")
+}
+
+test "looking, touching, keeping" {
+    let names: Vec<str> = ["Theo", "Iris", "Theo", "Nora"]
+    assert count(names, "T") == 2
+    tidy(mut names)
+    assert names == ["Iris", "Nora", "Theo"]
+    let line = into_line(move names)
+    assert line == "Iris, Nora, Theo"
+    // From here on, `names` no longer exists
+}

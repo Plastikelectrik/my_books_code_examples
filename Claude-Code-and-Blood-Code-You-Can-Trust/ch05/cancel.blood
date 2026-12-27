@@ -1,0 +1,18 @@
+namespace ch05.cancel
+
+@derive(Copy, Eq, std.Show)
+enum Answer { Back { cents: u64 }, TooLate }
+
+const DAY: i64 = 24 * 60
+
+/// Notice in minutes. Rules R1 to R4 of specs/cancel.md
+fn by_client(notice: i64, paid: u64) -> Answer {
+    if notice <= 0 { return .TooLate }
+    if notice >= DAY { return .Back(paid) }
+    // Rounded up: the odd cent is for the client
+    if notice >= 120 { return .Back(paid - paid / 2) }
+    .Back(0)
+}
+
+/// Rule R5
+fn by_gym(_notice: i64, paid: u64) -> Answer { .Back(paid) }

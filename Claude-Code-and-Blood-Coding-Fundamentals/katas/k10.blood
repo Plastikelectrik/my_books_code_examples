@@ -1,0 +1,14 @@
+namespace katas.k10
+
+fn absent(xs: [u64]) -> u64 {
+    let n = xs.len()
+    let sum = n * (n + 1) / 2
+    for x in xs { sum -= x }
+    sum
+}
+
+test "kata: absent" {
+    assert absent([3, 0, 1]) == 2
+    assert absent([0]) == 1
+    assert absent([]) == 0
+}

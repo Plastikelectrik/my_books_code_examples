@@ -1,0 +1,8 @@
+namespace ch07.uncaught
+
+pub fn main() needs { std.sys.Fs, std.sys.Stdio }
+    fails { std.sys.IoError, std.Malformed }
+{
+    let text = std.sys.Fs.read_text("missing.txt")?
+    std.sys.Stdio.write_out(text)?
+}

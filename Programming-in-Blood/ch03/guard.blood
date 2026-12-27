@@ -1,0 +1,6 @@
+namespace ch03.guard
+
+pub fn main() -> u8 {
+    let rate = 25_000
+    if ch03.contract.interest(100, rate) > 0 { 0 } else { 1 }
+}

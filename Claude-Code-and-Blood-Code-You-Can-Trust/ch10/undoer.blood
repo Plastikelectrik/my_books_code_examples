@@ -1,0 +1,68 @@
+namespace ch10.undoer
+
+struct Doc { past: Vec<str>, now: str, future: Vec<str> }
+
+fn Doc.new() -> Doc { Doc { past: [], now: "", future: [] } }
+
+fn Doc.write(mut d: Doc, text: str) {
+    d.past.push(d.now.clone())
+    d.now.push(text)
+    // Whoever writes something new gives up redoing
+    d.future = []
+}
+
+fn Doc.undo(mut d: Doc) {
+    let before = d.past.pop() catch { _ => return }
+    d.future.push(d.now.clone())
+    d.now = move before
+}
+
+fn Doc.redo(mut d: Doc) {
+    let after = d.future.pop() catch { _ => return }
+    d.past.push(d.now.clone())
+    d.now = move after
+}
+
+/// Any story, of up to twenty steps
+fn live(mut d: Doc, mut t: std.Tape) {
+    for _ in 0..t.pick(20) {
+        match t.pick(4) {
+            0 => d.undo()
+            1 => d.redo()
+            _ => d.write(["a", "b"][t.pick(2)])
+        }
+    }
+}
+
+test "undo and redo cancel each other out"
+    (seed: u64, mut t: std.Tape)
+{
+    let d = Doc.new()
+    live(mut d, mut t)
+    let before = d.now.clone()
+    if !d.past.is_empty() {
+        d.undo()
+        d.redo()
+        assert d.now == before
+    }
+}
+
+test "undoing everything leads to the beginning"
+    (seed: u64, mut t: std.Tape)
+{
+    let d = Doc.new()
+    live(mut d, mut t)
+    for _ in 0..d.past.len() { d.undo() }
+    assert d.now == ""
+}
+
+test "writing always undoes well"
+    (seed: u64, mut t: std.Tape)
+{
+    let d = Doc.new()
+    live(mut d, mut t)
+    let before = d.now.clone()
+    d.write("x")
+    d.undo()
+    assert d.now == before
+}

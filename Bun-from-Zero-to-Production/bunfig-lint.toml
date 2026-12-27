@@ -1,0 +1,8 @@
+[lint]
+typeAware = true
+
+[lint.rules]
+"eqeqeq" = ["error", "smart"]
+"no-console" = "warn"
+"@typescript-eslint/no-explicit-any" = "error"
+"unicorn/prefer-node-protocol" = "error"

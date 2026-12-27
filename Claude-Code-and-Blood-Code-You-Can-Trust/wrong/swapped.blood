@@ -1,0 +1,14 @@
+namespace wrong.swapped
+
+@derive(Copy) struct ClientId { n: u64 }
+@derive(Copy) struct ClassId { n: u64 }
+
+fn book(client: ClientId, class: ClassId) -> u64 {
+    client.n * 1000 + class.n
+}
+
+pub fn main() -> u8 {
+    let client = ClientId { n: 7 }
+    let class = ClassId { n: 3 }
+    if book(class, client) > 0 { 0 } else { 1 }
+}

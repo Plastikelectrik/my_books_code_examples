@@ -1,0 +1,83 @@
+namespace ch13.forks
+
+/// Who has each fork: 0 nobody, 1 Ada, 2 Bo
+@derive(Copy, Eq, std.Hash, std.Show)
+struct Table { left: u8, right: u8, meals: u8 }
+
+@derive(Copy, Eq, std.Show)
+enum Move {
+    AdaTakes { fork: u8 }
+    BoTakes { fork: u8 }
+    AdaEats
+    BoEats
+}
+
+/// `same_order`: do both begin with the same fork?
+struct Dinner { same_order: bool }
+
+/// Can `who` take `fork` now?
+fn take(s: Table, who: u8, fork: u8, first: u8)
+    -> Option<Table>
+{
+    let owner = if fork == 0 { s.left } else { s.right }
+    if owner != 0 { return .None }
+    let other = if fork == 0 { s.right } else { s.left }
+    // The second one, only when it already has the first
+    if fork != first && other != who { return .None }
+    if fork == 0 {
+        .Some(Table { left: who, ..s })
+    } else {
+        .Some(Table { right: who, ..s })
+    }
+}
+
+fn eat(s: Table, who: u8) -> Option<Table> {
+    if s.left != who || s.right != who { return .None }
+    // It returns both, and we count up to two meals
+    let meals = std.num.min(s.meals + 1, 2)
+    .Some(Table { left: 0, right: 0, meals })
+}
+
+impl verify.Model<Table, Move> for Dinner {
+    fn init(_m: Self, mut out: Vec<Table>) {
+        out.push(Table { left: 0, right: 0, meals: 0 })
+    }
+    fn actions(m: Self, s: Table, mut out: Vec<Move>) {
+        let all: Vec<Move> = [
+            .AdaTakes(0), .AdaTakes(1), .AdaEats,
+            .BoTakes(0), .BoTakes(1), .BoEats,
+        ]
+        for a in all {
+            if m.step(s, a).is_some() { out.push(a) }
+        }
+    }
+    fn step(m: Self, s: Table, a: Move) -> Option<Table> {
+        match a {
+            .AdaTakes(fork) => take(s, 1, fork, 0)
+            .BoTakes(fork) => {
+                let first = if m.same_order { 0u8 } else { 1u8 }
+                take(s, 2, fork, first)
+            }
+            .AdaEats => eat(s, 1)
+            .BoEats => eat(s, 2)
+        }
+    }
+}
+
+impl verify.Named<Move> for Dinner {
+    fn action_name(_m: Self, a: Move) -> str { "$a" }
+}
+
+test "each one begins on a different side: they get stuck" {
+    let spec = verify.spec<Dinner, Table, Move>(
+        Dinner { same_order: false })
+    let found = spec.try_explore(
+        .{ name: "different", deadlock: true })
+    assert found.verdict is .Violated { .. }
+}
+
+test "both begin with the same fork: somebody always eats" {
+    let spec = verify.spec<Dinner, Table, Move>(
+        Dinner { same_order: true })
+    let _ = spec.explore(.{ name: "same", deadlock: true })
+}

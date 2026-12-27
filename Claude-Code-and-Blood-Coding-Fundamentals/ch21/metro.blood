@@ -1,0 +1,69 @@
+namespace ch21.metro
+
+/// Each station, with its neighbors
+fn network(lines: [str]) -> Map<str, Vec<str>> {
+    let out: Map<str, Vec<str>> = Map.new()
+    for line in lines {
+        let stops = line.split(" ")
+        for i in 1..stops.len() {
+            // One can travel in both directions
+            let a = stops[i - 1].clone()
+            let b = stops[i].clone()
+            out.push_entry(a.clone(), b.clone())
+            out.push_entry(move b, move a)
+        }
+    }
+    out
+}
+
+/// The route with the fewest stops
+fn route(net: Map<str, Vec<str>>, from: str, to: str)
+    -> Option<Vec<str>>
+{
+    // From where we arrived at each station
+    let came: Map<str, str> = Map.new()
+    let queue: std.VecDeque<str> = std.VecDeque.new()
+    let _ = came.insert(from.clone(), "")
+    queue.push_back(from.clone())
+    while queue.pop_front() is .Some(here) {
+        if here == to { return .Some(walk_back(came, to)) }
+        for next in net.lookup(here) ?? [] {
+            if came.contains(next) { continue }
+            let _ = came.insert(next.clone(), here.clone())
+            queue.push_back(next.clone())
+        }
+    }
+    .None
+}
+
+/// From the end to the beginning, and then turned around
+fn walk_back(came: Map<str, str>, to: str) -> Vec<str> {
+    let path: Vec<str> = []
+    let here = to.clone()
+    while !here.is_empty() {
+        path.push(here.clone())
+        here = came.lookup(here) ?? ""
+    }
+    path.reverse()
+    path
+}
+
+fn city() -> Map<str, Vec<str>> {
+    network([
+        "Port Market Museum Park",
+        "Mill Market Station",
+        "Station Airport Park",
+        "Island Lighthouse",
+    ])
+}
+
+test "the shortest one" {
+    let net = city()
+    assert route(net, "Mill", "Airport")
+        == .Some(["Mill", "Market", "Station", "Airport"])
+    assert route(net, "Port", "Port") == .Some(["Port"])
+}
+
+test "one cannot always arrive" {
+    assert route(city(), "Port", "Lighthouse") == .None
+}

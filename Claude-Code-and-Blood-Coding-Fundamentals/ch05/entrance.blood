@@ -1,0 +1,14 @@
+namespace ch05.entrance
+
+fn may_enter(age: u64, has_ticket: bool, is_full: bool)
+    -> bool
+{
+    age >= 16 && has_ticket && !is_full
+}
+
+test "everything has to be fulfilled" {
+    assert may_enter(16, true, false)
+    assert !may_enter(15, true, false)
+    assert !may_enter(30, false, false)
+    assert !may_enter(30, true, true)
+}

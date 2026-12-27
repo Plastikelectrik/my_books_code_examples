@@ -1,0 +1,8 @@
+fn ticket(age: u64) -> str {
+    if age < 12 { "child" }
+}
+
+pub fn main() -> u8 {
+    dbg(ticket(30))
+    0
+}

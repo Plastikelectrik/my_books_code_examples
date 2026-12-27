@@ -1,0 +1,25 @@
+namespace ch06.take
+
+struct Buffer { pending: Vec<str>, sent: u64 = 0 }
+
+/// Takes everything, and leaves the list empty
+fn Buffer.flush(mut b: Buffer) -> Vec<str> {
+    let batch = std.mem.take(mut b.pending)
+    b.sent += batch.len()
+    batch
+}
+
+test "after the flush, it is ready for more" {
+    let b = Buffer { pending: ["a", "b"] }
+    let batch = b.flush()
+    assert batch == ["a", "b"]
+    assert b.pending.is_empty() && b.sent == 2
+    b.pending.push("c")
+    assert b.flush() == ["c"]
+}
+
+test "changing one, and keeping the old one" {
+    let names: Vec<str> = ["Ada", "Bo"]
+    let old = names.replace(1, "Beatrice")?
+    assert old == "Bo" && names[1] == "Beatrice"
+}

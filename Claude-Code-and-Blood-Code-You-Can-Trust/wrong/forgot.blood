@@ -1,0 +1,18 @@
+namespace wrong.forgot
+
+linear struct Hold { cents: u64 }
+
+fn charge(move h: Hold) -> u64 {
+    let Hold { cents } = move h
+    cents
+}
+
+fn buy(is_seat_free: bool) -> u64 {
+    let h = Hold { cents: 1500 }
+    if is_seat_free { charge(move h) }
+    else { 0 }
+}
+
+pub fn main() -> u8 {
+    if buy(true) == 1500 { 0 } else { 1 }
+}

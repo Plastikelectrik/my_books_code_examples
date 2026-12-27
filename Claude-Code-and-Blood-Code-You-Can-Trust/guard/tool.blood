@@ -1,0 +1,38 @@
+namespace guard.tool
+
+/// Turns the message of Claude Code into a wish
+fn wish_of(text: str) -> guard.Wish fails { std.json.Bad } {
+    let all = std.json.Cursor.new(text)
+    let tool = all.str_or("tool_name", "")?
+    let .Some(input) = all.opt_field("tool_input")?
+        else { return .Other }
+    match tool {
+        "Edit" | "Write" =>
+            .Edit(input.field("file_path")?.as_str()?)
+        "Bash" => .Command(input.field("command")?.as_str()?)
+        _ => .Other
+    }
+}
+
+/// Code 2 blocks. The text is read by the agent
+pub fn main() -> u8 needs { std.sys.Stdio }
+    fails { std.sys.IoError, std.Malformed }
+{
+    let input = std.bytes.Bytes.new()
+    while std.sys.Stdio.read_in(mut input)? > 0 {}
+    let text = std.text.from_utf8_lossy(input)
+    let wish = wish_of(text) catch {
+        _ => {
+            // If it is not understood, it does not pass
+            std.sys.Stdio.eprintln("guard: I cannot read this")
+            return 2
+        }
+    }
+    match guard.objection(wish) {
+        .None => 0
+        .Some(why) => {
+            std.sys.Stdio.eprintln(why)
+            2
+        }
+    }
+}

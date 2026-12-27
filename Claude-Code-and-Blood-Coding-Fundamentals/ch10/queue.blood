@@ -1,0 +1,23 @@
+namespace ch10.queue
+
+test "a day at the bakery" {
+    let queue: Vec<str> = []
+    assert queue.is_empty()
+
+    queue.push("Iris")
+    queue.push("Theo")
+    queue.push("Nora")
+    assert queue.len() == 3
+    assert queue[0] == "Iris"
+    assert queue[queue.len() - 1] == "Nora"
+
+    // The first one is served, and the others move up
+    let served = queue.remove(0)?
+    assert served == "Iris"
+    assert queue == ["Theo", "Nora"]
+
+    // Somebody asks for their turn between the two
+    queue.insert(1, "Leo")?
+    assert queue == ["Theo", "Leo", "Nora"]
+    assert queue.contains("Leo")
+}

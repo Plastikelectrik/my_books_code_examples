@@ -1,0 +1,24 @@
+namespace ch03.owner
+
+struct Basket { items: Vec<str> }
+
+/// Only looks
+fn size(b: Basket) -> u64 { b.items.len() }
+
+/// Changes it: `mut` here, and in the call
+fn add(mut b: Basket, item: str) {
+    b.items.push(item.clone())
+}
+
+/// Keeps it. The caller no longer has it
+fn close(move b: Basket) -> str {
+    std.text.join(b.items, ", ")
+}
+
+test "from hand to hand" {
+    let b = Basket { items: [] }
+    add(mut b, "tea")
+    add(mut b, "bread")
+    assert size(b) == 2
+    assert close(move b) == "tea, bread"
+}

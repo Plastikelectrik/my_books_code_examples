@@ -1,0 +1,52 @@
+namespace ch07.gap
+
+/// From `from`, up to `to` without including it
+@derive(Copy, Eq, std.Show)
+struct Busy { from: u64, to: u64 }
+
+/// Can one be busy during `length` from `at`?
+fn fits(busy: [Busy], at: u64, length: u64) -> bool {
+    for b in busy {
+        if at < b.to && b.from < at + length { return false }
+    }
+    true
+}
+
+fn is_first(busy: [Busy], at: u64, length: u64) -> bool {
+    for earlier in 0..at {
+        if fits(busy, earlier, length) { return false }
+    }
+    fits(busy, at, length)
+}
+
+fn first_gap(busy: [Busy], length: u64) -> u64
+    requires length > 0
+    ensures { at => is_first(busy, at, length) }
+{
+    let sorted = busy.to_vec()
+    sorted.sort_by { a, b => a.from.cmp(b.from) }
+    let at = 0u64
+    for b in sorted {
+        // It fits before this one begins
+        if at + length <= b.from { return at }
+        at = std.num.max(at, b.to)
+    }
+    at
+}
+
+test "a morning" {
+    let day = [
+        Busy { from: 0, to: 30 }, Busy { from: 45, to: 90 },
+    ]
+    assert first_gap(day, 15) == 30
+    assert first_gap(day, 16) == 90
+    assert first_gap([], 60) == 0
+}
+
+test "any calendar" (seed: u64, mut t: std.Tape) {
+    let busy = t.vec(6) { mut t =>
+        let from = t.pick(20)
+        Busy { from, to: from + t.pick(6) }
+    }
+    let _ = first_gap(busy, t.uint_span(1, 5))
+}

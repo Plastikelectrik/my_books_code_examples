@@ -1,0 +1,57 @@
+namespace lens
+
+@derive(Eq, std.Show)
+struct Spot { line: u64, why: str, text: str }
+
+/// What we look for: in lines that leave, or that arrive
+fn suspicion(sign: u8, text: str) -> Option<str> {
+    if sign == '-' {
+        if text.contains("test \"") {
+            return .Some("a test leaves")
+        }
+        if text.contains("assert") {
+            return .Some("a check leaves")
+        }
+        if text.contains("ensures") {
+            return .Some("a promise leaves")
+        }
+        if text.contains("fail ") {
+            return .Some("a refusal leaves")
+        }
+        return .None
+    }
+    if text.contains("needs {") { return .Some("a door") }
+    if text.contains("allow_ffi") || text.contains("caps:") {
+        return .Some("a permission")
+    }
+    if text.contains("_ =>") { return .Some("a catch-all") }
+    if text.contains("??") || text.contains("saturating_")
+        || text.contains("let _ =") {
+        return .Some("a silencer")
+    }
+    .None
+}
+
+fn look(diff: str) -> Vec<Spot> {
+    let out: Vec<Spot> = []
+    let line = 0u64
+    for text in diff.lines() {
+        line += 1
+        if text.starts_with("+++") {
+            if text.contains("specs/")
+                || text.contains("_agreed_tests") {
+                let why = "THE AGREEMENT CHANGES"
+                out.push(Spot { line, why, text: text.clone() })
+            }
+            continue
+        }
+        if text.starts_with("---") { continue }
+        if text.is_empty() { continue }
+        let sign = text.byte(0)
+        if sign != '+' && sign != '-' { continue }
+        if suspicion(sign, text) is .Some(why) {
+            out.push(Spot { line, why, text: text.clone() })
+        }
+    }
+    out
+}

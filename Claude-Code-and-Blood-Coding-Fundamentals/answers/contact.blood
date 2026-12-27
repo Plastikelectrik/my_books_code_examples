@@ -1,0 +1,29 @@
+namespace answers.contact
+
+@derive(Eq, std.Show)
+enum Reach {
+    Email { address: str }
+    Phone { number: str }
+    Both { address: str, number: str }
+}
+
+@derive(Eq, std.Show)
+struct Contact { name: str, reach: Reach }
+
+fn Contact.email(c: Contact) -> Option<str> {
+    match c.reach {
+        .Email(address) => .Some(address.clone())
+        .Both { address, .. } => .Some(address.clone())
+        .Phone(_) => .None
+    }
+}
+
+test "nobody is left without a way" {
+    let c = Contact {
+        name: "Iris",
+        reach: .Both { address: "i@a.org", number: "555" },
+    }
+    assert c.email() == .Some("i@a.org")
+    let p = Contact { name: "Leo", reach: .Phone("556") }
+    assert p.email() == .None
+}

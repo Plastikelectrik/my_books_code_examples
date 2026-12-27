@@ -1,0 +1,40 @@
+namespace ch11.option
+
+fn nickname(id: u64) -> Option<str> {
+    match id {
+        1 => .Some("Zee")
+        _ => .None
+    }
+}
+
+/// 1. A value in reserve
+fn greet(id: u64) -> str { "Hi, ${nickname(id) ?? "friend"}" }
+
+/// 2. Only if there is one
+fn badge(id: u64) -> str {
+    if nickname(id) is .Some(n) { "[$n]" } else { "" }
+}
+
+/// 3. Without it we cannot go on
+fn shout(id: u64) -> str {
+    let .Some(n) = nickname(id) else { return "?" }
+    "${std.text.upper(n)}!"
+}
+
+/// 4. The two cases, face to face
+fn letters(id: u64) -> u64 {
+    match nickname(id) {
+        .Some(n) => n.len()
+        .None => 0
+    }
+}
+
+test "with a nickname" {
+    assert greet(1) == "Hi, Zee" && badge(1) == "[Zee]"
+    assert shout(1) == "ZEE!" && letters(1) == 3
+}
+
+test "without it" {
+    assert greet(2) == "Hi, friend" && badge(2) == ""
+    assert shout(2) == "?" && letters(2) == 0
+}

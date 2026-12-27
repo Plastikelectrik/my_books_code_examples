@@ -1,0 +1,16 @@
+namespace wrong.ticket
+
+linear struct Ticket { id: u64 }
+
+fn Ticket.close(move t: Ticket) -> u64 {
+    let Ticket { id } = move t
+    id
+}
+
+fn work(is_busy: bool) -> u64 {
+    let ticket = Ticket { id: 7 }
+    if is_busy { return 0 }
+    ticket.close()
+}
+
+pub fn main() -> u8 { work(true).to_u8() }

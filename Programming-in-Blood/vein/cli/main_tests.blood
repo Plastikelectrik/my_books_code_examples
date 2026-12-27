@@ -1,0 +1,40 @@
+namespace vein.cli
+
+const LOG: str = r#"2026-12-24T09:15:02Z ERROR pay order 1 lost
+2026-12-24T09:15:09Z ERROR pay order 2 lost
+2026-12-24T09:16:00Z ERROR web oops
+"#
+
+fn options(file: str, json: bool) -> Options {
+    Options { file: file.clone(), rows: 5, json }
+}
+
+test "for people" {
+    provide { std.sys.MemFs, std.sys.Stdio.Capture } {
+        std.sys.write_text("a.log", LOG)?
+        assert work(options("a.log", false))? == 0
+        let shown = std.sys.Stdio.Capture.stdout_text()?
+        assert shown.starts_with("3 lines, 3 errors\n")
+        assert shown.contains("2  pay: order # lost\n")
+        let full = std.text.repeat("#", 30)
+        assert shown.contains("09:15 $full\n")
+    }
+}
+
+test "for programs, and from the input" {
+    provide { std.sys.MemFs, std.sys.Stdio.Capture } {
+        std.sys.Stdio.Capture.feed_text(LOG)
+        assert work(options("-", true))? == 0
+        let shown = std.sys.Stdio.Capture.stdout_text()?
+        let back = std.json.decode<vein.Summary>(shown)?
+        assert back.errors == 3
+    }
+}
+
+test "without errors is code 1, and a missing file fails" {
+    provide { std.sys.MemFs, std.sys.Stdio.Capture } {
+        std.sys.write_text("b.log", "nothing here\n")?
+        assert work(options("b.log", false))? == 1
+        assert (try work(options("c.log", false))).is_err()
+    }
+}

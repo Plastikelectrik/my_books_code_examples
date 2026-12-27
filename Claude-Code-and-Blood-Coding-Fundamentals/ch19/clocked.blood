@@ -1,0 +1,34 @@
+namespace ch19.clocked
+
+fn names(n: u64) -> Vec<str> {
+    ["person number ${i * 7919 % 100_003}" for i in 0..n]
+}
+
+pub fn bench_list_100(mut b: std.perf.Bencher) -> u64 {
+    let xs = names(100)
+    let acc = 0u64
+    while b.step() { acc += ch19.hidden.common_slow(xs, xs) }
+    acc
+}
+pub fn bench_list_1000(mut b: std.perf.Bencher) -> u64 {
+    let xs = names(1000)
+    let acc = 0u64
+    while b.step() { acc += ch19.hidden.common_slow(xs, xs) }
+    acc
+}
+pub fn bench_set_100(mut b: std.perf.Bencher) -> u64 {
+    let xs = names(100)
+    let acc = 0u64
+    while b.step() { acc += ch19.hidden.common(xs, xs) }
+    acc
+}
+pub fn bench_set_1000(mut b: std.perf.Bencher) -> u64 {
+    let xs = names(1000)
+    let acc = 0u64
+    while b.step() { acc += ch19.hidden.common(xs, xs) }
+    acc
+}
+
+test "there are as many as we asked for" {
+    assert names(100).len() == 100
+}

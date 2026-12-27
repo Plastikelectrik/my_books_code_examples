@@ -1,0 +1,30 @@
+namespace ch06.hold
+
+/// Money that is held on a card. Somebody has to finish it
+linear struct Hold { cents: u64 }
+
+@derive(Copy, Eq, std.Show)
+enum End { Charged { cents: u64 }, Released }
+
+fn hold(cents: u64) -> Hold { Hold { cents } }
+
+fn Hold.charge(move h: Hold) -> End {
+    let Hold { cents } = move h
+    .Charged(cents)
+}
+
+fn Hold.release(move h: Hold) -> End {
+    let Hold { .. } = move h
+    .Released
+}
+
+fn buy(cents: u64, is_seat_free: bool) -> End {
+    let h = hold(cents)
+    if is_seat_free { (move h).charge() }
+    else { (move h).release() }
+}
+
+test "both roads finish it" {
+    assert buy(1500, true) == .Charged(1500)
+    assert buy(1500, false) == .Released
+}

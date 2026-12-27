@@ -1,0 +1,10 @@
+namespace ch03.trap
+
+fn left(stock: u64, sold: u64) -> u64 { stock - sold }
+
+pub fn main() needs { std.sys.Stdio }
+    fails { std.sys.IoError }
+{
+    std.sys.Stdio.write_out("left: ${left(5, 3)}\n")?
+    std.sys.Stdio.write_out("left: ${left(3, 5)}\n")?
+}

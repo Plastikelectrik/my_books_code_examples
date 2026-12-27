@@ -1,0 +1,36 @@
+namespace ch14.shared
+
+/// Atomic: for a single number
+fn count_even(xs: [u64]) -> u64 needs { std.tasks.Tasks } {
+    let found = std.sync.Atomic.new(0u64)
+    std.tasks.par_for(xs) { x =>
+        if x % 2 == 0 {
+            let _ = found.fetch_add(1, .Relaxed)
+        }
+    }
+    found.load(.Relaxed)
+}
+
+/// Mutex: for anything larger
+fn add_one(table: std.sync.Mutex<Vec<u64>>, digit: u64) {
+    table.with { mut t => t[digit] += 1 }
+}
+
+fn by_last_digit(xs: [u64]) -> Vec<u64>
+    needs { std.tasks.Tasks }
+{
+    let table = std.sync.Mutex.new(std.Vec.filled<u64>(10, 0))
+    std.tasks.par_for(xs) { x =>
+        add_one(table, x % 10)
+    }
+    std.sync.Mutex.into_inner(move table)
+}
+
+test "nobody loses count" {
+    provide { std.tasks.PoolTasks } {
+        let xs = [n for n in 0..10_000u64]
+        assert count_even(xs) == 5000
+        let table = by_last_digit(xs)
+        assert table == std.Vec.filled<u64>(10, 1000)
+    }
+}

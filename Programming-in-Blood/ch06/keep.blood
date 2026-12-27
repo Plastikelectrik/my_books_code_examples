@@ -1,0 +1,30 @@
+namespace ch06.keep
+
+struct Archive { names: Vec<str> }
+
+fn Archive.keep(mut a: Archive, move name: str) {
+    a.names.push(move name)
+}
+
+test "giving it" {
+    let archive = Archive { names: [] }
+    let name = "Ada".clone()
+    archive.keep(move name)
+    assert archive.names == ["Ada"]
+}
+
+test "giving a copy, and keeping the original" {
+    let archive = Archive { names: [] }
+    let name = "Ada".clone()
+    archive.keep(name.clone())
+    assert name == "Ada" && archive.names == ["Ada"]
+}
+
+test "a variable can be filled again" {
+    let archive = Archive { names: [] }
+    let name = "Ada".clone()
+    archive.keep(move name)
+    name = "Bo"
+    archive.keep(move name)
+    assert archive.names.len() == 2
+}

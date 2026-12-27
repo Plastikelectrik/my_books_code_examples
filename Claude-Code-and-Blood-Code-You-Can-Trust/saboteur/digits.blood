@@ -1,0 +1,31 @@
+namespace saboteur.digits
+
+/// The same as saboteur.tool, but with the numbers
+pub fn main() -> u8
+    needs { std.sys.Env, std.sys.Fs, std.sys.Process,
+        std.sys.Stdio }
+    fails { std.sys.IoError, std.Malformed }
+{
+    let args = std.os.args()
+    if args.len() != 2 {
+        std.sys.Stdio.eprintln("usage: digits FILE FOLDER")
+        return 2
+    }
+    let source = std.sys.Fs.read_text(args[0])?
+    let alive = 0u64
+    let all = saboteur.number_mutants(source)
+    defer std.sys.write_text(args[0], source)?
+    for m in all {
+        std.sys.write_text(args[0], m.apply(source))?
+        let verdict = saboteur.tool.judge(args[1])?
+        if verdict == .Survived {
+            alive += 1
+            let change = "${m.old} -> ${m.new}"
+            std.sys.Stdio.write_out(
+                "SURVIVED line ${m.line}: $change\n")?
+        }
+    }
+    let n = all.len()
+    std.sys.Stdio.write_out("$n mutants, $alive alive\n")?
+    0
+}

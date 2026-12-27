@@ -1,0 +1,41 @@
+namespace ch06.booking
+
+@derive(Copy, Eq, std.Show)
+enum Booking {
+    Waiting
+    Paid { cents: u64 }
+    Cancelled { returned: u64 }
+}
+
+@derive(Copy, Eq, std.Show)
+enum Event {
+    Pay { cents: u64 }
+    Cancel { returned: u64 }
+}
+
+/// None: this event makes no sense in this state
+fn Booking.after(b: Booking, e: Event) -> Option<Booking> {
+    match (b, e) {
+        (.Waiting, .Pay(cents)) => .Some(.Paid(cents))
+        (.Waiting, .Cancel(_)) => .Some(.Cancelled(0))
+        (.Paid(cents), .Cancel(returned)) => {
+            if returned > cents { return .None }
+            .Some(.Cancelled(returned))
+        }
+        (.Paid(_), .Pay(_)) => .None
+        (.Cancelled(_), _) => .None
+    }
+}
+
+test "R6: a booking is cancelled only once" {
+    let b = Booking.Paid(1500)
+    let .Some(c) = b.after(.Cancel(750))
+        else { assert false; return }
+    assert c == .Cancelled(750)
+    assert c.after(.Cancel(750)) == .None
+    assert c.after(.Pay(1500)) == .None
+}
+
+test "A1: never more than what was paid" {
+    assert Booking.Paid(1500).after(.Cancel(1501)) == .None
+}

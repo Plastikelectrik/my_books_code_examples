@@ -1,0 +1,57 @@
+namespace cook.programs
+
+/// 25. Ask a question in the terminal
+fn ask(question: str) -> str needs { std.sys.Stdio }
+    fails { std.sys.IoError, std.Malformed }
+{
+    std.sys.Stdio.write_out("$question ")?
+    let line = std.bytes.Bytes.new()
+    let _ = std.sys.Stdio.read_in(mut line)?
+    line.to_str()?.trim()
+}
+
+/// 26. A setting: variable, or usual value
+fn setting(name: str, usual: u64) -> u64 needs { std.sys.Env } {
+    let .Some(text) = std.sys.Env.var(name) else {
+        return usual
+    }
+    std.num.parse_u64(text) ?? usual
+}
+
+/// 27. How long does it take?
+fn timed(work: () -> u64) -> (u64, u64)
+    needs { std.sys.Clock }
+{
+    let start = std.sys.Clock.now()
+    let result = work()
+    (result, std.sys.Clock.now() - start)
+}
+
+/// 28. A random number, that a test can fix
+fn dice() -> u64 needs { std.sys.Random }
+    fails { std.os.Errno }
+{
+    std.rand.below(6)? + 1
+}
+
+test "a conversation" {
+    provide { std.sys.Stdio.Capture } {
+        std.sys.Stdio.Capture.feed_text("Ada\n")
+        assert ask("Name?")? == "Ada"
+    }
+}
+test "with a setting, and without" {
+    provide { std.sys.Env.Test } {
+        assert setting("ROWS", 25) == 25
+        std.sys.Env.Test.set("ROWS", "50")
+        assert setting("ROWS", 25) == 50
+    }
+}
+test "time, and luck" {
+    provide { std.sys.Clock.Fixed, std.sys.Random.Fixed } {
+        let (answer, ns) = timed() { 42 }
+        assert answer == 42 && ns == 0
+        let d = dice()?
+        assert d >= 1 && d <= 6
+    }
+}

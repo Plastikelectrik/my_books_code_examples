@@ -1,0 +1,60 @@
+namespace recall
+
+/// Letters to remove, add, or change for going from a to b
+fn distance(a: str, b: str) -> u64 {
+    let a = [c for c in a.chars()]
+    let b = [c for c in b.chars()]
+    // above[j]: from the letters of `a` seen so far,
+    // to the first j letters of `b`
+    let above = [j for j in 0..=b.len()]
+    for i in 0..a.len() {
+        let row: Vec<u64> = [i + 1]
+        for j in 0..b.len() {
+            let same: u64 = if a[i] == b[j] { 0 } else { 1 }
+            let change = above[j] + same
+            let remove = above[j + 1] + 1
+            let add = row[j] + 1
+            let least = std.num.min(remove, add)
+            row.push(std.num.min(change, least))
+        }
+        above = move row
+    }
+    above[b.len()]
+}
+
+/// A slip is forgiven for each five letters, more or less
+fn is_nearly(given: str, back: str) -> bool {
+    let given = clean(given)
+    for option in back.split("|") {
+        let good = clean(option)
+        let allowed = std.text.char_count(good) / 5
+        if distance(given, good) <= allowed { return true }
+    }
+    false
+}
+
+test "slips of the fingers" {
+    assert distance("remaindr", "remainder") == 1
+    assert distance("kitten", "sitting") == 3
+    assert distance("", "abc") == 3 && distance("ñu", "ñu") == 0
+}
+
+test "what is forgiven, and what is not" {
+    assert is_nearly("the invarient", "the invariant")
+    // In a short word, one letter is another word
+    assert !is_nearly("map", "cap") && !is_nearly("4", "5")
+    assert !is_nearly("queue", "stack")
+}
+
+test "the distance is a distance"
+    (seed: u64, mut t: std.Tape)
+{
+    let words: Vec<str> = ["", "a", "ab", "ba", "abc", "cab"]
+    let a = words[t.pick(6)].clone()
+    let b = words[t.pick(6)].clone()
+    let c = words[t.pick(6)].clone()
+    assert distance(a, b) == distance(b, a)
+    assert (distance(a, b) == 0) == (a == b)
+    // Going by way of c is never shorter
+    assert distance(a, b) <= distance(a, c) + distance(c, b)
+}

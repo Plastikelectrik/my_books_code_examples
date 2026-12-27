@@ -1,0 +1,39 @@
+namespace ch04.download
+
+@derive(Eq, std.Show)
+enum Download {
+    Waiting
+    Running { percent: u64 }
+    Finished { path: str }
+    Failed { reason: str }
+}
+
+fn Download.advance(move d: Download, percent: u64)
+    -> Download
+{
+    match move d {
+        .Waiting | .Running { .. } => {
+            if percent >= 100 {
+                .Finished { path: "file.zip" }
+            } else {
+                .Running { percent }
+            }
+        }
+        // What has ended does not move any more
+        .Finished { path } => .Finished { path }
+        .Failed { reason } => .Failed { reason }
+    }
+}
+
+test "it goes forward" {
+    let d: Download = .Waiting
+    let d = d.advance(40)
+    assert d == .Running(40)
+    let d = d.advance(100)
+    assert d == .Finished("file.zip")
+}
+
+test "a failure is not resurrected" {
+    let d: Download = .Failed("no network")
+    assert d.advance(80) == .Failed("no network")
+}

@@ -1,0 +1,5 @@
+namespace ch08.silent
+
+fn load(path: str) -> str needs { std.sys.Fs } {
+    std.sys.Fs.read_text(path) catch { _ => "" }
+}

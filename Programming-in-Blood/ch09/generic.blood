@@ -1,0 +1,31 @@
+namespace ch09.generic
+
+/// The first one that is not empty, or else the last
+fn first_some<T: std.Clone>(options: [Option<T>], last: T)
+    -> T
+{
+    for o in options {
+        if o is .Some(value) { return value.clone() }
+    }
+    last.clone()
+}
+
+/// A pair of anything
+@derive(Eq, std.Show)
+struct Pair<A, B> { first: A, second: B }
+
+fn Pair.swap<A, B>(move p: Pair<A, B>) -> Pair<B, A> {
+    let Pair { first, second } = move p
+    Pair { first: move second, second: move first }
+}
+
+test "with numbers, and with texts" {
+    assert first_some<u64>([.None, .Some(7)], 0) == 7
+    assert first_some<str>([.None], "nobody") == "nobody"
+}
+
+test "turning a pair around" {
+    let p = Pair<str, u64> { first: "Ada", second: 36 }
+    let q = p.swap()
+    assert q.first == 36 && q.second == "Ada"
+}

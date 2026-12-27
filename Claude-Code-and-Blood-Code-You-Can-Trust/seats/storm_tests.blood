@@ -1,0 +1,201 @@
+namespace seats.storm
+
+/// What a full disk leaves behind, when it says that it failed
+@derive(Copy, Eq, std.Show)
+enum Remains { Nothing, Half, Whole }
+
+/// What the false world remembers
+struct Memory {
+    book: str
+    /// Keys charged, and how many times money was taken
+    charged: Map<seats.OrderId, u64>
+    refused: Set<seats.OrderId>
+    dice: std.Tape
+    /// From here on, everything works
+    is_calm: bool
+    remains: Remains
+}
+
+fn begin(t: std.Tape, remains: Remains)
+    -> std.sync.Mutex<Memory>
+{
+    std.sync.Mutex.new(Memory {
+        book: "", charged: Map.new(), refused: Set.new(),
+        dice: t.clone(), is_calm: false, remains,
+    })
+}
+
+/// To look at the world from the test
+service Look {
+    fn times(key: seats.OrderId) -> u64
+    fn calm()
+    fn cut()
+}
+
+/// A bank and a journal that behave badly, with memory
+layer BadWorld(t: std.Tape, remains: Remains):
+    seats.Bank, seats.Journal, Look
+{
+    let m: std.sync.Mutex<Memory> =
+        begin(t, remains)
+
+    fn charge(key: seats.OrderId, cents: u64) -> seats.Answer
+        fails { seats.Silence }
+    {
+        let answer = m.with { mut w => w.charge(key) }
+        let .Some(a) = answer else { fail seats.Silence {} }
+        a
+    }
+    fn add(line: str) fails { std.sys.IoError } {
+        let is_full = m.with { mut w => w.add(line) }
+        if is_full { fail std.sys.io(.Other(28), "journal") }
+    }
+    fn all() -> str { m.with { w => w.book.clone() } }
+    fn keep(len: u64) { m.with { mut w => w.keep(len) } }
+    fn times(key: seats.OrderId) -> u64 {
+        m.with { w => w.charged.lookup(key) ?? 0 }
+    }
+    fn calm() { m.with { mut w => w.is_calm = true } }
+    /// The power goes off while the last line is written
+    fn cut() { m.with { mut w => w.cut() } }
+}
+
+/// None: silence. It may have charged, or not
+fn Memory.charge(mut w: Memory, key: seats.OrderId)
+    -> Option<seats.Answer>
+{
+    let luck = if w.is_calm { 9 } else { w.dice.pick(10) }
+    // The question did not even arrive
+    if luck == 0 { return .None }
+    if !w.charged.contains(key) && !w.refused.contains(key) {
+        if w.dice.pick(4) == 0 {
+            let _ = w.refused.insert(key)
+        } else {
+            let _ = w.charged.insert(key, 1)
+        }
+    }
+    // It charged, and the answer was lost
+    if luck < 4 { return .None }
+    if w.charged.contains(key) { .Some(.Charged) }
+    else { .Some(.Refused) }
+}
+
+/// True: the disk is full, and the line has not been written
+fn Memory.add(mut w: Memory, line: str) -> bool {
+    if !w.is_calm && w.dice.pick(20) == 0 {
+        match w.remains {
+            .Nothing => {}
+            .Half => w.book.push("hel")
+            .Whole => w.book.push("$line\n")
+        }
+        return true
+    }
+    w.book.push("$line\n")
+    false
+}
+
+fn Memory.keep(mut w: Memory, len: u64) {
+    w.book = w.book[..len].clone()
+}
+
+fn Memory.cut(mut w: Memory) {
+    if w.dice.pick(2) == 0 { return }
+    w.book.push("hel")
+}
+
+const SEATS: u64 = 3
+
+/// The sentences that are always true
+fn check_desk(d: seats.Desk)
+    needs { Look, seats.Journal, std.test.Asserts }
+    fails { seats.BadJournal, std.sys.IoError }
+{
+    let text = seats.Journal.all()?
+    let paper = seats.Desk.replay(SEATS, text)?
+    for n in 0..12u64 {
+        let order = seats.OrderId { n }
+        std.test.assert_eq("A4: as written",
+            d.phase(order), paper.phase(order))
+    }
+    for n in 0..SEATS {
+        let owners = 0u64
+        for (_, phase) in d.orders.entries() {
+            if phase.seat() == .Some(seats.Seat { n }) {
+                owners += 1
+            }
+        }
+        std.test.assert_eq("A1: one owner", owners <= 1, true)
+    }
+    for (order, phase) in d.orders.entries() {
+        let times = Look.times(order)
+        std.test.assert_eq("A2: once", times <= 1, true)
+        if phase == .Closed {
+            std.test.assert_eq("A3: closed, unpaid", times, 0)
+        }
+        if phase is .Sold(_) {
+            std.test.assert_eq("S4: sold, paid", times, 1)
+        }
+    }
+}
+
+/// It insists until the disk lets it
+fn reopen(now: seats.Minute) -> seats.Desk
+    needs { seats.Journal, seats.Bank, Look }
+    fails { seats.No, seats.BadJournal, std.sys.IoError }
+{
+    for _ in 0..20u64 {
+        let d: Option<seats.Desk> = try seats.open(SEATS, now)
+        if d is .Some(desk) { return desk.clone() }
+    }
+    Look.calm()
+    seats.open(SEATS, now)?
+}
+
+/// Any life, of up to a hundred steps
+fn live(mut t: std.Tape)
+    needs { seats.Journal, seats.Bank, Look, std.test.Asserts }
+    fails { seats.No, seats.BadJournal, std.sys.IoError }
+{
+    let d = seats.Desk.new(SEATS)
+    let now = 0u64
+    for _ in 0..t.pick(100) {
+        now += t.pick(4)
+        let minute = seats.Minute { n: now }
+        let order = seats.OrderId { n: t.pick(12) }
+        let seat = seats.Seat { n: t.pick(SEATS) }
+        match t.pick(8) {
+            0 => {
+                // Power cut: the memory is lost
+                Look.cut()
+                d = reopen(minute)?
+            }
+            1 | 2 | 3 => {
+                // A "no" is a good answer
+                let _: Option<seats.Phase> =
+                    try seats.pay(mut d, order, minute)
+            }
+            _ => {
+                let _: Option<()> =
+                    try seats.hold(
+                        mut d, order, seat, minute)
+            }
+        }
+        check_desk(d)?
+    }
+    // The storm passes. Nobody can be left halfway
+    Look.calm()
+    d = seats.open(SEATS, seats.Minute { n: now })?
+    check_desk(d)?
+    for (_, phase) in d.orders.entries() {
+        let is_waiting = phase is .Paying(_)
+        std.test.assert_eq("A3: waiting", is_waiting, false)
+    }
+}
+
+test "a hundred steps in bad weather"
+    (seed: u64, mut t: std.Tape)
+{
+    provide { BadWorld(std.tape.fresh(seed), .Nothing) } {
+        live(mut t)?
+    }
+}

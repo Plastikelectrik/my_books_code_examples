@@ -1,0 +1,7 @@
+const DAYS: u64 = 7
+
+pub fn main() -> u8 {
+    DAYS = 8
+    dbg(DAYS)
+    0
+}

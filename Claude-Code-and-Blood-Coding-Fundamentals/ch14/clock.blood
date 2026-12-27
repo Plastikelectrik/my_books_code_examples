@@ -1,0 +1,39 @@
+namespace ch14.clock
+
+@derive(Copy, Eq, std.Show)
+enum BadTime {
+    NoColon
+    NotANumber
+    OutOfRange { hours: u64, minutes: u64 }
+}
+
+fn parse(text: str) -> u64 fails { BadTime } {
+    let parts = text.trim().split(":")
+    if parts.len() != 2 { fail BadTime.NoColon }
+    let hours = number(parts[0])?
+    let minutes = number(parts[1])?
+    if hours > 23 || minutes > 59 {
+        fail BadTime.OutOfRange { hours, minutes }
+    }
+    hours * 60 + minutes
+}
+
+fn number(text: str) -> u64 fails { BadTime } {
+    std.num.parse_u64(text) catch {
+        _ => fail BadTime.NotANumber
+    }
+}
+
+test "good times" {
+    assert parse("09:30")? == 570
+    assert parse(" 0:00 ")? == 0
+    assert parse("23:59")? == 1439
+}
+
+test "bad ones, each with its reason" {
+    assert (try parse("930")) == .Err(.NoColon)
+    assert (try parse("nine:30")) == .Err(.NotANumber)
+    let late = try parse("24:10")
+    let why = BadTime.OutOfRange { hours: 24, minutes: 10 }
+    assert late == .Err(why)
+}

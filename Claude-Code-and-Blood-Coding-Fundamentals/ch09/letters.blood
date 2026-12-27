@@ -1,0 +1,21 @@
+namespace ch09.letters
+
+test "the length is in bytes" {
+    assert "sun".len() == 3
+    assert "año".len() == 4
+    assert "太陽".len() == 6
+}
+
+test "counting letters is another question" {
+    assert std.text.char_count("sun") == 3
+    assert std.text.char_count("año") == 3
+    assert std.text.char_count("太陽") == 2
+}
+
+test "going through the letters" {
+    let out: Vec<str> = []
+    for c in "año".chars() {
+        out.push(std.text.from_scalar(c))
+    }
+    assert out == ["a", "ñ", "o"]
+}

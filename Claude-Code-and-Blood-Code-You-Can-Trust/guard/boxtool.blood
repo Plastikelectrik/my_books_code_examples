@@ -1,0 +1,26 @@
+namespace guard.boxtool
+
+const LOG: str = ".claude/blackbox.log"
+
+pub fn main() needs { std.sys.Env, std.sys.Fs, std.sys.Stdio }
+    fails { std.sys.IoError, std.Malformed }
+{
+    if !std.os.args().is_empty() {
+        let s = guard.box.summary(std.sys.Fs.read_text(LOG)?)
+        let all = s.edits.entries()
+        all.sort_by { a, b => b.1.cmp(a.1) }
+        for (file, n) in all {
+            std.sys.Stdio.write_out("$n x $file\n")?
+        }
+        std.sys.Stdio.write_out(
+            "${s.commands} commands, ${s.tests} with tests\n")?
+        return
+    }
+    let input = std.bytes.Bytes.new()
+    while std.sys.Stdio.read_in(mut input)? > 0 {}
+    let text = std.text.from_utf8_lossy(input)
+    let line = guard.box.line_of(text)
+    let fd = std.sys.Fs.open(LOG, .Append)?
+    defer std.sys.Fs.close_quiet(move fd)
+    std.sys.Fs.write_all(fd, "$line\n")?
+}

@@ -1,0 +1,25 @@
+namespace ch05.letters
+
+fn count_letters(s: str) -> u64 {
+    let n = 0u64
+    for _ in s.chars() { n += 1 }
+    n
+}
+
+/// Cuts without breaking a letter in half
+fn shorten(s: str, max: u64) -> str {
+    if s.len() <= max { return s.clone() }
+    let at = s.floor_char_boundary(max)
+    "${s[..at]}..."
+}
+
+test "bytes and letters" {
+    assert "año".len() == 4
+    assert count_letters("año") == 3
+}
+
+test "cutting with care" {
+    assert shorten("año", 10) == "año"
+    // The byte 2 is in the middle of the "ñ"
+    assert shorten("año", 2) == "a..."
+}

@@ -1,0 +1,25 @@
+namespace ch06.ids
+
+@derive(Copy, Eq, std.Hash, std.Show)
+struct ClientId { n: u64 }
+
+@derive(Copy, Eq, std.Hash, std.Show)
+struct ClassId { n: u64 }
+
+@derive(Copy, Eq, std.Ord, std.Show)
+struct Cents { n: u64 }
+
+@derive(Eq, std.Show)
+struct Booking { client: ClientId, class: ClassId, paid: Cents }
+
+fn book(client: ClientId, class: ClassId, paid: Cents)
+    -> Booking
+{
+    Booking { client, class, paid }
+}
+
+test "in its place" {
+    let b = book(ClientId { n: 7 }, ClassId { n: 3 },
+        Cents { n: 1500 })
+    assert b.class.n == 3
+}

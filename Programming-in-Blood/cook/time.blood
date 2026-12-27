@@ -1,0 +1,37 @@
+namespace cook.time
+
+/// 17. How many days between two dates
+fn days_between(a: str, b: str) -> i64 fails { std.Malformed } {
+    let from = std.time.days_from_civil(std.time.parse_date(a)?)
+    let to = std.time.days_from_civil(std.time.parse_date(b)?)
+    to - from
+}
+
+/// 18. The date after a number of days
+fn after(date: str, days: i64) -> str fails { std.Malformed } {
+    let d = std.time.parse_date(date)?
+    std.time.format_date(std.time.add_days(d, days))
+}
+
+/// 19. Which day of the week was it?
+fn weekday(date: str) -> str fails { std.Malformed } {
+    let d = std.time.parse_date(date)?
+    std.time.weekday_long(std.time.weekday(d))
+}
+
+/// 20. "2h05m", from seconds
+fn duration(seconds: u64) -> str {
+    let h = seconds / 3600
+    let m = seconds % 3600 / 60
+    if h == 0 { return "${m}m" }
+    let zero = if m < 10 { "0" } else { "" }
+    "${h}h$zero${m}m"
+}
+
+test "calendars" {
+    assert days_between("2024-02-28", "2024-03-01")? == 2
+    assert days_between("2026-02-28", "2026-03-01")? == 1
+    assert after("2026-12-31", 1)? == "2027-01-01"
+    assert weekday("2026-12-24")? == "Thursday"
+    assert duration(7500) == "2h05m" && duration(300) == "5m"
+}

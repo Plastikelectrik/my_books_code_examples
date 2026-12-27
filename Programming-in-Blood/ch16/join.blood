@@ -1,0 +1,64 @@
+namespace ch16.join
+
+fn words() -> Vec<str> { ["word $i" for i in 0..1000u64] }
+
+/// A new text on each round
+fn wasteful(xs: [str]) -> str {
+    let out = ""
+    for x in xs { out = "$out$x," }
+    out
+}
+
+/// It grows at the end
+fn growing(xs: [str]) -> str {
+    let out = ""
+    for x in xs {
+        out.push(x)
+        out.push(",")
+    }
+    out
+}
+
+/// It writes in a place that already existed
+fn reused(xs: [str], mut out: std.bytes.Bytes) {
+    out.clear()
+    for x in xs {
+        out.push_str(x)
+        out.push_byte(',')
+    }
+}
+
+test "all three say the same" {
+    let xs = words()
+    let out = std.bytes.Bytes.new()
+    reused(xs, mut out)
+    assert wasteful(xs) == growing(xs)
+    assert out.to_str()? == growing(xs)
+}
+
+pub fn bench_1_wasteful(mut b: std.perf.Bencher) -> u64 {
+    let xs = words()
+    let acc = 0u64
+    while b.step() {
+        acc = acc.wrapping_add(wasteful(xs).len())
+    }
+    acc
+}
+
+pub fn bench_2_growing(mut b: std.perf.Bencher) -> u64 {
+    let xs = words()
+    let acc = 0u64
+    while b.step() { acc = acc.wrapping_add(growing(xs).len()) }
+    acc
+}
+
+pub fn bench_3_reused(mut b: std.perf.Bencher) -> u64 {
+    let xs = words()
+    let out = std.bytes.Bytes.new()
+    let acc = 0u64
+    while b.step() {
+        reused(xs, mut out)
+        acc = acc.wrapping_add(out.len())
+    }
+    acc
+}

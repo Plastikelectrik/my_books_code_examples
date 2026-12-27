@@ -1,0 +1,83 @@
+namespace ch11.calendar
+
+fn is_leap(year: u64) -> bool {
+    year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
+}
+
+fn days_in(year: u64, month: u64) -> u64
+    requires month >= 1 && month <= 12
+{
+    match month {
+        2 => if is_leap(year) { 29 } else { 28 }
+        4 | 6 | 9 | 11 => 30
+        _ => 31
+    }
+}
+
+/// Monday is 0. The method of Sakamoto, from 1992
+fn weekday(year: u64, month: u64, day: u64) -> u64
+    requires month >= 1 && month <= 12
+{
+    let shift = [0u64, 3, 2, 5, 0, 3, 5, 1, 4, 6, 2, 4]
+    let y = if month < 3 { year - 1 } else { year }
+    let n = y + y / 4 - y / 100 + y / 400
+    // It gives Sunday as 0. We move it one place
+    (n + shift[month - 1] + day + 6) % 7
+}
+
+fn page(year: u64, month: u64) -> str
+    requires month >= 1 && month <= 12
+{
+    let out = "Mo Tu We Th Fr Sa Su\n"
+    let first = weekday(year, month, 1)
+    out.push(std.text.repeat("   ", first))
+    let last = days_in(year, month)
+    for day in 1..=last {
+        if day < 10 { out.push(" ") }
+        out.push("$day")
+        let is_sunday = (first + day) % 7 == 0
+        if is_sunday || day == last {
+            out.push("\n")
+        } else {
+            out.push(" ")
+        }
+    }
+    out
+}
+
+test "the drawing that we want" {
+    let want = r"
+Mo Tu We Th Fr Sa Su
+    1  2  3  4  5  6
+ 7  8  9 10 11 12 13
+14 15 16 17 18 19 20
+21 22 23 24 25 26 27
+28 29 30 31
+"
+    assert page(2026, 12) == want[1..]
+}
+
+test "days that everybody remembers" {
+    // Monday 0 ... Sunday 6
+    assert weekday(2000, 1, 1) == 5
+    assert weekday(2024, 2, 29) == 3
+    assert weekday(2026, 12, 24) == 3
+}
+
+test "the rule of the centuries" {
+    let cases: Vec<(u64, u64)> =
+        [(2024, 29), (2025, 28), (1900, 28), (2000, 29)]
+    for (year, days) in cases {
+        assert days_in(year, 2) == days
+    }
+}
+
+test "the calendar never skips a day" {
+    let expected = weekday(1999, 1, 1)
+    for year in 1999..=2030u64 {
+        for month in 1..=12u64 {
+            assert weekday(year, month, 1) == expected
+            expected = (expected + days_in(year, month)) % 7
+        }
+    }
+}

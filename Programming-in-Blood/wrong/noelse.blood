@@ -1,0 +1,5 @@
+fn size(n: u64) -> str {
+    if n > 100 { "big" }
+}
+
+pub fn main() -> u8 { size(1).len().to_u8() }

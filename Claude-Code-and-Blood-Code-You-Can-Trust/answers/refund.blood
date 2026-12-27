@@ -1,0 +1,20 @@
+namespace answers.refund
+
+fn refund(price: u64, days: u64, unused: u64) -> u64
+    requires days > 0 && unused <= days
+{
+    price * unused / days
+}
+
+test "the whole month is the whole price"
+    (seed: u64, mut t: std.Tape)
+{
+    let price = t.pick(100_000)
+    let days = t.uint_span(28, 31)
+    assert refund(price, days, days) == price
+    assert refund(price, days, 0) == 0
+    // More unused days never return less
+    let a = t.pick(days + 1)
+    let b = t.uint_span(a, days)
+    assert refund(price, days, a) <= refund(price, days, b)
+}

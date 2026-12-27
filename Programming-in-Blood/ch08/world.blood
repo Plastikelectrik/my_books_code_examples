@@ -1,0 +1,34 @@
+namespace ch08.world
+
+/// Notes one line in today's diary
+fn note(text: str)
+    needs {
+        std.sys.Fs, std.sys.Env, std.sys.Clock, std.sys.Stdio
+    }
+    fails { std.sys.IoError }
+{
+    let folder = std.sys.Env.var("DIARY") ?? "."
+    let day = std.sys.Clock.wall().ns / 86_400_000_000_000
+    let path = "$folder/day-$day.txt"
+    let old = std.sys.Fs.read_text(path) ?? ""
+    std.sys.write_text(path, "$old$text\n")?
+    std.sys.Stdio.write_out("noted in $path\n")?
+}
+
+test "two notes on the same day" {
+    provide {
+        std.sys.MemFs,
+        std.sys.Env.Test,
+        std.sys.Clock.Fixed,
+        std.sys.Stdio.Capture,
+    } {
+        std.sys.Env.Test.set("DIARY", "notes")
+        std.sys.Fs.make_dir_all("notes")?
+        note("tea with Bo")?
+        note("call Cam")?
+        let all = std.sys.Fs.read_text("notes/day-0.txt")?
+        assert all == "tea with Bo\ncall Cam\n"
+        let shown = std.sys.Stdio.Capture.stdout_text()?
+        assert shown.lines().len() == 2
+    }
+}

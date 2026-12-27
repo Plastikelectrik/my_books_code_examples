@@ -1,0 +1,3 @@
+--context=staging --namespace=shop --request-timeout=15s get pods -o json
+--context=staging --namespace=shop --request-timeout=15s get events -o json
+--context=staging --namespace=shop --request-timeout=15s logs catalog-6c8d9f7b54-x2x9k --container=catalog --tail=60 --previous

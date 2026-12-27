@@ -1,0 +1,19 @@
+namespace ch01.refund
+
+/// The money for the days that were not used, in cents
+fn refund(price: u64, days: u64, unused: u64) -> u64 {
+    let per_day = price / days
+    per_day * unused
+}
+
+test "half of the month" {
+    assert refund(3000, 30, 15) == 1500
+}
+
+test "nothing was left" {
+    assert refund(3000, 30, 0) == 0
+}
+
+test "the whole month" {
+    assert refund(3000, 30, 30) == 3000
+}

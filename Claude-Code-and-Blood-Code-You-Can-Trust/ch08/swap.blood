@@ -1,0 +1,13 @@
+namespace ch08.swap
+
+/// Replaces a whole file, or leaves it as it was
+fn replace(path: str, text: str) needs { std.sys.Fs }
+    fails { std.sys.IoError }
+{
+    let draft = "$path.new"
+    let fd = std.sys.Fs.open(draft, .Truncate)?
+    defer std.sys.Fs.close_quiet(move fd)
+    std.sys.Fs.write_all(fd, text)?
+    std.sys.Fs.sync(fd, .Stable)?
+    std.sys.Fs.rename(draft, path)?
+}

@@ -1,0 +1,23 @@
+namespace ch05.cancel
+
+fn cents(a: Answer) -> u64 {
+    match a { .Back(cents) => cents, .TooLate => 0 }
+}
+
+test "A1: never more than what was paid"
+    (seed: u64, mut t: std.Tape)
+{
+    let notice = t.int_span(-3000, 3000)
+    let paid = t.pick(5000)
+    assert cents(by_client(notice, paid)) <= paid
+}
+
+test "A2: more notice never returns less"
+    (seed: u64, mut t: std.Tape)
+{
+    let notice = t.int_span(-3000, 3000)
+    let more = notice + t.pick(3000).to_i64()
+    let paid = t.pick(5000)
+    assert cents(by_client(more, paid))
+        >= cents(by_client(notice, paid))
+}

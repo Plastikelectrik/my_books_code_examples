@@ -1,0 +1,12 @@
+namespace wrong.undeclared
+
+fn first_line(path: str) -> str needs { std.sys.Fs }
+    fails { std.NotFound }
+{
+    let text = std.sys.Fs.read_text(path)?
+    text.lines().get(0)?
+}
+
+pub fn main() -> u8 needs { std.sys.Fs } {
+    if (first_line("a.txt") ?? "").is_empty() { 1 } else { 0 }
+}

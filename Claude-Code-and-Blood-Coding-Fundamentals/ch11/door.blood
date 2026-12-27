@@ -1,0 +1,46 @@
+namespace ch11.door
+
+@derive(Copy, Eq, std.Show)
+enum Door { Open, Closed, Locked { code: u64 } }
+
+@derive(Copy, Eq, std.Show)
+enum Push {
+    Pull
+    Shut
+    Lock { code: u64 }
+    Unlock { code: u64 }
+}
+
+/// What happens to a door when somebody does something
+fn after(d: Door, p: Push) -> Door {
+    match (d, p) {
+        (.Closed, .Pull) => .Open
+        (.Open, .Shut) => .Closed
+        (.Closed, .Lock(code)) => .Locked(code)
+        (.Locked(code), .Unlock { code: given }) => {
+            if code == given { .Closed } else { d }
+        }
+        // Anything else leaves it as it was
+        _ => d
+    }
+}
+
+test "the normal day of a door" {
+    let d = Door.Closed
+    d = after(d, .Pull)
+    assert d == .Open
+    d = after(d, .Shut)
+    d = after(d, .Lock(1234))
+    assert d == .Locked(1234)
+}
+
+test "a locked door does not open by pulling" {
+    let d = Door.Locked(1234)
+    assert after(d, .Pull) == d
+    assert after(d, .Unlock(9999)) == d
+    assert after(d, .Unlock(1234)) == .Closed
+}
+
+test "an open door cannot be locked" {
+    assert after(.Open, .Lock(1)) == .Open
+}

@@ -1,0 +1,7 @@
+/// The heart, for the browser and for other languages
+Package {
+    name: "vein.wasm"
+    version: "0.1.0"
+    deps: [Dep { name: "vein" }]
+    ffi: Ffi { symbols: ["vein_*"] }
+}

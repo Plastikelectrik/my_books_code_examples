@@ -1,0 +1,24 @@
+namespace ch06.coat
+
+fn advice(degrees: i64) -> str {
+    if degrees < 5 {
+        "a thick coat"
+    } else if degrees < 18 {
+        "a jacket"
+    } else {
+        "a shirt"
+    }
+}
+
+test "one from each group" {
+    assert advice(-3) == "a thick coat"
+    assert advice(12) == "a jacket"
+    assert advice(25) == "a shirt"
+}
+
+test "exactly on the borders" {
+    assert advice(4) == "a thick coat"
+    assert advice(5) == "a jacket"
+    assert advice(17) == "a jacket"
+    assert advice(18) == "a shirt"
+}

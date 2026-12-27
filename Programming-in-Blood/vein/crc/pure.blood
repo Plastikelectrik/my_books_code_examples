@@ -1,0 +1,45 @@
+namespace vein.crc
+
+/// The remainder of each possible byte
+const TABLE: [u32; 256] = table()
+
+fn table() -> [u32; 256] {
+    let out: [u32; 256] = [0; 256]
+    for i in 0..256u64 {
+        let c = i.to_u32()
+        for _ in 0..8u64 {
+            let is_odd = c & 1 == 1
+            c = c >> 1
+            if is_odd { c = c ^ 0xedb8_8320 }
+        }
+        out[i] = c
+    }
+    out
+}
+
+/// It continues from `start`, so it can go in pieces
+pub fn pure_checksum(start: u32, data: [u8]) -> u32 {
+    let c = ~start
+    for b in data {
+        let at = (c & 0xff) ^ b.to_u32()
+        c = TABLE[at.to_u64()] ^ (c >> 8)
+    }
+    ~c
+}
+
+test "the manuals agree with ours too" {
+    assert pure_checksum(0, "123456789") == 0xcbf4_3926
+}
+
+test "it agrees with zlib about anything" (seed: u64) {
+    let t = std.tape.fresh(seed)
+    provide { Zlib } {
+        let data = t.vec(200) { mut t => t.pick(256).to_u8() }
+        let ours = pure_checksum(0, data)
+        assert ours.to_u64() == checksum(data)
+        // In two pieces, the same
+        let cut = t.pick(data.len() + 1)
+        let half = pure_checksum(0, data[..cut])
+        assert pure_checksum(half, data[cut..]) == ours
+    }
+}

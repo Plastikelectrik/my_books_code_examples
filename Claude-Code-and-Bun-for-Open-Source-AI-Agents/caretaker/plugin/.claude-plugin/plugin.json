@@ -1,0 +1,13 @@
+{
+  "name": "caretaker-history",
+  "version": "0.1.0",
+  "description": "Search the history of a project",
+  "author": { "name": "The Caretaker contributors" },
+  "license": "MIT",
+  "mcpServers": {
+    "caretaker": {
+      "command": "bun",
+      "args": ["${CLAUDE_PLUGIN_ROOT}/server.js"]
+    }
+  }
+}

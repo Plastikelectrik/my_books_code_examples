@@ -1,0 +1,51 @@
+namespace answers.order
+
+/// Are there two that add up to `target`? A single round
+fn has_pair(xs: [i64], target: i64) -> bool {
+    let seen: Set<i64> = Set.new()
+    for x in xs {
+        if seen.contains(target - x) { return true }
+        let _ = seen.insert(x)
+    }
+    false
+}
+
+/// The smallest first, and then the smallest of the rest
+fn selection(mut xs: Vec<u64>) -> u64 {
+    let steps = 0u64
+    for i in 0..xs.len() {
+        let least = i
+        for j in i + 1..xs.len() {
+            steps += 1
+            if xs[j] < xs[least] { least = j }
+        }
+        xs.swap(i, least)
+    }
+    steps
+}
+
+/// Without comparing: how many there are of each age
+fn sort_ages(ages: [u64]) -> Vec<u64> {
+    let count = [0u64 for _ in 0..=120u64]
+    for a in ages { count[a] += 1 }
+    let out: Vec<u64> = []
+    for age in 0..count.len() {
+        for _ in 0..count[age] { out.push(age) }
+    }
+    out
+}
+
+test "pairs" {
+    assert has_pair([8, 3, -1, 5], 7)
+    assert !has_pair([4, 1], 8)
+}
+test "it always takes the same" {
+    let xs = [i for i in 0..100u64]
+    assert selection(mut xs) == 4950
+    let few: Vec<u64> = [3, 1, 2]
+    let _ = selection(mut few)
+    assert few == [1, 2, 3]
+}
+test "ages" {
+    assert sort_ages([30, 7, 30, 0]) == [0, 7, 30, 30]
+}

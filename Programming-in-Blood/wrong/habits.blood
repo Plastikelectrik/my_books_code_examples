@@ -1,0 +1,4 @@
+pub fn main() -> u8 {
+    let name: str = null
+    name.len().to_u8()
+}

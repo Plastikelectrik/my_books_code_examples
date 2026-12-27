@@ -1,0 +1,36 @@
+namespace seats.stories
+
+fn tell(name: str, d: seats.model.Design)
+    needs { std.sys.Stdio } fails { std.sys.IoError }
+{
+    let spec = verify.spec<seats.model.Design,
+        seats.model.World, seats.model.Step>(d)
+    let found = spec.try_explore(.{ name: "seats" })
+    std.sys.Stdio.write_out("$name\n")?
+    match found.verdict {
+        .Violated { witness: .Trace { steps, .. }, id, .. } => {
+            for s in steps {
+                std.sys.Stdio.write_out("  $s\n")?
+            }
+            if id.kind is .Custom(why) {
+                std.sys.Stdio.write_out("  => $why\n")?
+            }
+        }
+        .Proved { .. } => {
+            let n = found.space.states_len()
+            std.sys.Stdio.write_out("  proved: $n worlds\n")?
+        }
+        _ => std.sys.Stdio.write_out("  ?\n")?
+    }
+}
+
+pub fn main() needs { std.sys.Stdio }
+    fails { std.sys.IoError }
+{
+    tell("The hold also runs out while paying:",
+        seats.model.design(false, true))?
+    tell("The bank does not recognize a repetition:",
+        seats.model.design(true, false))?
+    tell("Both precautions:",
+        seats.model.design(true, true))?
+}

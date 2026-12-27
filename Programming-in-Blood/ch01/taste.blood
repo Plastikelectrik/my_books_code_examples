@@ -1,0 +1,31 @@
+namespace ch01.taste
+
+/// How many rows does the user want on each page?
+fn page_size() -> u64 needs { std.sys.Fs } {
+    let text = std.sys.Fs.read_text("page_size.txt") ?? ""
+    std.num.parse_u64(text.trim()) ?? 25
+}
+
+/// Pure arithmetic: it needs nothing, and it cannot fail.
+fn pages(rows: u64, size: u64) -> u64
+    requires size > 0
+{
+    (rows + size - 1) / size
+}
+
+test "the file decides the size of the page" {
+    provide { std.sys.MemFs } {
+        std.sys.write_text("page_size.txt", "50\n")?
+        assert page_size() == 50
+    }
+}
+
+test "without a file, there are 25 rows" {
+    provide { std.sys.MemFs } { assert page_size() == 25 }
+}
+
+test "the last page may be half empty" {
+    assert pages(51, 25) == 3
+    assert pages(50, 25) == 2
+    assert pages(0, 25) == 0
+}

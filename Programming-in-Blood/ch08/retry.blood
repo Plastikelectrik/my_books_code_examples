@@ -1,0 +1,60 @@
+namespace ch08.retry
+
+service Weather { fn degrees(city: str) -> i64 fails { Busy } }
+
+@derive(Copy, Eq, std.Show)
+struct Busy { attempts: u64 }
+
+/// What our program does. It knows nothing about retrying
+fn advice(city: str) -> str needs { Weather } fails { Busy } {
+    let cold = Weather.degrees(city)? < 10
+    if cold { "take a coat" } else { "enjoy" }
+}
+
+/// It wraps any other Weather
+layer Patient: Weather needs { Weather } {
+    fn degrees(city: str) -> i64 fails { Busy } {
+        for _ in 0..2u64 {
+            let answer = try Weather.degrees(city)
+            if answer is .Ok(value) { return value }
+        }
+        Weather.degrees(city)?
+    }
+}
+
+fn counter(n: u64) -> std.sync.Mutex<u64> {
+    std.sync.Mutex.new(n)
+}
+
+/// It fails the first times, for the tests
+layer Shaky(times: u64): Weather {
+    let left: std.sync.Mutex<u64> = counter(times)
+
+    fn degrees(city: str) -> i64 fails { Busy } {
+        let is_busy = left.with { mut n =>
+            let busy = n > 0
+            if busy { n -= 1 }
+            busy
+        }
+        if is_busy { fail Busy { attempts: times } }
+        4
+    }
+}
+
+test "without patience, it fails" {
+    provide { Shaky(2) } {
+        assert (try advice("Soria")).is_err()
+    }
+}
+
+test "with patience, nobody notices" {
+    provide { Shaky(2), Patient } {
+        assert advice("Soria")? == "take a coat"
+    }
+}
+
+test "but patience has a limit" {
+    provide { Shaky(3), Patient } {
+        assert (try advice("Soria")).is_err()
+    }
+}

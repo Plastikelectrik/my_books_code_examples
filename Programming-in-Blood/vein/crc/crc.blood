@@ -1,0 +1,23 @@
+namespace vein.crc
+
+/// The border. A slice becomes a pointer and a length
+extern service Zlib {
+    fn crc32(start: u64, data: [u8]) -> u64 = "crc32_z"
+}
+
+/// What the rest of the program sees
+pub fn checksum(data: [u8]) -> u64 needs { Zlib } {
+    Zlib.crc32(0, data)
+}
+
+test "the value that all the manuals give" {
+    provide { Zlib } {
+        assert checksum("123456789") == 0xcbf4_3926
+    }
+}
+
+test "a changed letter is noticed" {
+    provide { Zlib } {
+        assert checksum("vein") != checksum("vain")
+    }
+}

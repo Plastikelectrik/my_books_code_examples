@@ -1,0 +1,16 @@
+namespace ch05.names
+
+pub fn main() -> u8 {
+    let city = "Oslo"
+    let people: u64 = 717_710
+    let temperature: i64 = -4
+    let price: f64 = 2.5
+    let is_raining = false
+
+    dbg(city)
+    dbg(people + 1)
+    dbg(temperature)
+    dbg(price * 2.0)
+    dbg(is_raining)
+    0
+}

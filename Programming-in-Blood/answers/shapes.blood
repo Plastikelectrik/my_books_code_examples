@@ -1,0 +1,57 @@
+namespace answers.shapes
+
+@derive(Copy, Eq, std.Show)
+enum Light { Red, Green, Amber, Flashing }
+
+fn Light.next(l: Light) -> Light {
+    match l {
+        .Red => .Green
+        .Green => .Amber
+        .Amber => .Red
+        // Broken: it remains so until somebody comes
+        .Flashing => .Flashing
+    }
+}
+
+@derive(Eq, std.Show)
+enum Expr {
+    Number { value: i64 }
+    X
+    Add { left: Expr, right: Expr }
+    Multiply { left: Expr, right: Expr }
+}
+
+fn simplify(e: Expr) -> Expr {
+    match e {
+        .Number(value) => .Number(value)
+        .X => .X
+        .Add { left, right } => {
+            // First the children, then the father
+            let l = simplify(left)
+            let r = simplify(right)
+            if r == Expr.Number(0) { return l }
+            if l == Expr.Number(0) { return r }
+            .Add { left: move l, right: move r }
+        }
+        .Multiply { left, right } => {
+            let l = simplify(left)
+            let r = simplify(right)
+            if r == Expr.Number(1) { return l }
+            if l == Expr.Number(1) { return r }
+            .Multiply { left: move l, right: move r }
+        }
+    }
+}
+
+test "round and round" {
+    assert Light.Red.next().next().next() == Light.Red
+    assert Light.Flashing.next() == Light.Flashing
+}
+
+test "(x + 0) * 1 is x" {
+    let e: Expr = .Multiply {
+        left: .Add { left: .X, right: .Number(0) },
+        right: .Number(1),
+    }
+    assert simplify(e) == Expr.X
+}

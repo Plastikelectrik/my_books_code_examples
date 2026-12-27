@@ -1,0 +1,14 @@
+namespace katas.k12
+
+fn turn(xs: [u64], places: u64) -> Vec<u64> {
+    let n = xs.len()
+    if n == 0 { return [] }
+    let shift = places % n
+    [xs[(i + n - shift) % n] for i in 0..n]
+}
+
+test "kata: turn" {
+    assert turn([1, 2, 3, 4], 1) == [4, 1, 2, 3]
+    assert turn([1, 2, 3], 7) == [3, 1, 2]
+    assert turn([], 5).is_empty()
+}

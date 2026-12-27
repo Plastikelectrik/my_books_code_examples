@@ -1,0 +1,32 @@
+namespace ch10.sets
+
+fn as_set(names: [str]) -> Set<str> {
+    let out: Set<str> = Set.new()
+    for n in names { let _ = out.insert(n.clone()) }
+    out
+}
+
+fn missing(invited: [str], came: [str]) -> Vec<str> {
+    let here = as_set(came)
+    [n.clone() for n in invited if !here.contains(n)]
+}
+
+/// The first one that appears twice
+fn repeated(names: [str]) -> Option<str> {
+    let seen: Set<str> = Set.new()
+    for n in names {
+        // insert says whether it was new
+        if !seen.insert(n.clone()) { return .Some(n.clone()) }
+    }
+    .None
+}
+
+test "a party" {
+    let invited = ["Iris", "Leo", "Nora", "Theo"]
+    assert missing(invited, ["Theo", "Iris"]) == ["Leo", "Nora"]
+}
+
+test "somebody has signed up twice" {
+    assert repeated(["a", "b", "a", "b"]) == .Some("a")
+    assert repeated(["a", "b"]) == .None
+}

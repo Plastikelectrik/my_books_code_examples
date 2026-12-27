@@ -1,0 +1,24 @@
+namespace ch17.color
+
+@derive(Copy, Eq, std.Show)
+struct Color { red: u8, green: u8, blue: u8 }
+
+/// 0xRRGGBB
+fn pack(c: Color) -> u32 {
+    c.red.to_u32() << 16 | c.green.to_u32() << 8
+        | c.blue.to_u32()
+}
+
+fn unpack(n: u32) -> Color {
+    Color {
+        red: (n >> 16 & 0xff).to_u8(),
+        green: (n >> 8 & 0xff).to_u8(),
+        blue: (n & 0xff).to_u8(),
+    }
+}
+
+test "orange" {
+    let orange = Color { red: 255, green: 136, blue: 0 }
+    assert pack(orange) == 0xff_8800
+    assert unpack(0xff_8800) == orange
+}

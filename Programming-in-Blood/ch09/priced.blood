@@ -1,0 +1,46 @@
+namespace ch09.priced
+
+trait Priced {
+    fn cents(x: Self) -> u64
+}
+
+struct Book { title: str, price: u64 }
+struct Workshop { hours: u64 }
+
+impl Priced for Book {
+    fn cents(b: Book) -> u64 { b.price }
+}
+impl Priced for Workshop {
+    fn cents(w: Workshop) -> u64 { w.hours * 4500 }
+}
+
+/// It works with anything that has a price
+fn total<T: Priced>(items: [T]) -> u64 {
+    let sum = 0u64
+    for item in items { sum += item.cents() }
+    sum
+}
+
+fn cheapest<T: Priced>(items: [T]) -> Option<view T> {
+    if items.is_empty() { return .None }
+    let best = 0u64
+    for i in 1..items.len() {
+        if items[i].cents() < items[best].cents() { best = i }
+    }
+    .Some(items[best])
+}
+
+test "books" {
+    let books: Vec<Book> = [
+        Book { title: "Dune", price: 1200 },
+        Book { title: "Emma", price: 900 },
+    ]
+    assert total(books) == 2100
+    let .Some(b) = cheapest(books) else { assert false; return }
+    assert b.title == "Emma"
+}
+
+test "workshops, with the same functions" {
+    let all: Vec<Workshop> = [Workshop { hours: 2 }]
+    assert total(all) == 9000
+}

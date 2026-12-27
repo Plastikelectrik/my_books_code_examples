@@ -1,0 +1,8 @@
+namespace ch02.hello
+
+pub fn main() -> u8 {
+    dbg("hello")
+    let result: u64 = 7 * 6
+    dbg(result)
+    0
+}

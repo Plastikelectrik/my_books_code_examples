@@ -1,0 +1,40 @@
+namespace ch15.roman
+
+fn steps() -> Vec<(u64, str)> {
+    [
+        (1000, "M"), (900, "CM"), (500, "D"), (400, "CD"),
+        (100, "C"), (90, "XC"), (50, "L"), (40, "XL"),
+        (10, "X"), (9, "IX"), (5, "V"), (4, "IV"), (1, "I"),
+    ]
+}
+
+fn roman(n: u64) -> str
+    requires n >= 1 && n <= 3999
+{
+    let out = ""
+    let rest = n
+    for (value, letters) in steps() {
+        while rest >= value {
+            out.push(letters)
+            rest -= value
+        }
+    }
+    out
+}
+
+test "one by one" {
+    assert roman(1) == "I" && roman(3) == "III"
+    assert roman(5) == "V" && roman(8) == "VIII"
+    assert roman(10) == "X" && roman(27) == "XXVII"
+}
+
+test "the ones that subtract" {
+    assert roman(4) == "IV" && roman(9) == "IX"
+    assert roman(40) == "XL" && roman(900) == "CM"
+}
+
+test "years on a building" {
+    assert roman(1994) == "MCMXCIV"
+    assert roman(2026) == "MMXXVI"
+    assert roman(3999) == "MMMCMXCIX"
+}

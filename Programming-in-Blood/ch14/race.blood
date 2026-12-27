@@ -1,0 +1,33 @@
+namespace ch14.race
+
+fn after(ms: i64, answer: str) -> str
+    needs { std.tasks.Tasks }
+    fails { std.tasks.Cancelled }
+{
+    std.tasks.sleep(std.time.millis(ms))?
+    answer.clone()
+}
+
+test "the fastest answers, and the other one stops" {
+    provide { std.tasks.Tasks.Deterministic } {
+        let winner = race {
+            after(40, "Madrid")?,
+            after(10, "Lisbon")?,
+        }
+        assert winner == "Lisbon"
+    }
+}
+
+test "patience has a limit" {
+    provide { std.tasks.Tasks.Deterministic } {
+        let answer = try {
+            with_timeout(std.time.millis(20)) {
+                after(500, "at last")?
+            }
+        } catch {
+            std.tasks.Timeout { .. } => "too late".clone()
+            std.tasks.Cancelled { .. } => "cancelled".clone()
+        }
+        assert answer == "too late"
+    }
+}

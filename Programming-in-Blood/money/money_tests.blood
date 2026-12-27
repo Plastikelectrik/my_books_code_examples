@@ -1,0 +1,13 @@
+namespace money
+
+test "there and back" {
+    for text in ["0.05", "12.50", "1000.00"] {
+        assert "${Money.parse(text)?}" == text
+    }
+}
+
+test "what is not money" {
+    for text in ["", "12", "12.5", "12.500", "a.bc", "-1.00"] {
+        assert (try Money.parse(text)).is_err()
+    }
+}

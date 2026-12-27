@@ -1,0 +1,13 @@
+{
+  "permissions": {
+    "defaultMode": "manual",
+    "deny": ["Edit", "Write", "NotebookEdit"],
+    "allow": [
+      "Bash(blood check *)",
+      "Bash(blood test *)",
+      "Bash(blood map *)",
+      "Bash(blood show *)"
+    ]
+  },
+  "outputStyle": "Tutor"
+}

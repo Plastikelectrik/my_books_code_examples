@@ -1,0 +1,15 @@
+namespace ch04.share
+
+/// None if there is nobody to share with
+fn share(sweets: u64, children: u64) -> Option<u64> {
+    if children == 0 { return .None }
+    .Some(sweets / children)
+}
+
+test "twenty among four" {
+    assert share(20, 4) == .Some(5)
+}
+
+test "among nobody, there is no answer" {
+    assert share(20, 0) == .None
+}

@@ -1,0 +1,16 @@
+namespace ch08.lump
+
+fn calc(n: u64, d: u64, v: bool) -> str {
+    let t = 0u64
+    if d == 6 || d == 7 { t = n * 1200 } else { t = n * 900 }
+    if n >= 10 { t = t - t * 15 / 100 }
+    if v { t = t - 500 }
+    let r = t % 100
+    if r < 10 { "${t / 100}.0$r" } else { "${t / 100}.$r" }
+}
+
+test "what it does today" {
+    assert calc(2, 3, false) == "18.00"
+    assert calc(10, 6, false) == "102.00"
+    assert calc(3, 7, true) == "31.00"
+}

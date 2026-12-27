@@ -1,0 +1,28 @@
+namespace broken.doorman
+
+/// It begins to count from zero every ten seconds
+struct Doorman { block: u64, count: u64 }
+
+fn Doorman.accepts(mut d: Doorman, now: u64) -> bool {
+    if now / 10 != d.block {
+        d.block = now / 10
+        d.count = 0
+    }
+    if d.count == 3 { return false }
+    d.count += 1
+    true
+}
+
+test "it is never exceeded" (seed: u64, mut t: std.Tape) {
+    let d = Doorman { block: 0, count: 0 }
+    let accepted: Vec<u64> = []
+    let now = 0u64
+    for _ in 0..t.pick(30) {
+        now += t.pick(4)
+        if d.accepts(now) { accepted.push(now) }
+    }
+    // The fourth, counting from any, is outside the window
+    for i in 3..accepted.len() {
+        assert accepted[i] - accepted[i - 3] >= 10
+    }
+}

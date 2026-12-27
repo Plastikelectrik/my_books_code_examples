@@ -1,0 +1,74 @@
+namespace ch12.rename
+
+/// The two columns. 0 is "nothing". `last` is the truth
+@derive(Copy, Eq, std.Hash, std.Show)
+struct World { phase: u8, tel: u8, phone: u8, last: u8 }
+
+@derive(Copy, Eq, std.Show)
+enum Step { OldWrites, NewWrites, Advance }
+
+/// The plan: what each version does in each phase
+struct Plan { is_careful: bool }
+
+/// Is any old server left? Is there any new one?
+fn is_old_alive(phase: u8) -> bool { phase < 2 }
+fn is_new_alive(phase: u8) -> bool { phase > 0 }
+
+fn Plan.write(p: Plan, w: World, is_new: bool) -> World {
+    // Only 1 and 2: enough for telling them apart
+    let v = if w.last == 1 { 2u8 } else { 1 }
+    if p.is_careful {
+        // Both versions write in both columns
+        return World { tel: v, phone: v, last: v, ..w }
+    }
+    if is_new { World { phone: v, last: v, ..w } }
+    else { World { tel: v, last: v, ..w } }
+}
+
+impl verify.Model<World, Step> for Plan {
+    fn init(_p: Self, mut out: Vec<World>) {
+        out.push(World { phase: 0, tel: 1, phone: 0, last: 1 })
+    }
+    fn actions(p: Self, w: World, mut out: Vec<Step>) {
+        let all: Vec<Step> = [.OldWrites, .NewWrites, .Advance]
+        for s in all {
+            if p.step(w, s).is_some() { out.push(s) }
+        }
+    }
+    fn step(p: Self, w: World, s: Step) -> Option<World> {
+        match s {
+            .OldWrites => {
+                if !is_old_alive(w.phase) { return .None }
+                .Some(p.write(w, false))
+            }
+            .NewWrites => {
+                if !is_new_alive(w.phase) { return .None }
+                .Some(p.write(w, true))
+            }
+            .Advance => {
+                if w.phase == 2 { return .None }
+                let next = World { phase: w.phase + 1, ..w }
+                // Before the new one begins, tel is copied
+                if w.phase > 0 { return .Some(next) }
+                .Some(World { phone: w.tel, ..next })
+            }
+        }
+    }
+    fn check(
+        _p: Self, w: World, mut broken: Vec<verify.FailureId>,
+    ) {
+        let old_reads = !is_old_alive(w.phase)
+            || w.tel == w.last
+        let new_reads = !is_new_alive(w.phase)
+            || w.phone == w.last
+        if !old_reads || !new_reads {
+            let kind = verify.FailureKind.Custom("lost number")
+            let id = verify.FailureId.invariant("move", kind)
+            broken.push(id)
+        }
+    }
+}
+
+impl verify.Named<Step> for Plan {
+    fn action_name(_p: Self, s: Step) -> str { "$s" }
+}

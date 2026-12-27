@@ -1,0 +1,24 @@
+namespace ch05.division
+
+test "whole numbers give a whole number" {
+    let sweets: u64 = 7
+    assert sweets / 2 == 3
+    assert sweets % 2 == 1
+}
+
+test "with decimals, there are decimals" {
+    let metres: f64 = 7.0
+    assert metres / 2.0 == 3.5
+}
+
+test "the order matters" {
+    let a: u64 = 1
+    assert a / 3 * 3 == 0
+    assert a * 3 / 3 == 1
+}
+
+test "minutes, as people say them" {
+    let minutes: u64 = 135
+    assert minutes / 60 == 2
+    assert minutes % 60 == 15
+}

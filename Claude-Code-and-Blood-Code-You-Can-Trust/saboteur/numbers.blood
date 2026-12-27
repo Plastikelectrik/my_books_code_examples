@@ -1,0 +1,50 @@
+namespace saboteur
+
+fn is_digit(text: str, at: u64) -> bool {
+    at < text.len() && text.byte(at) >= '0'
+        && text.byte(at) <= '9'
+}
+
+/// Is this byte part of a name, such as the 6 of u64?
+fn is_inside_name(text: str, at: u64) -> bool {
+    if at == 0 { return false }
+    let b = text.byte(at - 1)
+    b >= 'a' && b <= 'z' || b >= 'A' && b <= 'Z' || b == '_'
+        || b >= '0' && b <= '9'
+}
+
+/// Two mutants for each number in the code
+fn number_mutants(source: str) -> Vec<Mutant> {
+    let out: Vec<Mutant> = []
+    let line = 0u64
+    for text in source.lines() {
+        line += 1
+        if text.trim().starts_with("//") { continue }
+        for at in 0..text.len() {
+            if !is_digit(text, at) { continue }
+            if is_inside_name(text, at) { continue }
+            let end = at
+            while is_digit(text, end) { end += 1 }
+            let old = text[at..end].clone()
+            let n = std.num.parse_u64(old) ?? 0
+            let more = "${n + 1}"
+            out.push(Mutant { line, at, old: old.clone(),
+                new: move more })
+            if n > 0 {
+                let less = "${n - 1}"
+                out.push(Mutant { line, at, old: move old,
+                    new: move less })
+            }
+        }
+    }
+    out
+}
+
+test "the numbers, and not the names" {
+    let source = "let x: u64 = 14\n// 99\nx * 0"
+    let all = number_mutants(source)
+    let news = [m.new.clone() for m in all]
+    assert news == ["15", "13", "1"]
+    assert all[0].apply(source)
+        == "let x: u64 = 15\n// 99\nx * 0\n"
+}

@@ -1,0 +1,19 @@
+namespace ch06.defer_
+
+fn save(path: str, lines: [str]) needs { std.sys.Fs }
+    fails { std.sys.IoError }
+{
+    let how = std.sys.OpenHow.Truncate
+    let file = std.sys.Fs.open(path, how)?
+    defer std.sys.Fs.close_quiet(move file)
+    for line in lines {
+        std.sys.Fs.write_all(file, "$line\n")?
+    }
+}
+
+test "the file is written, and closed" {
+    provide { std.sys.MemFs } {
+        save("list.txt", ["one", "two"])?
+        assert std.sys.Fs.read_text("list.txt")? == "one\ntwo\n"
+    }
+}

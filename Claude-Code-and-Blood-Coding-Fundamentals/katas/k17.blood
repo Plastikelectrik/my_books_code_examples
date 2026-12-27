@@ -1,0 +1,14 @@
+namespace katas.k17
+
+fn climbs(steps: u64) -> u64 {
+    loop (left: u64 = steps, a: u64 = 1, b: u64 = 1) {
+        if left == 0 { break a }
+        continue(left - 1, b, if left > 1 { a + b } else { 0 })
+    }
+}
+
+test "kata: climbs" {
+    assert climbs(1) == 1 && climbs(2) == 2
+    assert climbs(4) == 5
+    assert climbs(90) == 4_660_046_610_375_530_309
+}

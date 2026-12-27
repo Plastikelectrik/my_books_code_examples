@@ -1,0 +1,59 @@
+namespace vein.web
+
+const MINUTE: u64 = 60_000_000_000
+
+/// The current minute, and how many have come in during it
+fn enter(mut s: Vec<u64>, minute: u64, most: u64) -> bool {
+    if s[0] != minute {
+        s[0] = minute
+        s[1] = 0
+    }
+    if s[1] >= most { return false }
+    s[1] += 1
+    true
+}
+
+pub layer Limit(most: u64): http.App
+    needs { http.App, std.sys.Clock }
+{
+    let seen: std.sync.Mutex<Vec<u64>> =
+        std.sync.Mutex.new<Vec<u64>>([0, 0])
+
+    fn routes(mut b: http.RouterBuilder)
+        fails { http.RouteConflict }
+    {
+        http.App.routes(mut b)?
+    }
+
+    fn handle(mut req: http.Request) -> http.Response {
+        let minute = std.sys.Clock.now() / MINUTE
+        let may = seen.with { mut s =>
+            enter(mut s, minute, most)
+        }
+        if !may {
+            return http.Response.status(429)
+                .with_header("Retry-After", "60")
+        }
+        http.App.handle(mut req)
+    }
+}
+
+test "the pure part, minute by minute" {
+    let s: Vec<u64> = [0, 0]
+    assert enter(mut s, 5, 2) && enter(mut s, 5, 2)
+    assert !enter(mut s, 5, 2)
+    // Another minute, another count
+    assert enter(mut s, 6, 2)
+}
+
+test "the third one has to wait" {
+    provide { std.sys.Clock.Fixed, sql.sqlite.Memory } {
+        provide { Live, Logs.App, Front, Limit(2) } {
+            assert http.call(.Get, "/").status == 200
+            assert http.call(.Get, "/").status == 200
+            let r = http.call(.Get, "/")
+            assert r.status == 429
+            assert r.header("Retry-After") == .Some("60")
+        }
+    }
+}

@@ -1,0 +1,73 @@
+namespace vein.probe
+
+/// A pointer of C, that nobody can look inside of
+@repr(transparent) @derive(Copy)
+struct Raw { priv address: u64 }
+
+extern service Driver {
+    fn open(number: i32) -> Option<Raw> = "probe_open"
+    fn next(p: Raw, mut celsius: Reading) -> i32 = "probe_next"
+    fn close(p: Raw) = "probe_close"
+    fn count() -> i32 = "probe_count"
+}
+
+@repr(C) @derive(Copy)
+struct Reading { celsius: f64 = 0.0 }
+
+@derive(Copy, Eq, std.Show)
+pub struct NoProbe { pub number: i32 }
+
+/// Open. It must be closed, and once only
+pub linear struct Probe { priv raw: Raw }
+
+pub fn Probe.open(number: i32) -> Probe
+    needs { Driver }
+    fails { NoProbe }
+{
+    let .Some(raw) = Driver.open(number)
+        else { fail NoProbe { number } }
+    Probe { raw }
+}
+
+pub fn Probe.next(p: Probe) -> Option<f64> needs { Driver } {
+    let r = Reading {}
+    if Driver.next(p.raw, mut r) == 0 { return .None }
+    .Some(r.celsius)
+}
+
+pub fn Probe.close(move p: Probe) needs { Driver } {
+    let Probe { raw } = move p
+    Driver.close(raw)
+}
+
+/// The average of what it has left to say
+pub fn average(number: i32) -> f64
+    needs { Driver }
+    fails { NoProbe }
+{
+    let probe = Probe.open(number)?
+    defer Probe.close(move probe)
+    let sum = 0.0f64
+    let n = 0u64
+    while true {
+        let .Some(c) = probe.next() else { break }
+        sum += c
+        n += 1
+    }
+    sum / n.to_f64()
+}
+
+test "reads, and leaves nothing open" {
+    provide { Driver } {
+        // 20.0, 20.5, and 21.0
+        assert average(0)? == 20.5
+        assert Driver.count() == 0
+    }
+}
+
+test "a thermometer that does not exist" {
+    provide { Driver } {
+        assert (try average(77)) == .Err(NoProbe { number: 77 })
+        assert Driver.count() == 0
+    }
+}

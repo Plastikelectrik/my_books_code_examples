@@ -1,0 +1,15 @@
+namespace seats.model
+
+fn proof(waits_for_bank: bool, uses_keys: bool)
+    -> verify.Proof<Step>
+{
+    let spec = verify.spec<Design, World, Step>(
+        design(waits_for_bank, uses_keys))
+    spec.try_explore(.{ name: "seats" }).verdict
+}
+
+test "A1 A2 A3: only the complete design resists" {
+    assert proof(true, true) is .Proved { .. }
+    assert proof(false, true) is .Violated { .. }
+    assert proof(true, false) is .Violated { .. }
+}

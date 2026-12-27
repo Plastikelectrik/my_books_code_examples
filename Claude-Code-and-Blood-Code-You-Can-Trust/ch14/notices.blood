@@ -1,0 +1,63 @@
+namespace ch14.notices
+
+@derive(Eq, std.Show)
+struct Loan { who: str, book: str, due: u64 }
+
+@derive(Eq, std.Show)
+struct Notice { who: str, text: str }
+
+fn read_loan(line: str) -> Option<Loan> {
+    let parts = line.split(",")
+    if parts.len() != 3 { return .None }
+    let due = std.num.parse_u64(parts[2].trim()) catch {
+        _ => return .None
+    }
+    .Some(Loan {
+        who: parts[0].trim(), book: parts[1].trim(), due,
+    })
+}
+
+/// The good loans, and the numbers of the bad lines
+fn read_all(text: str) -> (Vec<Loan>, Vec<u64>) {
+    let good: Vec<Loan> = []
+    let bad: Vec<u64> = []
+    let n = 0u64
+    for line in text.lines() {
+        n += 1
+        if line.trim().is_empty() { continue }
+        match read_loan(line) {
+            .Some(l) => good.push(move l)
+            .None => bad.push(n)
+        }
+    }
+    (move good, move bad)
+}
+
+/// Whom to warn, today, and with what words
+fn notices(loans: [Loan], today: u64) -> Vec<Notice> {
+    let out: Vec<Notice> = []
+    for l in loans {
+        if l.due >= today { continue }
+        let late = today - l.due
+        let days = if late == 1 { "one day" }
+            else { "$late days" }
+        out.push(Notice {
+            who: l.who.clone(),
+            text: "'${l.book}' is $days late.",
+        })
+    }
+    out
+}
+
+test "the day itself is not late. The next one, yes" {
+    let l = [Loan { who: "Ada", book: "Emma", due: 100 }]
+    assert notices(l, 100).is_empty()
+    let one = notices(l, 101)
+    assert one[0].text == "'Emma' is one day late."
+}
+
+test "a bad line is set aside, with its number" {
+    let (good, bad) = read_all("Ada, Emma, 100\nBo, soon\n\n?")
+    assert good.len() == 1
+    assert bad == [2, 4]
+}

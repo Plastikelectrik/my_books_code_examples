@@ -1,0 +1,6 @@
+[lint]
+maxWarnings = 0
+
+[fmt]
+printWidth = 58
+ignorePatterns = [".claude/**/*.json", ".claude/**/*.md"]

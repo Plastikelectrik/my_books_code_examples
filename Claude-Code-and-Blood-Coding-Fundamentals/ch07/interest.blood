@@ -1,0 +1,22 @@
+namespace ch07.interest
+
+/// Years until reaching the goal, with an annual interest
+fn years(cents: u64, percent: u64, goal: u64) -> u64
+    requires cents > 0 && percent > 0
+{
+    let have = cents
+    let count = 0u64
+    while have < goal {
+        have += std.num.max(have * percent / 100, 1)
+        count += 1
+    }
+    count
+}
+
+test "doubling the money at 7 per cent" {
+    assert years(100_000, 7, 200_000) == 11
+}
+
+test "we already had it" {
+    assert years(500, 3, 500) == 0
+}

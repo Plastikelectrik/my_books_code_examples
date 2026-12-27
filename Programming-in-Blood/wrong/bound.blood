@@ -1,0 +1,18 @@
+namespace wrong.bound
+
+struct Cat { name: str }
+
+fn largest<T: std.Ord + std.Clone>(items: [T]) -> T
+    requires !items.is_empty()
+{
+    let best = items[0].clone()
+    for item in items {
+        if item > best { best = item.clone() }
+    }
+    best
+}
+
+pub fn main() -> u8 {
+    let cats: Vec<Cat> = [Cat { name: "Tom" }]
+    if largest(cats).name.is_empty() { 1 } else { 0 }
+}

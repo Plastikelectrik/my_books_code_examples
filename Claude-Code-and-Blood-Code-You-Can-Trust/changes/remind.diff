@@ -1,0 +1,18 @@
+--- a/gym/remind.blood
++++ b/gym/remind.blood
+@@ -3,12 +3,20 @@
+ /// Whom to remind, at this moment (in minutes)
+ fn to_remind(all: [Booking], now: i64) -> Vec<Booking> {
+     let out: Vec<Booking> = []
+     for b in all {
+-        if b.starts_at - now <= 60 { out.push(b) }
++        let left = b.starts_at - now
++        if left <= 24 * 60 { out.push(b) }
+     }
+     out
+ }
++
++test "one day before" {
++    let b = Booking { id: 1, starts_at: 1440, is_paid: true }
++    assert to_remind([b], 0) == [b]
++}

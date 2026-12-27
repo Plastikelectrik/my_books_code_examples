@@ -1,0 +1,19 @@
+namespace ch10.pantry
+
+test "putting in, looking, and taking out" {
+    let pantry: Map<str, u64> = Map.new()
+    let _ = pantry.insert("rice", 3)
+    let _ = pantry.insert("salt", 1)
+
+    assert pantry.lookup("rice") == .Some(3)
+    assert pantry.lookup("truffles") == .None
+    assert (pantry.lookup("truffles") ?? 0) == 0
+
+    // The same key again: the value is replaced
+    let _ = pantry.insert("rice", 5)
+    assert pantry.lookup("rice") == .Some(5)
+    assert pantry.len() == 2
+
+    let _ = pantry.remove("salt")
+    assert !pantry.contains("salt")
+}

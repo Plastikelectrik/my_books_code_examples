@@ -1,0 +1,35 @@
+namespace seats.stadium_bench
+
+const MANY: u64 = 10_000
+
+fn full() -> seats.Stadium {
+    let s = seats.Stadium.new(MANY)
+    let until = seats.Minute { n: 10 }
+    for n in 0..MANY {
+        s.apply(.Held {
+            order: seats.OrderId { n },
+            seat: seats.Seat { n }, until,
+        })
+    }
+    s
+}
+
+pub fn bench_theater(mut b: std.perf.Bencher) -> u64 {
+    let s = full()
+    let found = 0u64
+    while b.step() {
+        let seat = seats.Seat { n: found % MANY }
+        if s.desk.owner(seat).is_some() { found += 1 }
+    }
+    found
+}
+
+pub fn bench_stadium(mut b: std.perf.Bencher) -> u64 {
+    let s = full()
+    let found = 0u64
+    while b.step() {
+        let seat = seats.Seat { n: found % MANY }
+        if s.owner(seat).is_some() { found += 1 }
+    }
+    found
+}

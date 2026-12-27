@@ -1,0 +1,6 @@
+Package {
+    name: "vein.cli"
+    version: "0.1.0"
+    entry: "vein.cli.main"
+    deps: [Dep { name: "vein" }]
+}

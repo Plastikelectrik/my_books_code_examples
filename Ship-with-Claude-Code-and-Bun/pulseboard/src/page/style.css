@@ -1,0 +1,73 @@
+:root {
+  color-scheme: light dark;
+  --up: light-dark(#067647, #47cd89);
+  --down: light-dark(#b42318, #ff7a6b);
+  --unknown: light-dark(#475467, #98a2b3);
+  --line: light-dark(#e4e7ec, #344054);
+}
+body {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 2rem 1rem;
+  font:
+    1rem/1.5 system-ui,
+    sans-serif;
+}
+h1 {
+  font-size: 1.75rem;
+}
+h2 {
+  font-size: 1.1rem;
+  margin-top: 2.5rem;
+}
+small,
+footer {
+  font-weight: normal;
+  opacity: 0.75;
+}
+ul {
+  list-style: none;
+  padding: 0;
+}
+li {
+  padding: 0.75rem 0;
+  border-top: 1px solid var(--line);
+}
+.monitors li {
+  display: flex;
+  gap: 1rem;
+}
+.name {
+  flex: 1;
+}
+.uptime {
+  font-variant-numeric: tabular-nums;
+}
+.state {
+  width: 8rem;
+  text-align: right;
+}
+.up .state,
+h1.up {
+  color: var(--up);
+}
+.down .state,
+h1.down {
+  color: var(--down);
+  font-weight: 700;
+}
+.paused .state,
+.unknown .state,
+h1.unknown {
+  color: var(--unknown);
+}
+.state::before {
+  content: "● ";
+}
+.down .state::before {
+  content: "▲ ";
+}
+.paused .state::before,
+.unknown .state::before {
+  content: "○ ";
+}

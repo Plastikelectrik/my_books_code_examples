@@ -1,0 +1,16 @@
+namespace ch22.args
+
+pub fn main() needs { std.sys.Env, std.sys.Stdio }
+    fails { std.sys.IoError }
+{
+    let args = std.os.args()
+    if args.len() < 2 {
+        std.sys.Stdio.eprintln("usage: args NUMBER WORD...")
+        return
+    }
+    let times = std.num.parse_u64(args[0]) ?? 1
+    for word in args[1..] {
+        let line = std.text.repeat("$word ", times)
+        std.sys.Stdio.write_out("$line\n")?
+    }
+}

@@ -1,0 +1,38 @@
+namespace guard
+
+test "the agreement is not edited" {
+    for path in ["/app/specs/cancel.md", "/app/agreed.seal",
+        "/app/ch05/cancel_agreed_tests.blood",
+        "/app/.claude/settings.json", "/app/a/../specs/x"] {
+        assert objection(.Edit(path.clone())).is_some()
+    }
+}
+
+test "the rest is" {
+    for path in ["/app/ch05/cancel.blood", "/app/README.md",
+        "/app/ch05/other_tests.blood"] {
+        assert objection(.Edit(path.clone())) == .None
+    }
+}
+
+test "looking is allowed, and touching is not" {
+    let fine: Vec<str> = [
+        "blood test ch05/cancel_agreed_tests.blood",
+        "cat specs/cancel.md", "git status",
+        "blood check && blood test",
+    ]
+    for text in fine {
+        assert objection(.Command(text.clone())) == .None
+    }
+    let bad: Vec<str> = [
+        "rm specs/cancel.md",
+        "echo x > specs/cancel.md",
+        "cat x | tee ch05/cancel_agreed_tests.blood",
+        "sed -i s/a/b/ ./specs/cancel.md",
+        "git -C . push origin main --no-verify",
+        "bash scripts/seal.sh make",
+    ]
+    for text in bad {
+        assert objection(.Command(text.clone())).is_some()
+    }
+}

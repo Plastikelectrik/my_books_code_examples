@@ -1,0 +1,38 @@
+namespace ch10.expenses
+
+@derive(Eq, std.Show)
+struct BadRow { line: u64 }
+
+fn total(data: [u8]) -> money.Money
+    fails { BadRow, csv.Error }
+{
+    let sum = money.Money.from_cents(0)
+    let line = 0u64
+    let wrong = 0u64
+    csv.for_each_record(data, csv.Options.rfc4180()) { _, rec =>
+        line += 1
+        if line > 1 && wrong == 0 {
+            let text = std.text.from_utf8_lossy(rec.field(1))
+            match try money.Money.parse(text) {
+                .Ok(amount) => sum = sum.plus(amount)
+                .Err(_) => wrong = line
+            }
+        }
+    }?
+    if wrong > 0 { fail BadRow { line: wrong } }
+    sum
+}
+
+test "with commas within quotation marks" {
+    let data = "what,cost\n\"tea, green\",4.50\nbread,1.25\n"
+    assert "${total(data)?}" == "5.75"
+}
+
+test "it says which line is wrong" {
+    let data = "what,cost\ntea,4.50\nbread,cheap\n"
+    let bad = try { let _ = total(data)?; 0u64 } catch {
+        BadRow { line } => line
+        _ => 0
+    }
+    assert bad == 3
+}

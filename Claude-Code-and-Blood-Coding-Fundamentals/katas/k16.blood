@@ -1,0 +1,25 @@
+namespace katas.k16
+
+fn metres(text: str) -> u64 fails { std.Malformed } {
+    let clean = text.trim()
+    let (cut, times) = if clean.ends_with("km") {
+        (2u64, 1000u64)
+    } else if clean.ends_with("m") {
+        (1u64, 1u64)
+    } else {
+        fail std.Malformed { at: 0 }
+    }
+    let digits = clean[..clean.len() - cut]
+    let n = std.num.parse_u64(digits) catch {
+        _ => fail std.Malformed { at: 0 }
+    }
+    n * times
+}
+
+test "kata: metres" {
+    assert metres("3km")? == 3000
+    assert metres(" 250m ")? == 250
+    for bad in ["", "km", "3", "3 miles"] {
+        assert (metres(bad) ?? 7) == 7
+    }
+}

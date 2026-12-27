@@ -1,0 +1,19 @@
+namespace ch06.fee
+
+fn fee(is_child: bool, is_member: bool, is_new: bool) -> u64 {
+    match (is_child, is_member, is_new) {
+        (true, _, _) => 0
+        (false, true, false) => 0
+        (false, true, true) => 50
+        (false, false, false) => 100
+        (false, false, true) => 150
+    }
+}
+
+test "the five rows" {
+    assert fee(true, false, true) == 0
+    assert fee(false, true, false) == 0
+    assert fee(false, true, true) == 50
+    assert fee(false, false, false) == 100
+    assert fee(false, false, true) == 150
+}

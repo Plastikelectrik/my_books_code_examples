@@ -1,0 +1,21 @@
+namespace ch06.entry
+
+/// Two looks at the same line
+struct Entry { level: view str, text: view str }
+
+fn parse(line: str) -> Option<Entry> {
+    let at = line.find(" ") catch {
+        std.NotFound { .. } => return .None
+    }
+    .Some(Entry { level: line[..at], text: line[at + 1..] })
+}
+
+test "without copying a letter" {
+    let line = "ERROR the disk is full"
+    let .Some(entry) = parse(line) else {
+        assert false
+        return
+    }
+    assert entry.level == "ERROR"
+    assert entry.text == "the disk is full"
+}

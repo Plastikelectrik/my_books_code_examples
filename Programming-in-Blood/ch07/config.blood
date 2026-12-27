@@ -1,0 +1,67 @@
+namespace ch07.config
+
+@derive(Eq, std.Show)
+struct Config { port: u64 = 8080, host: str = "localhost" }
+
+@derive(Eq, std.Show)
+enum BadConfig {
+    Line { number: u64 }
+    Port { text: str }
+    Unreadable { path: str }
+}
+
+fn parse(text: str) -> Config fails { BadConfig } {
+    let config = Config {}
+    let number = 0u64
+    for line in text.lines() {
+        number += 1
+        if line.trim().is_empty() { continue }
+        let at = line.find("=") catch {
+            std.NotFound { .. } => fail .Line(number)
+        }
+        let value = line[at + 1..].trim()
+        match line[..at].trim() {
+            "host" => config.host = value
+            "port" => {
+                config.port = std.num.parse_u64(value) catch {
+                    _ => fail .Port(value.clone())
+                }
+            }
+            _ => fail .Line(number)
+        }
+    }
+    config
+}
+
+fn load(path: str) -> Config needs { std.sys.Fs }
+    fails { BadConfig }
+{
+    try {
+        parse(std.sys.Fs.read_text(path)?)?
+    } catch {
+        // Not having a file is normal: the usual values
+        std.sys.IoError { kind: .NotFound, .. } => Config {}
+        // Having it, and not being able to read it, is not
+        std.sys.IoError { .. } => fail .Unreadable(path.clone())
+        std.Malformed { .. } => fail .Unreadable(path.clone())
+        // The rest already has a good name
+        _ => ?
+    }
+}
+
+test "without a file" {
+    provide { std.sys.MemFs } {
+        assert load("app.conf")? == Config {}
+    }
+}
+
+test "with a good one, and with a bad one" {
+    provide { std.sys.MemFs } {
+        std.sys.write_text("app.conf", "port = 99\n\n")?
+        assert load("app.conf")? == Config { port: 99 }
+        std.sys.write_text("app.conf", "port = 99\nhots = x")?
+        assert (try load("app.conf")) == .Err(.Line(2))
+        std.sys.write_text("app.conf", "port = many")?
+        assert (try load("app.conf")) == .Err(.Port("many"))
+    }
+}

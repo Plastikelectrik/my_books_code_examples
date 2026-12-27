@@ -1,0 +1,65 @@
+namespace ch22.format
+
+@derive(Eq, std.Show)
+struct Bird { name: str, seen: u64, is_rare: bool }
+
+@derive(Copy, Eq, std.Show)
+struct BadLine { number: u64 }
+
+fn to_text(birds: [Bird]) -> str {
+    let out = ""
+    for b in birds {
+        let mark = if b.is_rare { "yes" } else { "no" }
+        out.push("${b.name}\t${b.seen}\t$mark\n")
+    }
+    out
+}
+
+fn read_bird(line: str) -> Option<Bird> {
+    let parts = line.split("\t")
+    if parts.len() != 3 || parts[0].is_empty() { return .None }
+    let seen = std.num.parse_u64(parts[1]) catch {
+        _ => return .None
+    }
+    let is_rare = match parts[2] {
+        "yes" => true
+        "no" => false
+        _ => return .None
+    }
+    .Some(Bird { name: parts[0].clone(), seen, is_rare })
+}
+
+fn from_text(text: str) -> Vec<Bird> fails { BadLine } {
+    let out: Vec<Bird> = []
+    let number = 0u64
+    for line in text.lines() {
+        number += 1
+        let .Some(b) = read_bird(line)
+            else { fail BadLine { number } }
+        out.push(move b)
+    }
+    out
+}
+
+fn bird(mut t: std.Tape) -> Bird {
+    let names: Vec<str> = ["crow", "blue tit", "águila"]
+    Bird {
+        name: names[t.pick(3)].clone(),
+        seen: t.pick(1000),
+        is_rare: t.pick(2) == 1,
+    }
+}
+
+test "what is saved is what is loaded"
+    (seed: u64, mut t: std.Tape)
+{
+    let birds = t.vec(10) { mut t => bird(mut t) }
+    assert from_text(to_text(birds))? == birds
+}
+
+test "it says which line is damaged" {
+    let text = "crow\t3\tno\ncrow three no\n"
+    let .Err(bad) = try from_text(text)
+        else { assert false; return }
+    assert bad.number == 2
+}

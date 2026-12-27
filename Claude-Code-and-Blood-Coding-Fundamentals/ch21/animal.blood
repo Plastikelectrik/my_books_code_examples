@@ -1,0 +1,51 @@
+namespace ch21.animal
+
+enum Node {
+    Answer { animal: str }
+    Question { text: str, yes: Node, no: Node }
+}
+
+fn sample() -> Node {
+    .Question {
+        text: "Does it live in the water?",
+        yes: .Question {
+            text: "Does it have arms?",
+            yes: .Answer("an octopus"),
+            no: .Answer("a trout"),
+        },
+        no: .Answer("a cat"),
+    }
+}
+
+/// Goes down following the answers
+fn Node.play(n: Node, answers: [bool]) -> str {
+    match n {
+        .Answer(animal) => "It is $animal"
+        .Question { text, yes, no } => {
+            if answers.is_empty() { return text.clone() }
+            let next = answers[1..]
+            if answers[0] { yes.play(next) } else {
+                no.play(next)
+            }
+        }
+    }
+}
+
+/// The greatest number of questions that can be needed
+fn Node.height(n: Node) -> u64 {
+    match n {
+        .Answer(_) => 0
+        .Question { yes, no, .. } => {
+            1 + std.num.max(yes.height(), no.height())
+        }
+    }
+}
+
+test "a game" {
+    let tree = sample()
+    assert tree.play([]) == "Does it live in the water?"
+    assert tree.play([true]) == "Does it have arms?"
+    assert tree.play([true, true]) == "It is an octopus"
+    assert tree.play([false]) == "It is a cat"
+    assert tree.height() == 2
+}

@@ -1,0 +1,35 @@
+namespace ch04.product
+
+struct Product {
+    name: str
+    cents: u64
+    stock: u64 = 0
+}
+
+/// A function whose name begins with a type is a method
+fn Product.is_available(p: Product) -> bool { p.stock > 0 }
+
+fn Product.sell(mut p: Product, units: u64)
+    requires units <= p.stock
+{
+    p.stock -= units
+}
+
+fn Product.cheaper(p: Product, percent: u64) -> Product {
+    let cents = p.cents * (100 - percent) / 100
+    Product { cents, ..p.clone() }
+}
+
+test "building and using" {
+    let tea = Product { name: "Tea", cents: 450, stock: 3 }
+    assert tea.is_available()
+    tea.sell(3)
+    assert !tea.is_available()
+}
+
+test "a new one, with one difference" {
+    let tea = Product { name: "Tea", cents: 1000 }
+    let offer = tea.cheaper(20)
+    assert offer.cents == 800 && offer.name == "Tea"
+    assert tea.cents == 1000
+}

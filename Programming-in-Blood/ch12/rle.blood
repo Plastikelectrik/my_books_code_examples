@@ -1,0 +1,47 @@
+namespace ch12.rle
+
+@derive(Eq, std.Show)
+struct Run { byte: u8, times: u64 }
+
+/// "aaab" -> 3 x a, 1 x b
+fn pack(data: [u8]) -> Vec<Run> {
+    let runs: Vec<Run> = []
+    for b in data {
+        let last = runs.len()
+        if last > 0 && runs[last - 1].byte == b {
+            runs[last - 1].times += 1
+        } else {
+            runs.push(Run { byte: b, times: 1 })
+        }
+    }
+    runs
+}
+
+fn unpack(runs: [Run]) -> Vec<u8> {
+    let out: Vec<u8> = []
+    for r in runs {
+        for _ in 0..r.times { out.push(r.byte) }
+    }
+    out
+}
+
+/// Few letters, so that they are often repeated
+fn letters(mut t: std.Tape) -> Vec<u8> {
+    t.vec(30) { mut t => 'a' + t.pick(3).to_u8() }
+}
+
+test "unpacking returns the original"
+    (seed: u64, mut t: std.Tape)
+{
+    let data = letters(mut t)
+    assert unpack(pack(data)) == data
+}
+
+test "two equal neighbors never remain"
+    (seed: u64, mut t: std.Tape)
+{
+    let runs = pack(letters(mut t))
+    for i in 1..runs.len() {
+        assert runs[i].byte != runs[i - 1].byte
+    }
+}

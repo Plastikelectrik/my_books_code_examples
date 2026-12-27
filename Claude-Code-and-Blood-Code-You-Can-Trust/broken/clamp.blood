@@ -1,0 +1,17 @@
+namespace broken.clamp
+
+fn clamp(x: i64, low: i64, high: i64) -> i64
+    requires low <= high
+    ensures { r => r >= low && r <= high }
+{
+    // Somebody has changed this line
+    if x < low { x } else if x > high { high } else { x }
+}
+
+test "the caller is to blame" {
+    assert clamp(5, 10, 0) == 5
+}
+
+test "the function is to blame" {
+    assert clamp(-3, 0, 10) == 0
+}

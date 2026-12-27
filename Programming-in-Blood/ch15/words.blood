@@ -1,0 +1,35 @@
+namespace ch15.words
+
+fn count(data: [u8]) -> Map<Vec<u8>, u64> {
+    let seen: Map<Vec<u8>, u64> = Map.new()
+    let at = 0u64
+    while at < data.len() {
+        while at < data.len() && data[at] <= ' ' { at += 1 }
+        let start = at
+        while at < data.len() && data[at] > ' ' { at += 1 }
+        if start == at { break }
+        let word = data[start..at]
+        match try seen.index_of_slice(word) {
+            .Ok(i) => seen.with_value_mut(i) { mut n => n += 1 }
+            .Err(_) => seen.insert(word.to_vec(), 1)
+        }
+    }
+    seen
+}
+
+pub fn main()
+    needs { std.sys.Fs, std.sys.Env, std.sys.Stdio }
+    fails { std.sys.IoError }
+{
+    let .Some(path) = std.sys.Env.arg(0) else { return }
+    let data = std.sys.Fs.read(path)?
+    let seen = count(data)
+    let best = 0u64
+    let total = 0u64
+    seen.for_each { _, n =>
+        best = std.num.max(best, n)
+        total += n
+    }
+    let line = "${seen.len()} $total $best\n"
+    std.sys.Stdio.write_out(line)?
+}

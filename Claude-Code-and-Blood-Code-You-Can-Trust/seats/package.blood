@@ -1,0 +1,4 @@
+Package {
+    name: "seats"
+    deps: [Dep { name: "verify", source: .Blood }]
+}

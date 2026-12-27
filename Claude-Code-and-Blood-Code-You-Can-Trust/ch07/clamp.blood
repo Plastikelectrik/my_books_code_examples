@@ -1,0 +1,15 @@
+namespace ch07.clamp
+
+/// Keeps `x` between two limits
+fn clamp(x: i64, low: i64, high: i64) -> i64
+    requires low <= high
+    ensures { r => r >= low && r <= high }
+{
+    if x < low { low } else if x > high { high } else { x }
+}
+
+test "inside, below, above" {
+    assert clamp(5, 0, 10) == 5
+    assert clamp(-3, 0, 10) == 0
+    assert clamp(40, 0, 10) == 10
+}

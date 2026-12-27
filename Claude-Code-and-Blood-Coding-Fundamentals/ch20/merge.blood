@@ -1,0 +1,41 @@
+namespace ch20.merge
+
+/// Two lists in order -> one in order
+fn join(a: [u64], b: [u64]) -> Vec<u64> {
+    let out: Vec<u64> = []
+    let i = 0u64
+    let j = 0u64
+    while i < a.len() && j < b.len() {
+        if a[i] <= b[j] {
+            out.push(a[i])
+            i += 1
+        } else {
+            out.push(b[j])
+            j += 1
+        }
+    }
+    // One of the two has run out. The other is already in order
+    for x in a[i..] { out.push(x) }
+    for x in b[j..] { out.push(x) }
+    out
+}
+
+fn sorted(xs: [u64]) -> Vec<u64> {
+    if xs.len() < 2 { return xs.to_vec() }
+    let half = xs.len() / 2
+    join(sorted(xs[..half]), sorted(xs[half..]))
+}
+
+test "joining" {
+    assert join([1, 4, 9], [2, 3]) == [1, 2, 3, 4, 9]
+    assert join([], [5]) == [5]
+}
+
+test "the same as the one of the library"
+    (seed: u64, mut t: std.Tape)
+{
+    let xs = t.vec(40) { mut t => t.pick(100) }
+    let ours = sorted(xs)
+    xs.sort()
+    assert ours == xs
+}

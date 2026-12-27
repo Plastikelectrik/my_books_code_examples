@@ -1,0 +1,110 @@
+namespace seats.tool
+
+/// A journal in a file. `add` returns when the disk has it
+layer InFile(path: str): seats.Journal needs { std.sys.Fs } {
+    fn add(line: str) fails { std.sys.IoError } {
+        let fd = std.sys.Fs.open(path, .Append)?
+        defer std.sys.Fs.close_quiet(move fd)
+        std.sys.Fs.write_all(fd, "$line\n")?
+        std.sys.Fs.sync(fd, .Stable)?
+    }
+    fn all() -> str fails { std.sys.IoError } {
+        if !std.sys.Fs.exists(path)? { return "" }
+        std.text.from_utf8_lossy(std.sys.Fs.read(path)?)
+    }
+    fn keep(len: u64) fails { std.sys.IoError } {
+        let fd = std.sys.Fs.open(path, .ReadWrite)?
+        defer std.sys.Fs.close_quiet(move fd)
+        std.sys.Fs.truncate(fd, len)?
+        std.sys.Fs.sync(fd, .Stable)?
+    }
+}
+
+/// It always charges. If it is deaf, it does not say so
+layer ToyBank(is_deaf: bool): seats.Bank {
+    fn charge(key: seats.OrderId, cents: u64) -> seats.Answer
+        fails { seats.Silence }
+    {
+        if is_deaf { fail seats.Silence {} }
+        .Charged
+    }
+}
+
+fn show(d: seats.Desk) -> str {
+    let out = ""
+    for n in 0..d.seats {
+        let owner = d.owner(seats.Seat { n })
+        let what = match owner {
+            .None => "free"
+            .Some(o) => match d.phase(o) {
+                .Some(.Sold(_)) => "sold to ${o.n}"
+                .Some(.Paying(_)) => "asking for ${o.n}"
+                _ => "held by ${o.n}"
+            }
+        }
+        out.push("  seat $n: $what\n")
+    }
+    out
+}
+
+/// hold ORDER SEAT | pay ORDER | show, at a given minute
+fn obey(mut d: seats.Desk, words: [str], now: seats.Minute)
+    needs { seats.Journal, seats.Bank }
+    fails { seats.No, std.sys.IoError }
+{
+    let n: Vec<u64> = []
+    for w in words[1..] {
+        n.push(std.num.parse_u64(w) catch {
+            _ => fail seats.No.NoOrder
+        })
+    }
+    match (words[0], n.len()) {
+        ("hold", 2) => {
+            let order = seats.OrderId { n: n[0] }
+            let seat = seats.Seat { n: n[1] }
+            seats.hold(mut d, order, seat, now)?
+        }
+        ("pay", 1) => {
+            let order = seats.OrderId { n: n[0] }
+            let _ = seats.pay(mut d, order, now)?
+        }
+        _ => {}
+    }
+}
+
+pub fn main() -> u8
+    needs { std.sys.Env, std.sys.Fs, std.sys.Stdio }
+    fails { std.sys.IoError, std.Malformed }
+{
+    let args = std.os.args()
+    if args.len() < 3 {
+        std.sys.Stdio.eprintln("usage: seats FILE MINUTE WORDS")
+        return 2
+    }
+    let minute = std.num.parse_u64(args[1]) ?? 0
+    let now = seats.Minute { n: minute }
+    let is_deaf = std.sys.Env.var_non_empty("DEAF_BANK")
+        .is_some()
+    provide { InFile(args[0]), ToyBank(is_deaf) } {
+        try {
+            let d = seats.open(2, now)?
+            obey(mut d, args[2..], now)?
+            std.sys.Stdio.write_out(show(d))?
+            0
+        } catch {
+            seats.No.Taken => say("that seat is taken")
+            seats.No.NotNow => say("it is not the moment")
+            seats.No.NoSuchSeat => say("there is no such seat")
+            seats.No.OrderUsed => say("that order exists")
+            seats.No.NoOrder => say("I do not know that order")
+            seats.BadJournal { line } =>
+                say("the journal is damaged, line $line")
+            _ => ?
+        }
+    }
+}
+
+fn say(text: str) -> u8 needs { std.sys.Stdio } {
+    std.sys.Stdio.eprintln(text)
+    1
+}

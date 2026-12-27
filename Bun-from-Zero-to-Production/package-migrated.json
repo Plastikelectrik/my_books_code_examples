@@ -1,0 +1,9 @@
+{
+  "scripts": {
+    "old:dev": "nodemon --exec ts-node src/server.ts",
+    "dev": "bun --watch src/server.ts",
+    "old:build": "tsc && node dist/server.js",
+    "start": "bun src/server.ts",
+    "web": "bunx --bun vite"
+  }
+}

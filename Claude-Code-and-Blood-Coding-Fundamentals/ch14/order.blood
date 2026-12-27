@@ -1,0 +1,50 @@
+namespace ch14.order
+
+@derive(Eq, std.Show)
+enum Problem {
+    Unknown { product: str }
+    TooFew { product: str, left: u64 }
+}
+
+/// Takes the whole order out of the stock, or does not touch it
+fn serve(mut stock: Map<str, u64>, order: [(str, u64)])
+    fails { Problem }
+{
+    for (product, wanted) in order {
+        let .Some(left) = stock.lookup(product) else {
+            fail Problem.Unknown { product: product.clone() }
+        }
+        if left < wanted {
+            fail Problem.TooFew {
+                product: product.clone(), left,
+            }
+        }
+    }
+    // From here on, nothing can go wrong
+    for (product, wanted) in order {
+        let left = stock.lookup(product) ?? 0
+        let _ = stock.insert(product.clone(), left - wanted)
+    }
+}
+
+fn shop() -> Map<str, u64> {
+    let stock: Map<str, u64> = Map.new()
+    let _ = stock.insert("pen", 10)
+    let _ = stock.insert("ink", 1)
+    stock
+}
+
+test "a good order" {
+    let stock = shop()
+    serve(mut stock, [("pen", 3), ("ink", 1)])?
+    assert stock.lookup("pen") == .Some(7)
+    assert stock.lookup("ink") == .Some(0)
+}
+
+test "if one is missing, the others are not touched" {
+    let stock = shop()
+    let result = try serve(mut stock, [("pen", 3), ("ink", 2)])
+    let .Err(problem) = result else { assert false; return }
+    assert problem == Problem.TooFew { product: "ink", left: 1 }
+    assert stock.lookup("pen") == .Some(10)
+}

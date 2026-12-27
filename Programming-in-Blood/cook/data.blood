@@ -1,0 +1,55 @@
+namespace cook.data
+
+/// 21. JSON whose shape you do not control
+fn title_of(json: str) -> Option<str> {
+    let doc = std.json.Cursor.new(json)
+    let at = doc.field("page") catch { _ => return .None }
+    let at = at.field("title") catch { _ => return .None }
+    .Some(at.as_str() catch { _ => return .None })
+}
+
+/// 22. A percentage without decimals, that always adds up 100
+fn percentages(parts: [u64]) -> Vec<u64> {
+    let total = 0u64
+    for p in parts { total += p }
+    if total == 0 { return [0 for _ in parts] }
+    let out = [p * 100 / total for p in parts]
+    let left = 100 - out.fold(0u64) { sum, x => sum + x }
+    // What is left over, to the ones that lost the most
+    let order = [i for i in 0..parts.len()]
+    order.sort_by { a, b =>
+        (parts[b] * 100 % total).cmp(parts[a] * 100 % total)
+    }
+    for i in 0..left { out[order[i]] += 1 }
+    out
+}
+
+/// 23. The hexadecimal of some bytes, and back
+fn there_and_back(data: Vec<u8>) -> bool
+    fails { std.Malformed }
+{
+    std.text.from_hex(std.text.to_hex(data))? == data
+}
+
+/// 24. Remove the control characters of a foreign text
+fn safe_line(s: str) -> str {
+    let out = ""
+    for c in s.chars() {
+        if c >= 32 && c != 127 { out.push_scalar(c) }
+    }
+    out
+}
+
+test "looking inside a JSON" {
+    let doc = r#"{"page": {"title": "Home", "id": 1}}"#
+    assert title_of(doc) == .Some("Home")
+    assert title_of("{}").is_none()
+}
+test "thirds that add up" {
+    assert percentages([1, 1, 1]) == [34, 33, 33]
+    assert percentages([0, 0]) == [0, 0]
+}
+test "bytes and lines" {
+    assert there_and_back([0, 255, 16])?
+    assert safe_line("a\nb\tñ") == "abñ"
+}

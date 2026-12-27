@@ -1,0 +1,8 @@
+namespace first
+
+test "no unit says zero" {
+    for seconds in 1..10_000u64 {
+        let text = lasts(seconds)
+        assert !text.starts_with("0 ") && !text.contains(" 0 ")
+    }
+}

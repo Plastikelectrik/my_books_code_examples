@@ -1,0 +1,67 @@
+namespace ch14.drawer
+
+@derive(Copy, Eq, std.Show)
+enum DrawerError { BadName, Broken }
+
+/// All that the rest of the program can do with files
+service Drafts {
+    fn put(name: str, text: str) fails { DrawerError }
+    fn get(name: str) -> Option<str> fails { DrawerError }
+}
+
+/// Letters, digits, and hyphens. Neither dots nor bars
+fn is_good(name: str) -> bool {
+    if name.is_empty() || name.len() > 40 { return false }
+    for i in 0..name.len() {
+        let b = name.byte(i)
+        let is_letter = b >= 'a' && b <= 'z'
+        let is_digit = b >= '0' && b <= '9'
+        if !is_letter && !is_digit && b != '-' { return false }
+    }
+    true
+}
+
+/// The only place that touches the disk
+layer InFolder(folder: str): Drafts needs { std.sys.Fs } {
+    fn put(name: str, text: str) fails { DrawerError } {
+        if !is_good(name) { fail .BadName }
+        std.sys.write_text("$folder/$name.txt", text) catch {
+            _ => fail .Broken
+        }
+    }
+    fn get(name: str) -> Option<str> fails { DrawerError } {
+        if !is_good(name) { fail .BadName }
+        let path = "$folder/$name.txt"
+        try { .Some(std.sys.Fs.read_text(path)?) } catch {
+            std.sys.IoError { kind: .NotFound, .. } => .None
+            _ => fail .Broken
+        }
+    }
+}
+
+/// It can only touch drafts. It is in its signature
+fn remember(name: str, idea: str) -> u64
+    needs { Drafts } fails { DrawerError }
+{
+    let before = Drafts.get(name)? ?? ""
+    let now = "$before$idea\n"
+    Drafts.put(name, now)?
+    now.lines().len()
+}
+
+test "it goes and comes back" {
+    provide { std.sys.MemFs, InFolder("drafts") } {
+        std.sys.Fs.create_dir("drafts")?
+        assert remember("novel", "a lighthouse")? == 1
+        assert remember("novel", "and a storm")? == 2
+    }
+}
+
+test "nobody leaves the folder" {
+    provide { std.sys.MemFs, InFolder("drafts") } {
+        for bad in ["../secret", "a/b", "", "a.b", "/etc/x"] {
+            assert (try Drafts.put(bad, "x")) is .Err(.BadName)
+            assert (try Drafts.get(bad)) is .Err(.BadName)
+        }
+    }
+}

@@ -1,0 +1,50 @@
+namespace ch16.crowd
+
+const PIECE: u64 = 256 * 1024
+
+fn count(data: [u8]) -> u64 needs { std.tasks.Tasks } {
+    // For a little, it is not worth calling anybody
+    if data.len() <= PIECE {
+        return ch16.lines.count_wide(data)
+    }
+    let pieces = (data.len() + PIECE - 1) / PIECE
+    let numbers = [i for i in 0..pieces]
+    let parts = std.tasks.par_map(numbers) { i =>
+        let from = i * PIECE
+        let to = std.num.min(from + PIECE, data.len())
+        ch16.lines.count_wide(data[from..to])
+    }
+    parts.fold(0u64) { sum, n => sum + n }
+}
+
+fn time(label: str, data: [u8])
+    needs { std.tasks.Tasks, std.sys.Clock, std.sys.Stdio }
+    fails { std.sys.IoError }
+{
+    let best = 1_000_000_000u64
+    for _ in 0..20u64 {
+        let start = std.sys.Clock.now()
+        let _ = count(data).black_box()
+        best = std.num.min(best, std.sys.Clock.now() - start)
+    }
+    let gb = data.len().to_f64() / best.to_f64()
+    let text = std.text.fmt_f64_fixed(gb, 1)
+    std.sys.Stdio.write_out("$label: $text GB/s\n")?
+}
+
+pub fn main() needs { std.sys.Clock, std.sys.Stdio }
+    fails { std.sys.IoError }
+{
+    let data = ch16.lines.sample(64_000_000)
+    provide { std.tasks.Tasks.Deterministic } {
+        time("alone   ", data)?
+    }
+    provide { std.tasks.PoolTasks } { time("together", data)? }
+}
+
+test "the same result, however it is divided" {
+    let data = ch16.lines.sample(1_000_003)
+    provide { std.tasks.PoolTasks } {
+        assert count(data) == ch16.lines.count_plain(data)
+    }
+}

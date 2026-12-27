@@ -1,0 +1,9 @@
+node_modules/
+dist/
+data/
+.env
+.claude/settings.local.json
+.claude/worktrees/
+CLAUDE.local.md
+*.sqlite
+*.sqlite-*

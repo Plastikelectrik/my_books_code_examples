@@ -1,0 +1,48 @@
+namespace ch07.evil
+
+/// It keeps a weak promise, and serves for nothing
+fn sort_one(xs: [u64]) -> Vec<u64>
+    ensures { r => is_sorted(r) }
+{
+    let _ = xs
+    []
+}
+
+/// It keeps a better one, and still cheats
+fn sort_two(xs: [u64]) -> Vec<u64>
+    ensures { r => is_sorted(r) && r.len() == xs.len() }
+{
+    [0u64 for _ in xs]
+}
+
+fn is_sorted(xs: [u64]) -> bool {
+    for i in 1..xs.len() {
+        if xs[i - 1] > xs[i] { return false }
+    }
+    true
+}
+
+fn times(xs: [u64], x: u64) -> u64 {
+    let n = 0u64
+    for y in xs { if y == x { n += 1 } }
+    n
+}
+
+/// The whole truth about sorting
+fn is_sorting_of(before: [u64], after: [u64]) -> bool {
+    if before.len() != after.len() { return false }
+    if !is_sorted(after) { return false }
+    for x in before {
+        if times(before, x) != times(after, x) { return false }
+    }
+    true
+}
+
+test "the lawyer wins twice, and loses once" {
+    let xs: Vec<u64> = [3, 1, 2]
+    assert sort_one(xs).is_empty()
+    assert sort_two(xs) == [0, 0, 0]
+    assert !is_sorting_of(xs, sort_one(xs))
+    assert !is_sorting_of(xs, sort_two(xs))
+    assert is_sorting_of(xs, [1, 2, 3])
+}

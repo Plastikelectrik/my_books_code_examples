@@ -1,0 +1,7 @@
+pub fn main() -> u8 {
+    let guests: Vec<str> = ["Iris", "Theo"]
+    let first = guests[0]
+    guests.push("Nora")
+    dbg(first.len())
+    0
+}

@@ -1,0 +1,55 @@
+namespace ch18.player
+
+@derive(Eq, std.Show)
+struct Song { title: str, plays: u64 = 0 }
+
+/// The key. It is small, and it can be copied
+@derive(Copy, Eq, std.Show)
+struct SongId { at: u64 }
+
+struct Library { songs: Vec<Song> }
+
+fn Library.add(mut l: Library, title: str) -> SongId {
+    l.songs.push(Song { title: title.clone() })
+    SongId { at: l.songs.len() - 1 }
+}
+
+fn Library.get(l: Library, id: SongId) -> view Song {
+    l.songs[id.at]
+}
+
+fn Library.play(mut l: Library, id: SongId) {
+    l.songs[id.at].plays += 1
+}
+
+fn Library.rename(mut l: Library, id: SongId, title: str) {
+    l.songs[id.at].title = title.clone()
+}
+
+struct Playlist { name: str, songs: Vec<SongId> }
+
+/// The list has the keys. The library, the songs
+fn Playlist.text(p: Playlist, l: Library) -> str {
+    let titles = [l.get(id).title.clone() for id in p.songs]
+    "${p.name}: ${std.text.join(titles, ", ")}"
+}
+
+test "a correction is seen in all the lists" {
+    let l = Library { songs: [] }
+    let blue = l.add("Blue Moom")
+    let autumn = l.add("Autumn Leaves")
+    let night = Playlist { name: "Night", songs: [blue] }
+    let rain = Playlist { name: "Rain", songs: [autumn, blue] }
+
+    l.rename(blue, "Blue Moon")
+    assert night.text(l) == "Night: Blue Moon"
+    assert rain.text(l) == "Rain: Autumn Leaves, Blue Moon"
+}
+
+test "the plays are counted in only one place" {
+    let l = Library { songs: [] }
+    let song = l.add("So What")
+    l.play(song)
+    l.play(song)
+    assert l.get(song).plays == 2
+}

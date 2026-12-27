@@ -1,0 +1,19 @@
+:root {
+  --accent: #1f6feb;
+  color-scheme: light dark;
+}
+
+.task {
+  display: flex;
+  gap: 0.5rem;
+  padding: 0.5rem 0;
+
+  &.done span {
+    text-decoration: line-through;
+    opacity: 0.6;
+  }
+
+  & button:hover {
+    color: var(--accent);
+  }
+}

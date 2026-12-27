@@ -1,0 +1,9 @@
+namespace ch15.budget
+
+@budget(max_heap_allocs: 20)
+fn measured(text: str) -> u64 { ch15.words.count(text).len() }
+
+test "a repeated word does not cost memory" {
+    let text = std.text.repeat("tea milk sugar ", 1000)
+    assert measured(text) == 3
+}

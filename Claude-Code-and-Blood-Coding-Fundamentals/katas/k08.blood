@@ -1,0 +1,16 @@
+namespace katas.k08
+
+fn fill(text: str, values: Map<str, str>) -> str {
+    let out = text.clone()
+    for pair in values.entries() {
+        out = out.replace("{${pair.0}}", pair.1)
+    }
+    out
+}
+
+test "kata: fill" {
+    let v: Map<str, str> = Map.new()
+    let _ = v.insert("who", "Iris")
+    assert fill("Hi {who}!", v) == "Hi Iris!"
+    assert fill("{what}? {who}", v) == "{what}? Iris"
+}

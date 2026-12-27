@@ -1,0 +1,26 @@
+namespace ch09.next
+
+fn d(year: u64, month: u64, day: u64) -> Date {
+    Date { year, month, day }
+}
+
+test "N1: on the same day of the next month" {
+    assert next(d(2027, 3, 5), 5) == d(2027, 4, 5)
+    assert next(d(2027, 12, 5), 5) == d(2028, 1, 5)
+}
+
+test "N2: if that day does not exist, the last one" {
+    assert next(d(2027, 3, 31), 31) == d(2027, 4, 30)
+    assert next(d(2027, 1, 30), 30) == d(2027, 2, 28)
+    assert next(d(2028, 1, 31), 31) == d(2028, 2, 29)
+}
+
+test "N3: the original day comes back" {
+    let when = d(2027, 1, 31)
+    let days: Vec<u64> = []
+    for _ in 0..5u64 {
+        when = next(when, 31)
+        days.push(when.day)
+    }
+    assert days == [28, 31, 30, 31, 30]
+}

@@ -1,0 +1,43 @@
+namespace seats.crowd
+
+const NOW: seats.Minute = seats.Minute { n: 0 }
+
+/// Deciding and applying, without anybody getting in between
+fn step(desk: std.sync.Mutex<seats.Desk>, ask: seats.Ask)
+    -> bool
+{
+    desk.with { mut d => step_inside(mut d, ask) }
+}
+
+fn step_inside(mut d: seats.Desk, ask: seats.Ask) -> bool {
+    match try d.decide(ask, NOW) {
+        .Ok(event) => { d.apply(event); true }
+        .Err(_) => false
+    }
+}
+
+/// One buyer, from the beginning to the end
+fn buy(desk: std.sync.Mutex<seats.Desk>, n: u64) -> bool {
+    let order = seats.OrderId { n }
+    let seat = seats.Seat { n: n % 10 }
+    if !step(desk, .Hold { order, seat }) { return false }
+    if !step(desk, .Pay(order)) { return false }
+    // The bank is called here, *without* holding the lock
+    step(desk, .BankSaid { order, is_charged: true })
+}
+
+test "five hundred buyers, ten seats" {
+    let desk = std.sync.Mutex.new(seats.Desk.new(10))
+    let buyers = [n for n in 0..500u64]
+    provide { std.tasks.PoolTasks } {
+        let done = std.tasks.par_map(buyers) { n =>
+            buy(desk, n)
+        }
+        assert done.filter { x => x }.len() == 10
+    }
+    // And the desk agrees
+    let d = (move desk).into_inner()
+    for n in 0..10u64 {
+        assert d.owner(seats.Seat { n }).is_some()
+    }
+}

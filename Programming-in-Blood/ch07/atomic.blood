@@ -1,0 +1,21 @@
+namespace ch07.atomic
+
+/// Nobody will ever see a half-written file
+fn save(path: str, lines: [str]) needs { std.sys.Fs }
+    fails { std.sys.IoError }
+{
+    let draft = "$path.new"
+    let text = std.text.join(lines.to_vec(), "\n")
+    std.sys.write_text(draft, text)?
+    errdefer { let _ = try std.sys.Fs.remove(draft) }
+    std.sys.Fs.rename(draft, path)?
+}
+
+test "the new one replaces the old one" {
+    provide { std.sys.MemFs } {
+        std.sys.write_text("data.txt", "old")?
+        save("data.txt", ["a", "b"])?
+        assert std.sys.Fs.read_text("data.txt")? == "a\nb"
+        assert !std.sys.Fs.exists("data.txt.new")?
+    }
+}

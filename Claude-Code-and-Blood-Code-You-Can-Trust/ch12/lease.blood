@@ -1,0 +1,101 @@
+namespace ch12.lease
+
+/// What a worker believes. `ticket`: the number of its loan
+@derive(Copy, Eq, std.Hash, std.Show)
+enum Worker { Idle, Busy { ticket: u8 } }
+
+@derive(Copy, Eq, std.Hash, std.Show)
+enum Job { Waiting, Lent { ticket: u8 }, Finished }
+
+/// The whole world, in an instant
+@derive(Copy, Eq, std.Hash, std.Show)
+struct World {
+    job: Job, a: Worker, b: Worker, tickets: u8, sent: u8,
+}
+
+@derive(Copy, Eq, std.Show)
+enum Step { ATakes, BTakes, AEnds, BEnds, Expires }
+
+/// `checks_ticket`: is the loan looked at on finishing?
+struct Queue { checks_ticket: bool }
+
+fn take(s: World) -> Option<(World, Worker)> {
+    // Three loans are enough for the question
+    if s.job != .Waiting || s.tickets == 3 { return .None }
+    let ticket = s.tickets + 1
+    let job = Job.Lent(ticket)
+    let next = World { job, tickets: ticket, ..s }
+    .Some((next, .Busy(ticket)))
+}
+
+fn end(q: Queue, s: World, who: Worker) -> Option<World> {
+    let .Busy(ticket) = who else { return .None }
+    let is_mine = s.job == .Lent(ticket)
+    if q.checks_ticket && !is_mine {
+        // It arrives late. It gives up, without sending
+        return .Some(s)
+    }
+    .Some(World { job: .Finished, sent: s.sent + 1, ..s })
+}
+
+impl verify.Model<World, Step> for Queue {
+    fn init(_q: Self, mut out: Vec<World>) {
+        out.push(World {
+            job: .Waiting, a: .Idle, b: .Idle,
+            tickets: 0, sent: 0,
+        })
+    }
+
+    fn actions(q: Self, s: World, mut out: Vec<Step>) {
+        let all: Vec<Step> =
+            [.ATakes, .BTakes, .AEnds, .BEnds, .Expires]
+        for step in all {
+            if q.step(s, step).is_some() { out.push(step) }
+        }
+    }
+
+    fn step(q: Self, s: World, step: Step) -> Option<World> {
+        match step {
+            .ATakes => {
+                if s.a != .Idle { return .None }
+                let .Some((w, a)) = take(s)
+                    else { return .None }
+                .Some(World { a, ..w })
+            }
+            .BTakes => {
+                if s.b != .Idle { return .None }
+                let .Some((w, b)) = take(s)
+                    else { return .None }
+                .Some(World { b, ..w })
+            }
+            .AEnds => {
+                let .Some(w) = end(q, s, s.a)
+                    else { return .None }
+                .Some(World { a: .Idle, ..w })
+            }
+            .BEnds => {
+                let .Some(w) = end(q, s, s.b)
+                    else { return .None }
+                .Some(World { b: .Idle, ..w })
+            }
+            // Time passes, and the loan runs out
+            .Expires => match s.job {
+                .Lent(_) => .Some(World { job: .Waiting, ..s })
+                .Waiting | .Finished => .None
+            }
+        }
+    }
+
+    fn check(
+        _q: Self, s: World, mut broken: Vec<verify.FailureId>,
+    ) {
+        if s.sent > 1 {
+            let kind = verify.FailureKind.Custom("sent twice")
+            broken.push(verify.FailureId.invariant("job", kind))
+        }
+    }
+}
+
+impl verify.Named<Step> for Queue {
+    fn action_name(_q: Self, step: Step) -> str { "$step" }
+}

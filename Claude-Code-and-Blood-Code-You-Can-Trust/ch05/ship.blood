@@ -1,0 +1,19 @@
+namespace ch05.ship
+
+@derive(Copy, Eq, std.Show)
+struct Order {
+    cents: u64, is_member: bool, is_heavy: bool, in_sales: bool,
+}
+
+/// What is paid, separately, and so shown to the client
+@derive(Copy, Eq, std.Show)
+struct Cost { shipping: u64, supplement: u64 }
+
+fn Order.cost(o: Order) -> Cost {
+    let free_from = if o.in_sales { 8000u64 } else { 5000 }
+    let is_free = o.is_member || o.cents >= free_from
+    Cost {
+        shipping: if is_free { 0 } else { 495 },
+        supplement: if o.is_heavy { 1000 } else { 0 },
+    }
+}

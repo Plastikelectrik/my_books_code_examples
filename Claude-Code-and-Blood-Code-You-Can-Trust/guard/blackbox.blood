@@ -1,0 +1,57 @@
+namespace guard.box
+
+/// One step: the tool, and what it was about
+fn line_of(text: str) -> str {
+    let step = read_step(text) catch { _ => return "? unread" }
+    // One line for each step, whatever it contains
+    step.replace("\n", " ").replace("\t", " ")
+}
+
+fn read_step(text: str) -> str fails { std.json.Bad } {
+    let all = std.json.Cursor.new(text)
+    let tool = all.str_or("tool_name", "?")?
+    let .Some(input) = all.opt_field("tool_input")?
+        else { return tool }
+    let what = match tool {
+        "Bash" => input.str_or("command", "")?
+        _ => input.str_or("file_path", "")?
+    }
+    "$tool $what"
+}
+
+struct Summary {
+    edits: Map<str, u64>, commands: u64, tests: u64,
+}
+
+fn summary(log: str) -> Summary {
+    let s = Summary { edits: Map.new(), commands: 0, tests: 0 }
+    for line in log.lines() {
+        if line.starts_with("Bash ") {
+            s.commands += 1
+            if line.contains("blood test") { s.tests += 1 }
+        }
+        if line.starts_with("Edit ")
+            || line.starts_with("Write ") {
+            let at = line.find(" ") ?? 0
+            let file = line[at + 1..].clone()
+            let n = s.edits.lookup(file) ?? 0
+            let _ = s.edits.insert(file, n + 1)
+        }
+    }
+    s
+}
+
+test "one step, one line" {
+    let bash = r#"{"tool_name":"Bash",
+        "tool_input":{"command":"blood\ntest"}}"#
+    assert line_of(bash) == "Bash blood test"
+    assert line_of("nonsense") == "? unread"
+    assert line_of(r#"{"tool_name":"Read"}"#) == "Read"
+}
+
+test "it adds up" {
+    let s = summary(
+        "Edit a\nBash blood test\nEdit a\nWrite b\n")
+    assert s.edits.lookup("a") == .Some(2)
+    assert s.tests == 1 && s.commands == 1
+}

@@ -1,0 +1,106 @@
+namespace ch07.formula
+
+@derive(Eq, std.Show)
+struct Wrong { at: u64, expected: str }
+@derive(Copy, Eq, std.Show)
+struct ByZero { at: u64 }
+
+struct Reader { text: str, at: u64 }
+
+/// The next byte that is not a space, or 0 at the end
+fn Reader.peek(mut r: Reader) -> u8 {
+    while r.at < r.text.len() && r.text.byte(r.at) == ' ' {
+        r.at += 1
+    }
+    if r.at < r.text.len() { r.text.byte(r.at) } else { 0 }
+}
+
+fn Reader.sum(mut r: Reader) -> i64 fails { Wrong, ByZero } {
+    let total = r.product()?
+    loop {
+        match r.peek() {
+            '+' => { r.at += 1; total += r.product()? }
+            '-' => { r.at += 1; total -= r.product()? }
+            _ => { return total }
+        }
+    }
+}
+
+fn Reader.product(mut r: Reader) -> i64
+    fails { Wrong, ByZero }
+{
+    let total = r.atom()?
+    loop {
+        match r.peek() {
+            '*' => { r.at += 1; total *= r.atom()? }
+            '/' => {
+                let at = r.at
+                r.at += 1
+                let by = r.atom()?
+                if by == 0 { fail ByZero { at } }
+                total /= by
+            }
+            _ => { return total }
+        }
+    }
+}
+
+fn Reader.atom(mut r: Reader) -> i64 fails { Wrong, ByZero } {
+    if r.peek() == '(' {
+        r.at += 1
+        let inside = r.sum()?
+        if r.peek() != ')' { r.wrong(")")? }
+        r.at += 1
+        return inside
+    }
+    let start = r.at
+    while r.at < r.text.len()
+        && std.text.is_ascii_digit(r.text.byte(r.at))
+    {
+        r.at += 1
+    }
+    let digits = r.text[start..r.at]
+    std.num.parse_i64(digits) catch { _ =>
+        fail Wrong { at: start, expected: "a number" }
+    }
+}
+
+fn Reader.wrong(r: Reader, expected: str) fails { Wrong } {
+    fail Wrong { at: r.at, expected: expected.clone() }
+}
+
+fn calculate(text: str) -> i64 fails { Wrong, ByZero } {
+    let r = Reader { text: text.clone(), at: 0 }
+    let result = r.sum()?
+    if r.peek() != 0 { r.wrong("the end")? }
+    result
+}
+
+/// The answer, or the formula with a finger beneath it
+fn explain(text: str) -> str {
+    let n = calculate(text) catch {
+        Wrong { at, expected } => {
+            let gap = std.text.repeat(" ", at)
+            return "$text\n$gap^ expected $expected"
+        }
+        ByZero { at } => {
+            let gap = std.text.repeat(" ", at)
+            return "$text\n$gap^ this divides by zero"
+        }
+    }
+    "$n"
+}
+
+test "the usual priorities" {
+    assert calculate("2 * (3 + 4) - 1")? == 13
+    assert calculate("100 / 5 / 2")? == 10
+}
+
+test "it points at the place" {
+    assert explain("2 * (3 + 4")
+        == "2 * (3 + 4\n          ^ expected )"
+    assert explain("2 + * 3")
+        == "2 + * 3\n    ^ expected a number"
+    assert explain("8 / (2 - 2)")
+        == "8 / (2 - 2)\n  ^ this divides by zero"
+}

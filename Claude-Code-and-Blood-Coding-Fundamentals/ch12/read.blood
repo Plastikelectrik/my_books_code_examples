@@ -1,0 +1,70 @@
+namespace ch12.league
+
+@derive(Eq, std.Show)
+struct BadLine { number: u64, text: str }
+
+/// "Reds 3 - 1 Blues"
+fn read_match(line: str) -> Option<Match> {
+    let sides = line.split(" - ")
+    if sides.len() != 2 { return .None }
+    // "Reds 3": the goals are after the last space
+    let left = sides[0].trim()
+    let cut = left.rfind(" ") catch { _ => return .None }
+    // "1 Blues": and here, before the first one
+    let right = sides[1].trim()
+    let gap = right.find(" ") catch { _ => return .None }
+    let home_goals = std.num.parse_u64(left[cut + 1..]) catch {
+        _ => return .None
+    }
+    let away_goals = std.num.parse_u64(right[..gap]) catch {
+        _ => return .None
+    }
+    .Some(Match {
+        home: left[..cut].trim(), home_goals,
+        away: right[gap..].trim(), away_goals,
+    })
+}
+
+fn read_matches(text: str) -> Vec<Match> fails { BadLine } {
+    let out: Vec<Match> = []
+    let number = 0u64
+    for line in text.lines() {
+        number += 1
+        if line.trim().is_empty() { continue }
+        let .Some(m) = read_match(line) else {
+            fail BadLine { number, text: line.trim() }
+        }
+        out.push(move m)
+    }
+    out
+}
+
+test "a normal line" {
+    let m = read_match("Reds 3 - 1 Blues")
+    assert m == .Some(Match {
+        home: "Reds", home_goals: 3,
+        away: "Blues", away_goals: 1,
+    })
+}
+
+test "a team with two words" {
+    let .Some(m) = read_match("Old Mill 0 - 12 New Town")
+        else { assert false; return }
+    assert m.home == "Old Mill" && m.away == "New Town"
+    assert m.away_goals == 12
+}
+
+test "lines that are not a match" {
+    for bad in ["Reds - Blues", "Reds 3", "A x - 1 B", ""] {
+        assert read_match(bad).is_none()
+    }
+}
+
+test "it says which line is wrong" {
+    match try read_matches("Reds 1 - 0 Blues\n\nhello\n") {
+        .Err(bad) => {
+            assert bad == BadLine { number: 3, text: "hello" }
+        }
+        .Ok(_) => { assert false }
+    }
+}

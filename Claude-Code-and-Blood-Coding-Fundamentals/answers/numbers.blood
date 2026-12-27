@@ -1,0 +1,38 @@
+namespace answers.numbers
+
+fn celsius(fahrenheit: f64) -> f64 {
+    (fahrenheit - 32.0) * 5.0 / 9.0
+}
+
+/// 3725 -> 1 h, 2 min, 5 s
+fn split_time(seconds: u64) -> (u64, u64, u64) {
+    (seconds / 3600, seconds % 3600 / 60, seconds % 60)
+}
+
+/// First multiply, and then divide
+fn discount(cents: u64, percent: u64) -> u64 {
+    cents * percent / 100
+}
+
+/// What each one pays, so that the sum never falls short
+fn each_pays(bill: u64, tip: u64, people: u64) -> u64
+    requires people > 0
+{
+    let total = bill + bill * tip / 100
+    (total + people - 1) / people
+}
+
+test "temperatures that everybody knows" {
+    assert celsius(212.0) == 100.0 && celsius(32.0) == 0.0
+}
+test "an hour, two minutes, and five seconds" {
+    assert split_time(3725) == (1, 2, 5)
+    assert split_time(59) == (0, 0, 59)
+}
+test "15 per cent of 19.99" {
+    assert discount(1999, 15) == 299
+}
+test "nobody is left owing" {
+    assert each_pays(4000, 10, 3) == 1467
+    assert 1467 * 3u64 >= 4400
+}

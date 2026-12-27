@@ -1,0 +1,17 @@
+namespace answers.fee
+
+test "the borders of the days" {
+    assert ch13.fee.fee(3, 40) == 0
+    assert ch13.fee.fee(4, 40) == 20
+}
+
+test "the borders of the age" {
+    assert ch13.fee.fee(10, 13) == 35
+    assert ch13.fee.fee(10, 14) == 140
+}
+
+test "the ceiling, just before and just after" {
+    assert ch13.fee.fee(52, 40) == 980
+    assert ch13.fee.fee(53, 40) == 1000
+    assert ch13.fee.fee(54, 40) == 1000
+}

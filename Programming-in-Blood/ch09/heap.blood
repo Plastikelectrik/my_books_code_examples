@@ -1,0 +1,72 @@
+namespace ch09.heap
+
+struct Heap<T> { items: Vec<T> }
+
+fn Heap.new<T>() -> Heap<T> { Heap { items: [] } }
+
+fn Heap.len<T>(h: Heap<T>) -> u64 { h.items.len() }
+
+fn Heap.put<T: std.Ord>(mut h: Heap<T>, move item: T) {
+    h.items.push(move item)
+    // It goes up while it is smaller than its parent
+    let i = h.items.len() - 1
+    while i > 0 {
+        let parent = (i - 1) / 2
+        if h.items[i] >= h.items[parent] { return }
+        h.items.swap(i, parent)
+        i = parent
+    }
+}
+
+fn Heap.take<T: std.Ord>(mut h: Heap<T>) -> Option<T> {
+    let n = h.items.len()
+    if n == 0 { return .None }
+    // The last one takes the first place, and goes down
+    h.items.swap(0, n - 1)
+    let first = h.items.try_pop()
+    let i = 0u64
+    loop {
+        let small = i
+        for child in 2 * i + 1..=2 * i + 2 {
+            if child < h.items.len()
+                && h.items[child] < h.items[small]
+            {
+                small = child
+            }
+        }
+        if small == i { return first }
+        h.items.swap(i, small)
+        i = small
+    }
+}
+
+@derive(Eq, std.Ord, std.Show)
+struct Patient { level: u64, arrival: u64, name: str }
+
+test "numbers come out in order" {
+    let h = Heap.new<u64>()
+    for n in [5u64, 1, 4, 1, 3] { h.put(n) }
+    let out: Vec<u64> = []
+    while h.take() is .Some(n) { out.push(n) }
+    assert out == [1, 1, 3, 4, 5] && h.len() == 0
+}
+
+test "the most serious; and if equal, who came first" {
+    let h = Heap.new<Patient>()
+    h.put(Patient { level: 3, arrival: 1, name: "Ada" })
+    h.put(Patient { level: 1, arrival: 2, name: "Bo" })
+    h.put(Patient { level: 1, arrival: 3, name: "Cam" })
+    let names: Vec<str> = []
+    while h.take() is .Some(p) { names.push(p.name.clone()) }
+    assert names == ["Bo", "Cam", "Ada"]
+}
+
+test "as if we had sorted" (seed: u64, mut t: std.Tape) {
+    let xs = t.vec(30) { mut t => t.pick(20) }
+    let h = Heap.new<u64>()
+    for x in xs { h.put(x) }
+    let out: Vec<u64> = []
+    while h.take() is .Some(x) { out.push(x) }
+    xs.sort()
+    assert out == xs
+}

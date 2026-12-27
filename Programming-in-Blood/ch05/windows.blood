@@ -1,0 +1,23 @@
+namespace ch05.windows
+
+/// The highest average of `size` readings in a row
+fn peak(xs: [f64], size: u64) -> f64
+    requires size > 0 && size <= xs.len()
+{
+    let best = 0.0f64
+    for start in 0..=xs.len() - size {
+        let sum = 0.0f64
+        for x in xs[start..start + size] { sum += x }
+        best = std.num.max(best, sum / size.to_f64())
+    }
+    best
+}
+
+test "it accepts anything that can be looked at" {
+    let readings: Vec<f64> = [1.0, 2.0, 9.0, 7.0, 1.0]
+    assert peak(readings, 2) == 8.0
+    // Only a part, without copying it
+    assert peak(readings[..3], 3) == 4.0
+    // Or some that are written here
+    assert peak([5.0, 1.0], 1) == 5.0
+}

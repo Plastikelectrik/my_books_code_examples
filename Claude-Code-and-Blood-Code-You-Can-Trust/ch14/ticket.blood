@@ -1,0 +1,26 @@
+namespace ch14.ticket
+
+@derive(Copy, Eq, std.Show)
+enum Day { Mon, Tue, Wed, Thu, Fri, Sat, Sun }
+
+fn price(base: u64, day: Day) -> u64 {
+    if day == .Tue { base / 2 } else { base }
+}
+
+/// From the days since the first of January of 1970
+fn day_of(days: u64) -> Day {
+    match days % 7 {
+        0 => .Thu, 1 => .Fri, 2 => .Sat, 3 => .Sun,
+        4 => .Mon, 5 => .Tue, _ => .Wed,
+    }
+}
+
+test "only on Tuesdays" {
+    assert price(800, .Tue) == 400
+    assert price(800, .Wed) == 800
+}
+
+test "a date that anybody can check" {
+    // The 1st of January of 2000 was a Saturday
+    assert day_of(10_957) == .Sat
+}

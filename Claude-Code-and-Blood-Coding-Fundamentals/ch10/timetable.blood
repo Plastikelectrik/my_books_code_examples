@@ -1,0 +1,20 @@
+namespace ch10.timetable
+
+/// ("Mon", "maths") -> under "Mon", a list of subjects
+fn by_day(classes: [(str, str)]) -> Map<str, Vec<str>> {
+    let out: Map<str, Vec<str>> = Map.new()
+    for (day, subject) in classes {
+        out.push_entry(day.clone(), subject.clone())
+    }
+    out
+}
+
+test "what do we have on Monday?" {
+    let week = by_day([
+        ("Mon", "maths"),
+        ("Tue", "music"),
+        ("Mon", "history"),
+    ])
+    assert week.lookup("Mon") == .Some(["maths", "history"])
+    assert week.lookup("Sun") == .None
+}

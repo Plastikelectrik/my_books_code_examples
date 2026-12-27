@@ -1,0 +1,57 @@
+namespace vein.web
+
+pub const PAGE: str = r#"<!doctype html>
+<meta charset="utf-8"><title>Vein</title>
+<meta name="viewport" content="width=device-width">
+<link rel="stylesheet" href="/vein.css">
+<h1>Vein</h1>
+<form id="f">
+  <input id="q" placeholder="Search in the errors">
+  <button>Search</button>
+</form>
+<h2>Kinds of error</h2><table id="kinds"></table>
+<h2>Latest</h2><table id="last"></table>
+<script src="/vein.js"></script>
+"#
+
+pub const STYLE: str = r#"
+body{font:16px system-ui;max-width:60em;margin:2em auto;
+  padding:0 1em}
+table{border-collapse:collapse}
+td{padding:.3em .8em;border-top:1px solid #ddd}
+td:first-child{text-align:right}
+"#
+
+pub const SCRIPT: str = r#"
+const $ = (id) => document.getElementById(id);
+const hour = (s) => new Date(s * 1000).toISOString()
+  .slice(0, 16).replace("T", " ");
+
+function table(where, rows) {
+  $(where).replaceChildren(...rows.map((cells) => {
+    const tr = document.createElement("tr");
+    for (const c of cells) {
+      // textContent: a log cannot write HTML in our page
+      tr.appendChild(document.createElement("td"))
+        .textContent = c;
+    }
+    return tr;
+  }));
+}
+
+async function load() {
+  const q = encodeURIComponent($("q").value);
+  const [kinds, last] = await Promise.all([
+    fetch("/api/kinds").then((r) => r.json()),
+    fetch("/api/errors" + (q ? "?contains=" + q : ""))
+      .then((r) => r.json()),
+  ]);
+  table("kinds", kinds.map((k) =>
+    [k.times, k.service, k.shape, hour(k.first)]));
+  table("last", last.map((e) =>
+    [hour(e.at), e.service, e.text]));
+}
+
+$("f").onsubmit = (e) => { e.preventDefault(); load(); };
+load();
+"#

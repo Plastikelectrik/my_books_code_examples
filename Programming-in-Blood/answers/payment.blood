@@ -1,0 +1,87 @@
+namespace answers.payment
+
+/// `sent`: attempts of the client. `charged`: real charges
+@derive(Copy, Eq, std.Hash, std.Show)
+struct World {
+    sent: u8,
+    waiting: bool,
+    charged: u8,
+    done: bool,
+}
+
+@derive(Copy, Eq, std.Show)
+enum Step { Send, Charge, AnswerArrives, AnswerIsLost }
+
+/// `has_key`: does each payment carry a number of its own?
+struct Payment { has_key: bool }
+
+impl verify.Model<World, Step> for Payment {
+    fn init(_m: Self, mut out: Vec<World>) {
+        out.push(World {
+            sent: 0, waiting: false, charged: 0, done: false,
+        })
+    }
+    fn actions(m: Self, s: World, mut out: Vec<Step>) {
+        let all: Vec<Step> =
+            [.Send, .Charge, .AnswerArrives, .AnswerIsLost]
+        for a in all {
+            if m.step(s, a).is_some() { out.push(a) }
+        }
+    }
+    fn step(m: Self, s: World, a: Step) -> Option<World> {
+        if s.done { return .None }
+        match a {
+            // At most, two attempts
+            .Send => {
+                if s.waiting || s.sent == 2 { return .None }
+                .Some(World {
+                    sent: s.sent + 1, waiting: true, ..s
+                })
+            }
+            .Charge => {
+                if !s.waiting || s.charged >= s.sent {
+                    return .None
+                }
+                // The key says: "this one is already paid"
+                if m.has_key && s.charged > 0 {
+                    return .None
+                }
+                .Some(World { charged: s.charged + 1, ..s })
+            }
+            .AnswerArrives => {
+                if !s.waiting || s.charged == 0 { return .None }
+                .Some(World { waiting: false, done: true, ..s })
+            }
+            .AnswerIsLost => {
+                if !s.waiting { return .None }
+                .Some(World { waiting: false, ..s })
+            }
+        }
+    }
+    fn check(
+        _m: Self, s: World, mut broken: Vec<verify.FailureId>,
+    ) {
+        if s.charged > 1 {
+            let kind = verify.FailureKind.Custom("twice")
+            broken.push(verify.FailureId.invariant("pay", kind))
+        }
+    }
+}
+
+impl verify.Named<Step> for Payment {
+    fn action_name(_m: Self, a: Step) -> str { "$a" }
+}
+
+test "without a key, somebody pays twice" {
+    let spec = verify.spec<Payment, World, Step>(
+        Payment { has_key: false })
+    let found = spec.try_explore(.{ name: "no key" })
+    assert found.verdict is .Violated { .. }
+}
+
+test "with a key, in no world" {
+    let spec = verify.spec<Payment, World, Step>(
+        Payment { has_key: true })
+    let found = spec.try_explore(.{ name: "with a key" })
+    assert !(found.verdict is .Violated { .. })
+}

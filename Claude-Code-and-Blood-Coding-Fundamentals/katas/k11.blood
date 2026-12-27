@@ -1,0 +1,23 @@
+namespace katas.k11
+
+fn mode(xs: [str]) -> Option<str> {
+    let times: Map<str, u64> = Map.new()
+    let most = 0u64
+    for x in xs {
+        let n = (times.lookup(x) ?? 0) + 1
+        let _ = times.insert(x.clone(), n)
+        most = std.num.max(most, n)
+    }
+    for x in xs {
+        if times.lookup(x) == .Some(most) {
+            return .Some(x.clone())
+        }
+    }
+    .None
+}
+
+test "kata: mode" {
+    assert mode(["a", "b", "b"]) == .Some("b")
+    assert mode(["x", "y"]) == .Some("x")
+    assert mode([]) == .None
+}

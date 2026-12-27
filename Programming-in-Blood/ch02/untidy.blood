@@ -1,0 +1,8 @@
+namespace ch02.untidy
+
+fn double(n: u64) -> u64 {
+    let unused = 5u64
+    return n * 2
+}
+
+test "twice" { assert double(4) == 8 }

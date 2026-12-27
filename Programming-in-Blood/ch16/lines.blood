@@ -1,0 +1,48 @@
+namespace ch16.lines
+
+/// One by one, with an `if`
+fn count_plain(data: [u8]) -> u64 {
+    let n = 0u64
+    for b in data { if b == '\n' { n += 1 } }
+    n
+}
+
+/// Thirty-two at a time
+fn count_wide(data: [u8]) -> u64 {
+    let lines = std.simd.u8x32.splat('\n')
+    let n = 0u64
+    let at = 0u64
+    while at + 32 <= data.len() {
+        let block = std.simd.u8x32.load_slice(data, at)
+        let hits = std.simd.boolx32.bitmask(block == lines)
+        n += hits.popcount().to_u64()
+        at += 32
+    }
+    n + count_plain(data[at..])
+}
+
+/// A line break every 40 bytes, more or less
+fn sample(size: u64) -> Vec<u8> {
+    [if i * 7 % 41 == 0 { '\n' } else { 'x' } for i in 0..size]
+}
+
+test "they agree, for any length" (seed: u64, mut t: std.Tape) {
+    let data: Vec<u8> = t.vec(100) { mut t =>
+        if t.pick(4) == 0 { '\n' } else { 'a' }
+    }
+    assert count_wide(data) == count_plain(data)
+}
+
+pub fn bench_plain(mut b: std.perf.Bencher) -> u64 {
+    let data = sample(1_000_000)
+    let acc = 0u64
+    while b.step() { acc = acc.wrapping_add(count_plain(data)) }
+    acc
+}
+
+pub fn bench_wide(mut b: std.perf.Bencher) -> u64 {
+    let data = sample(1_000_000)
+    let acc = 0u64
+    while b.step() { acc = acc.wrapping_add(count_wide(data)) }
+    acc
+}

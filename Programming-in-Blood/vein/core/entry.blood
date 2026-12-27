@@ -1,0 +1,59 @@
+namespace vein
+
+@derive(Copy, Eq, std.Ord, std.Hash, std.Show)
+pub enum Level { Debug, Info, Warn, Error }
+
+/// One line, understood. The texts are looks at the original
+@derive(Copy)
+pub struct Entry {
+    /// Seconds since 1970
+    pub at: i64
+    pub level: Level
+    pub service: view str
+    pub text: view str
+}
+
+pub fn Level.parse(s: str) -> Option<Level> {
+    match s {
+        "DEBUG" => .Some(.Debug)
+        "INFO" => .Some(.Info)
+        "WARN" => .Some(.Warn)
+        "ERROR" => .Some(.Error)
+        _ => .None
+    }
+}
+
+pub fn Level.name(l: Level) -> str {
+    match l {
+        .Debug => "DEBUG"
+        .Info => "INFO"
+        .Warn => "WARN"
+        .Error => "ERROR"
+    }
+}
+
+const SECOND: i64 = 1_000_000_000
+
+/// The next word, and moves `at` behind it
+fn word(line: str, mut at: u64) -> view str {
+    while at < line.len() && line.byte(at) == ' ' { at += 1 }
+    let start = at
+    while at < line.len() && line.byte(at) != ' ' { at += 1 }
+    line[start..at]
+}
+
+/// "2026-12-24T09:15:02Z ERROR checkout payment timed out"
+pub fn parse(line: str) -> Option<Entry> {
+    let at = 0u64
+    let when = word(line, mut at)
+    let moment = std.time.parse_rfc3339(when) catch {
+        _ => return .None
+    }
+    let .Some(level) = Level.parse(word(line, mut at))
+        else { return .None }
+    let service = word(line, mut at)
+    if service.is_empty() { return .None }
+    let text = std.text.trim_view(line[at..])
+    let at = moment.ns / SECOND
+    .Some(Entry { at, level, service, text })
+}

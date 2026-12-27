@@ -1,0 +1,35 @@
+namespace ch08.museum
+
+const VOUCHER: u64 = 500
+const GROUP_FROM: u64 = 10
+const GROUP_OFF: u64 = 15
+
+fn ticket(day: u64) -> u64 {
+    let is_weekend = day == 6 || day == 7
+    if is_weekend { 1200 } else { 900 }
+}
+
+fn with_group(cents: u64, people: u64) -> u64 {
+    if people < GROUP_FROM { return cents }
+    cents - cents * GROUP_OFF / 100
+}
+
+fn with_voucher(cents: u64) -> u64 {
+    cents.saturating_sub(VOUCHER)
+}
+
+/// What a group pays, in cents
+fn total(people: u64, day: u64, has_voucher: bool) -> u64 {
+    let cents = with_group(people * ticket(day), people)
+    if has_voucher { with_voucher(cents) } else { cents }
+}
+
+test "the same three as before" {
+    assert total(2, 3, false) == 1800
+    assert total(10, 6, false) == 10_200
+    assert total(3, 7, true) == 3100
+}
+
+test "a voucher and nobody" {
+    assert total(0, 3, true) == 0
+}

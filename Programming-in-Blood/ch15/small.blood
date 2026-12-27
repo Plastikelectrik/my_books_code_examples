@@ -1,0 +1,60 @@
+namespace ch15.small
+
+fn in_list(xs: [u64], x: u64) -> bool {
+    for y in xs { if y == x { return true } }
+    false
+}
+
+/// Numbers that do not follow each other
+fn keys(n: u64) -> Vec<u64> {
+    [i * 7919 + 13 for i in 0..n]
+}
+
+test "both find the same" {
+    let xs = keys(50)
+    let set: Set<u64> = Set.new()
+    for x in xs { let _ = set.insert(x) }
+    for q in 0..2000u64 {
+        assert in_list(xs, q) == set.contains(q)
+    }
+}
+
+/// It looks for each one of the keys, once
+fn run_list(mut b: std.perf.Bencher, n: u64) -> u64 {
+    let xs = keys(n)
+    let found = 0u64
+    while b.step() {
+        for x in xs { if in_list(xs, x) { found += 1 } }
+    }
+    found
+}
+
+fn run_set(mut b: std.perf.Bencher, n: u64) -> u64 {
+    let xs = keys(n)
+    let set: Set<u64> = Set.new()
+    for x in xs { let _ = set.insert(x) }
+    let found = 0u64
+    while b.step() {
+        for x in xs { if set.contains(x) { found += 1 } }
+    }
+    found
+}
+
+pub fn bench_list_8(mut b: std.perf.Bencher) -> u64 {
+    run_list(mut b, 8)
+}
+pub fn bench_set_8(mut b: std.perf.Bencher) -> u64 {
+    run_set(mut b, 8)
+}
+pub fn bench_list_64(mut b: std.perf.Bencher) -> u64 {
+    run_list(mut b, 64)
+}
+pub fn bench_set_64(mut b: std.perf.Bencher) -> u64 {
+    run_set(mut b, 64)
+}
+pub fn bench_list_512(mut b: std.perf.Bencher) -> u64 {
+    run_list(mut b, 512)
+}
+pub fn bench_set_512(mut b: std.perf.Bencher) -> u64 {
+    run_set(mut b, 512)
+}

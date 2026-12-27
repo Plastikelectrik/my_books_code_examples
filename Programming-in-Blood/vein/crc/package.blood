@@ -1,0 +1,9 @@
+/// Checks that a file arrived whole, with zlib
+Package {
+    name: "vein.crc"
+    version: "0.1.0"
+    ffi: Ffi {
+        symbols: ["crc32_z"]
+        common: Link { libs: ["z"] }
+    }
+}

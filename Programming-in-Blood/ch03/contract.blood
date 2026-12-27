@@ -1,0 +1,15 @@
+namespace ch03.contract
+
+/// The interest of a year, in cents.
+/// `rate` is in hundredths of a percent: 250 is 2.5%.
+fn interest(cents: u64, rate: u64 = 250) -> u64
+    requires rate <= 10_000
+    ensures { result => result <= cents }
+{
+    cents * rate / 10_000
+}
+
+test "with the usual rate, and with another" {
+    assert interest(10_000) == 250
+    assert interest(10_000, 500) == 500
+}

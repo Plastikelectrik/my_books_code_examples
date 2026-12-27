@@ -1,0 +1,10 @@
+namespace garden
+
+pub fn main() needs { std.sys.Stdio }
+    fails { std.sys.IoError }
+{
+    let roses = garden.water.dose(30, true)
+    let cactus = garden.water.dose(8, false)
+    std.sys.Stdio.write_out("Roses:  $roses ml\n")?
+    std.sys.Stdio.write_out("Cactus: $cactus ml\n")?
+}

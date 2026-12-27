@@ -1,0 +1,32 @@
+namespace ch14.after
+
+/// The door through which messages leave
+service Outbox {
+    fn send(n: ch14.notices.Notice)
+}
+
+/// Reads, asks what day it is, and passes on the decisions
+fn warn_all(path: str) -> (u64, Vec<u64>)
+    needs { std.sys.Fs, std.sys.Clock, Outbox }
+    fails { std.sys.IoError, std.Malformed }
+{
+    let text = std.sys.Fs.read_text(path)?
+    let day = 86_400_000_000_000
+    let today = (std.sys.Clock.wall().ns / day).to_u64()
+    let (loans, bad) = ch14.notices.read_all(text)
+    let all = ch14.notices.notices(loans, today)
+    for n in all { Outbox.send(n) }
+    (all.len(), move bad)
+}
+
+layer Bin: Outbox {
+    fn send(n: ch14.notices.Notice) {}
+}
+
+test "it is connected" {
+    provide { std.sys.MemFs, std.sys.Clock.Fixed, Bin } {
+        std.sys.write_text("loans", "Ada, Emma, 90000\nhm")?
+        let (sent, bad) = warn_all("loans")?
+        assert sent == 0 && bad == [2]
+    }
+}

@@ -1,0 +1,51 @@
+namespace ch07.bars
+
+const WIDTH: u64 = 20
+
+fn greatest(xs: [u64]) -> u64 {
+    let most = 0u64
+    for x in xs { if x > most { most = x } }
+    most
+}
+
+fn bar(value: u64, most: u64) -> str {
+    if most == 0 { return "" }
+    let size = value * WIDTH / most
+    // Something that is not zero must be seen
+    if value > 0 && size == 0 { return "." }
+    std.text.repeat("#", size)
+}
+
+fn chart(names: [str], values: [u64]) -> str
+    requires names.len() == values.len()
+{
+    let most = greatest(values)
+    let out = ""
+    for i in 0..names.len() {
+        out.push("${names[i]} ${bar(values[i], most)}")
+        out.push(" ${values[i]}\n")
+    }
+    out
+}
+
+pub fn main() needs { std.sys.Stdio }
+    fails { std.sys.IoError }
+{
+    let days = ["Mon", "Tue", "Wed", "Thu", "Fri"]
+    let rain = [0u64, 12, 40, 1, 25]
+    std.sys.Stdio.write_out(chart(days, rain))?
+}
+
+test "the largest one fills the space" {
+    assert bar(40, 40).len() == 20
+    assert bar(20, 40).len() == 10
+}
+
+test "what is small is seen, and zero is not" {
+    assert bar(1, 40) == "."
+    assert bar(0, 40) == ""
+}
+
+test "a week without rain" {
+    assert chart(["Mon"], [0]) == "Mon  0\n"
+}

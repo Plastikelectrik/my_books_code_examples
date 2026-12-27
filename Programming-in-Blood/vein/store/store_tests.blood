@@ -1,0 +1,82 @@
+namespace vein.store
+
+const ONE: str = "2026-12-24T09:15:02Z ERROR pay order 1 lost\n"
+const TWO: str = "2026-12-24T09:16:00Z ERROR pay order 2 lost\n"
+const WEB: str = "2026-12-24T09:17:00Z ERROR web oops\n"
+
+test "importing twice does not count twice" {
+    provide { std.sys.Clock.Fixed, sql.sqlite.Memory } {
+        setup()?
+        assert add("a.log", "$ONE$TWO")? == 2
+        assert add("a.log", "$ONE$TWO")? == 0
+        assert add("a.log", "$ONE$TWO$WEB")? == 1
+        assert search(Filter {})?.len() == 3
+    }
+}
+
+test "a half-written line waits for the next time" {
+    provide { std.sys.Clock.Fixed, sql.sqlite.Memory } {
+        setup()?
+        let half = TWO[..30]
+        assert add("a.log", "$ONE$half")? == 1
+        assert add("a.log", "$ONE$TWO")? == 1
+        assert search(Filter {})?[0].text == "order 2 lost"
+    }
+}
+
+test "a log that begins again" {
+    provide { std.sys.Clock.Fixed, sql.sqlite.Memory } {
+        setup()?
+        assert add("a.log", "$ONE$TWO")? == 2
+        assert add("a.log", WEB)? == 1
+    }
+}
+
+test "the setup can be repeated" {
+    provide { std.sys.Clock.Fixed, sql.sqlite.Memory } {
+        setup()?
+        setup()?
+        assert kinds(0)?.is_empty()
+    }
+}
+
+test "searching, and grouping" {
+    provide { std.sys.Clock.Fixed, sql.sqlite.Memory } {
+        setup()?
+        let _ = add("a.log", "$ONE$TWO$WEB")?
+        let web = Filter { service: .Some("web") }
+        assert search(web)?.len() == 1
+        let two = Filter { contains: .Some("2") }
+        assert search(two)?.len() == 1
+        assert search(Filter { limit: 1 })?[0].service == "web"
+        let all = kinds(0)?
+        assert all[0].shape == "order # lost"
+        assert all[0].times == 2
+        assert all[0].last - all[0].first == 58
+    }
+}
+
+test "a quotation mark is only a quotation mark" {
+    provide { std.sys.Clock.Fixed, sql.sqlite.Memory } {
+        setup()?
+        let bad = "x' OR '1'='1"
+        assert add(bad, ONE)? == 1
+        let odd = Filter { service: .Some(bad) }
+        assert search(odd)?.is_empty()
+    }
+}
+
+test "any way of cutting the file gives the same" (seed: u64) {
+    let t = std.tape.fresh(seed)
+    provide { std.sys.Clock.Fixed, sql.sqlite.Memory } {
+        setup()?
+        let all = "$ONE$TWO$WEB$ONE"
+        let at = 0u64
+        let total = 0i64
+        while at < all.len() {
+            at = std.num.min(at + 1 + t.pick(60), all.len())
+            total += add("a.log", all[..at])?
+        }
+        assert total == 4
+    }
+}

@@ -1,0 +1,69 @@
+namespace ch14.folder
+
+@derive(Copy, Eq, std.Show)
+struct Total { files: u64, words: u64, unreadable: u64 }
+
+fn words(text: str) -> u64 {
+    let count = 0u64
+    let was_space = true
+    let bytes: [u8] = text
+    for b in bytes {
+        let is_space = b <= ' '
+        if was_space && !is_space { count += 1 }
+        was_space = is_space
+    }
+    count
+}
+
+/// Each task returns its part. None of them adds up
+fn one(path: str) -> Total needs { std.sys.Fs } {
+    let text = std.sys.Fs.read_text(path) catch { _ =>
+        return Total { files: 0, words: 0, unreadable: 1 }
+    }
+    Total { files: 1, words: words(text), unreadable: 0 }
+}
+
+fn count(folder: str) -> Total
+    needs { std.sys.Fs, std.tasks.Tasks }
+    fails { std.sys.IoError }
+{
+    let paths = [
+        std.path.join(folder, e.name)
+        for e in std.sys.Fs.list(folder)? if e.kind is .File
+    ]
+    let parts = std.tasks.for_n_bounded(paths.len(), 8) { i =>
+        one(paths[i])
+    }
+    let sum = Total { files: 0, words: 0, unreadable: 0 }
+    for p in parts {
+        sum.files += p.files
+        sum.words += p.words
+        sum.unreadable += p.unreadable
+    }
+    sum
+}
+
+test "three files, and one that is not text" {
+    provide { std.sys.MemFs, std.tasks.PoolTasks } {
+        std.sys.Fs.make_dir_all("notes")?
+        std.sys.write_text("notes/a", "one two")?
+        std.sys.write_text("notes/b", "  three  ")?
+        std.sys.write_text("notes/c", "")?
+        std.sys.Fs.write("notes/d", [255, 254])?
+        let total = count("notes")?
+        assert total == Total {
+            files: 3, words: 3, unreadable: 1,
+        }
+    }
+}
+
+test "the same with one task as with many" {
+    provide { std.sys.MemFs, std.tasks.Tasks.Deterministic } {
+        std.sys.Fs.make_dir_all("n")?
+        for i in 0..20u64 {
+            let text = std.text.repeat("tea ", i)
+            std.sys.write_text("n/$i", text)?
+        }
+        assert count("n")?.words == 190
+    }
+}

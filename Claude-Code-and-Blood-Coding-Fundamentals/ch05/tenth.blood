@@ -1,0 +1,20 @@
+namespace ch05.tenth
+
+test "something is not right" {
+    let sum: f64 = 0.1 + 0.2
+    assert sum != 0.3
+    assert std.text.fmt_f64_fixed(sum, 17)
+        == "0.30000000000000004"
+}
+
+test "money, in whole cents" {
+    let coffee: u64 = 10
+    let bread: u64 = 20
+    assert coffee + bread == 30
+}
+
+test "comparing with a margin" {
+    let sum: f64 = 0.1 + 0.2
+    let gap = if sum > 0.3 { sum - 0.3 } else { 0.3 - sum }
+    assert gap < 0.000_001
+}

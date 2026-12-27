@@ -1,0 +1,53 @@
+namespace broken.coupon
+
+@derive(Copy, Eq, std.Show)
+enum Op { Apply, Remove, Pay, Cancel }
+
+struct Shop { is_free: bool, in_cart: bool, uses: u64 }
+
+fn Shop.new() -> Shop {
+    Shop { is_free: true, in_cart: false, uses: 0 }
+}
+
+fn Shop.step(mut s: Shop, op: Op) {
+    match op {
+        .Apply => if s.is_free { s.in_cart = true }
+        .Remove => { s.in_cart = false }
+        .Pay => if s.in_cart {
+            s.is_free = false
+            s.uses += 1
+        }
+        .Cancel => if s.uses > 0 {
+            s.is_free = true
+            s.uses -= 1
+        }
+    }
+}
+
+const OPS: [Op; 4] = [.Apply, .Remove, .Pay, .Cancel]
+
+/// The story number `n`, of `length` steps
+fn story(n: u64, length: u64) -> Vec<Op> {
+    let out: Vec<Op> = []
+    let rest = n
+    for _ in 0..length {
+        out.push(OPS[rest % 4])
+        rest /= 4
+    }
+    out
+}
+
+test "in no short story is it used twice" {
+    let many = 1u64
+    for length in 1..7u64 {
+        many *= 4
+        for n in 0..many {
+            let s = Shop.new()
+            for op in story(n, length) { s.step(op) }
+            if s.uses > 1 {
+                let bad = "story: ${story(n, length)}"
+                std.test.fail_msg(bad)
+            }
+        }
+    }
+}

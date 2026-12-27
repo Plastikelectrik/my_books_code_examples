@@ -1,0 +1,17 @@
+namespace ch12.rename
+
+fn verdict(is_careful: bool) -> verify.Proof<Step> {
+    let spec = verify.spec<Plan, World, Step>(
+        Plan { is_careful })
+    spec.try_explore(.{ name: "move" }).verdict
+}
+
+test "copying once is not enough" {
+    let .Violated { witness: .Trace { steps, .. }, .. } =
+        verdict(false) else { assert false; return }
+    let _ = dbg("$steps")
+}
+
+test "writing in both, yes" {
+    assert verdict(true) is .Proved { .. }
+}

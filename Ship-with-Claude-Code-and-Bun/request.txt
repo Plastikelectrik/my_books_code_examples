@@ -1,0 +1,9 @@
+[What happens now, or what is missing, and where]
+
+I want: [what will be true when it is finished]
+For example: [an input] gives [an output]
+
+Limits: [what must not change, what must not be used]
+Reason: [why it matters, who uses it]
+
+Prove it with: [a test, a command, a screenshot]

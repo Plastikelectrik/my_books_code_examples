@@ -1,0 +1,11 @@
+namespace broken.compare
+
+@derive(Eq, std.Show)
+struct Point { x: i64, y: i64 }
+
+fn mirror(p: Point) -> Point { Point { x: p.y, y: p.x } }
+
+test "the mirror changes the sign of x" {
+    let p = mirror(Point { x: 3, y: 5 })
+    assert "$p" == "${Point { x: -3, y: 5 }}"
+}

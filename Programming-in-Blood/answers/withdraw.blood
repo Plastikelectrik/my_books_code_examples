@@ -1,0 +1,28 @@
+namespace answers.withdraw
+
+@derive(Copy, Eq, std.Show)
+struct TooLittle { missing: u64 }
+@derive(Copy, Eq, std.Show)
+struct NothingAsked {}
+
+fn withdraw(mut balance: u64, amount: u64)
+    fails { TooLittle, NothingAsked }
+{
+    if amount == 0 { fail NothingAsked {} }
+    if amount > balance {
+        fail TooLittle { missing: amount - balance }
+    }
+    balance -= amount
+}
+
+test "a failure leaves everything as it was" {
+    let balance = 100u64
+    withdraw(mut balance, 30)?
+    assert balance == 70
+    let missing = 0u64
+    withdraw(mut balance, 90) catch {
+        TooLittle { missing: m } => { missing = m }
+        NothingAsked { .. } => {}
+    }
+    assert missing == 20 && balance == 70
+}

@@ -1,0 +1,15 @@
+namespace garden.water
+
+/// Millilitres for a pot, according to its width in cm
+fn dose(width: u64, is_summer: bool) -> u64 {
+    let base = width * 20
+    if is_summer { base * 2 } else { base }
+}
+
+test "a small pot in winter" {
+    assert dose(10, false) == 200
+}
+
+test "in summer, double" {
+    assert dose(10, true) == 400
+}

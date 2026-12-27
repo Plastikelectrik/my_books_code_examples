@@ -1,0 +1,8 @@
+[lint]
+# A warning also makes the command fail
+maxWarnings = 0
+
+[fmt]
+# Narrow, so that the code fits on these pages
+printWidth = 58
+ignorePatterns = ["**/*.json", "**/*.md"]

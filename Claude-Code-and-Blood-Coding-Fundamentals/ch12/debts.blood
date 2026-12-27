@@ -1,0 +1,75 @@
+namespace ch12.debts
+
+@derive(Eq, std.Show)
+struct Payment { from: str, to: str, cents: i64 }
+
+/// Positive: they have to receive. Negative: they owe
+fn balances(paid: [(str, i64)]) -> Vec<(str, i64)>
+    requires paid.len() > 0
+{
+    let total = 0i64
+    for p in paid { total += p.1 }
+    let people = paid.len().to_i64()
+    let share = total / people
+    let left = total % people
+    let out: Vec<(str, i64)> = []
+    for i in 0..paid.len() {
+        // The cents left over: one for each of the first ones
+        let extra = if i.to_i64() < left { 1i64 } else { 0 }
+        out.push((paid[i].0.clone(), paid[i].1 - share - extra))
+    }
+    out
+}
+
+/// Position of the greatest and of the least
+fn extremes(all: [(str, i64)]) -> (u64, u64) {
+    let most = 0u64
+    let least = 0u64
+    for i in 0..all.len() {
+        if all[i].1 > all[most].1 { most = i }
+        if all[i].1 < all[least].1 { least = i }
+    }
+    (most, least)
+}
+
+fn settle(paid: [(str, i64)]) -> Vec<Payment>
+    requires paid.len() > 0
+{
+    let all = balances(paid)
+    let out: Vec<Payment> = []
+    loop {
+        let (most, least) = extremes(all)
+        if all[most].1 == 0 { return out }
+        let cents = std.num.min(all[most].1, -all[least].1)
+        out.push(Payment {
+            from: all[least].0.clone(),
+            to: all[most].0.clone(), cents,
+        })
+        all[most].1 -= cents
+        all[least].1 += cents
+    }
+}
+
+test "as on paper" {
+    let paid: Vec<(str, i64)> =
+        [("Iris", 9000), ("Leo", 3000), ("Nora", 0)]
+    assert settle(paid) == [
+        Payment { from: "Nora", to: "Iris", cents: 4000 },
+        Payment { from: "Leo", to: "Iris", cents: 1000 },
+    ]
+}
+
+test "nobody owes anything" {
+    assert settle([("A", 500), ("B", 500)]).is_empty()
+}
+
+test "not a cent is lost" (seed: u64, mut t: std.Tape) {
+    let paid: Vec<(str, i64)> = []
+    for i in 0..1 + t.pick(6) {
+        paid.push(("p$i", t.pick(10_000).to_i64()))
+    }
+    let sum = 0i64
+    for b in balances(paid) { sum += b.1 }
+    assert sum == 0
+    assert settle(paid).len() < paid.len()
+}

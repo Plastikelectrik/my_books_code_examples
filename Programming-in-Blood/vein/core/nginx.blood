@@ -1,0 +1,94 @@
+namespace vein
+
+/// "24/Dec/2026:09:15:02 +0000" -> "2026-12-24T09:15:02Z"
+/// Only for UTC, which is what a server should use
+fn moment(s: str) -> str
+    fails { std.NotFound, std.Malformed }
+{
+    if s.len() != 26 || !s.ends_with(" +0000") {
+        fail std.Malformed { at: 0 }
+    }
+    let names = "JanFebMarAprMayJunJulAugSepOctNovDec"
+    let at = names.find(s[3..6])?
+    if at % 3 != 0 { fail std.Malformed { at: 3 } }
+    let month = at / 3 + 1
+    let zero = if month < 10 { "0" } else { "" }
+    "${s[7..11]}-$zero$month-${s[..2]}T${s[12..20]}Z"
+}
+
+fn level_of(code: str) -> str fails { std.Malformed } {
+    if code.len() != 3 { fail std.Malformed { at: 0 } }
+    match code.byte(0) {
+        '5' => "ERROR"
+        '4' => "WARN"
+        '1' | '2' | '3' => "INFO"
+        _ => { fail std.Malformed { at: 0 } }
+    }
+}
+
+/// What is between two marks, from `at` onward
+fn between(s: str, open: str, close: str) -> str
+    fails { std.NotFound }
+{
+    let from = s.find(open)? + open.len()
+    s[from..s.find_from(close, from)?].clone()
+}
+
+fn convert(line: str) -> str
+    fails { std.NotFound, std.Malformed }
+{
+    let moment = moment(between(line, "[", "]")?)?
+    let level = level_of(between(line, "\" ", " ")?)?
+    let words = between(line, "\"", "\"")?.split(" ")
+    if words.len() != 3 { fail std.Malformed { at: 0 } }
+    let path = words[1].split("?")[0].clone()
+    // "/cart/item/3" belongs to "cart"
+    let parts = path.split("/")
+    let service = if parts.len() < 2 || parts[1].is_empty() {
+        "home"
+    } else {
+        parts[1].clone()
+    }
+    "$moment $level $service ${words[0]} $path"
+}
+
+/// One line of nginx, said in our way
+pub fn from_nginx(line: str) -> Option<str> {
+    try convert(line)
+}
+
+const HIT: str =
+    "203.0.113.9 - - [24/Dec/2026:09:15:02 +0000]"
+
+test "a failure of the server" {
+    let line = "$HIT \"GET /cart/3?a=1 HTTP/1.1\" 502 9 \"-\""
+    let want = "2026-12-24T09:15:02Z ERROR cart GET /cart/3"
+    assert from_nginx(line) == .Some(want)
+}
+
+test "the rest of Vein does not notice" {
+    let log = ""
+    for (path, code) in [("/cart/1", 502u64), ("/cart/2", 502),
+        ("/", 200), ("/pay", 500)]
+    {
+        let line = "$HIT \"GET $path HTTP/1.1\" $code 9 \"-\""
+        let .Some(ours) = from_nginx(line) else {
+            assert false
+            return
+        }
+        log.push("$ours\n")
+    }
+    let s = summarize(log, 5)
+    assert s.errors == 3 && s.lines == 4
+    // The number is erased, so both carts are the same kind
+    assert s.kinds[0].times == 2
+}
+
+test "what is not understood is not invented"
+    (seed: u64)
+{
+    let t = std.tape.fresh(seed)
+    let junk = t.ascii(60)
+    let _ = from_nginx(junk)
+    assert from_nginx("").is_none()
+}

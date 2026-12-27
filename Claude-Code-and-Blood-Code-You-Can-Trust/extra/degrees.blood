@@ -1,0 +1,11 @@
+namespace extra.degrees
+
+/// Tenths of a degree: 215 is 21.5
+fn to_f(c: i64) -> i64 { c * 9 / 5 + 320 }
+fn to_c(f: i64) -> i64 { (f - 320) * 5 / 9 }
+
+test "it loses at most a tenth" (seed: u64, mut t: std.Tape) {
+    let c = t.int_span(-500, 1000)
+    let back = to_c(to_f(c))
+    assert (c - back).abs() <= 1
+}

@@ -1,0 +1,30 @@
+namespace ch09.caesar
+
+/// Moves each letter. What is not a letter remains the same
+fn shift(message: str, places: u64) -> str {
+    let out = ""
+    let bytes: [u8] = message
+    for b in bytes {
+        if b >= 'a' && b <= 'z' {
+            let position = (b - 'a').to_u64()
+            let moved = (position + places) % 26
+            out.push_byte('a' + moved.to_u8())
+        } else if b < 128 {
+            out.push_byte(b)
+        }
+    }
+    out
+}
+
+test "three places" {
+    assert shift("attack at dawn", 3) == "dwwdfn dw gdzq"
+}
+
+test "after z comes a" {
+    assert shift("xyz", 3) == "abc"
+}
+
+test "there and back" {
+    let secret = shift("the ides of march", 3)
+    assert shift(secret, 23) == "the ides of march"
+}

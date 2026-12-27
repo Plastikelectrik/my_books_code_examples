@@ -1,0 +1,4 @@
+# Packages that start with @acme/ come from here
+[install.scopes."@acme"]
+url = "https://npm.acme.example/"
+token = "$ACME_NPM_TOKEN"

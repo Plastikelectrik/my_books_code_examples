@@ -1,0 +1,16 @@
+namespace ch05.piggy
+
+test "putting in and taking out" {
+    let savings: u64 = 100
+    savings = savings + 50
+    assert savings == 150
+    savings -= 30
+    assert savings == 120
+}
+
+test "a new name with the same word" {
+    let answer = " 42 "
+    let answer = answer.trim()
+    let answer = std.num.parse_u64(answer)?
+    assert answer == 42
+}

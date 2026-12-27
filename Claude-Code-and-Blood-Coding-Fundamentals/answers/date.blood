@@ -1,0 +1,42 @@
+namespace answers.date
+
+@derive(Copy, Eq, std.Show)
+enum BadDate { Shape, Day, Month, Year }
+
+fn days_in(month: u64, year: u64) -> u64 {
+    match month {
+        2 => if answers.decide.is_leap(year) { 29 } else { 28 }
+        4 | 6 | 9 | 11 => 30
+        _ => 31
+    }
+}
+
+fn parse_date(text: str) -> (u64, u64, u64) fails { BadDate } {
+    let parts = text.trim().split("/")
+    if parts.len() != 3 { fail BadDate.Shape }
+    let day = std.num.parse_u64(parts[0]) catch {
+        _ => fail BadDate.Day
+    }
+    let month = std.num.parse_u64(parts[1]) catch {
+        _ => fail BadDate.Month
+    }
+    let year = std.num.parse_u64(parts[2]) catch {
+        _ => fail BadDate.Year
+    }
+    // The month first: the day depends on it
+    if month < 1 || month > 12 { fail BadDate.Month }
+    if day < 1 || day > days_in(month, year) {
+        fail BadDate.Day
+    }
+    (day, month, year)
+}
+
+test "good ones" {
+    assert parse_date("24/12/2026")? == (24, 12, 2026)
+    assert parse_date("29/02/2024")? == (29, 2, 2024)
+}
+test "bad ones" {
+    assert (try parse_date("24-12-2026")) == .Err(.Shape)
+    assert (try parse_date("31/02/2026")) == .Err(.Day)
+    assert (try parse_date("1/13/2026")) == .Err(.Month)
+}

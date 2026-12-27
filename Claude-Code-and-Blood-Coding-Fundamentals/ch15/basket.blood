@@ -1,0 +1,36 @@
+namespace ch15.basket
+
+@derive(Eq, std.Show)
+struct Basket { items: Vec<(str, u64)> }
+
+fn Basket.add(mut b: Basket, name: str, cents: u64) {
+    b.items.push((name.clone(), cents))
+}
+
+/// From 50 euros, the delivery is free
+fn Basket.total(b: Basket) -> u64 {
+    let sum = 0u64
+    for (_, cents) in b.items { sum += cents }
+    if sum == 0 || sum >= 5000 { sum } else { sum + 490 }
+}
+
+test "a small purchase pays for the delivery" {
+    // Prepare
+    let basket = Basket { items: [] }
+    basket.add("book", 1500)
+
+    // Do
+    let total = basket.total()
+
+    // Check
+    assert total == 1990
+}
+
+test "from 50 euros on, it is free" {
+    assert Basket { items: [("lamp", 5000)] }.total() == 5000
+    assert Basket { items: [("lamp", 4999)] }.total() == 5489
+}
+
+test "an empty basket costs nothing" {
+    assert Basket { items: [] }.total() == 0
+}

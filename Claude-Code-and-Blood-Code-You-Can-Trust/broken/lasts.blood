@@ -1,0 +1,21 @@
+namespace broken.lasts
+
+fn lasts(seconds: u64) -> str {
+    let h = seconds / 3600
+    let m = seconds / 60 % 60
+    let s = seconds % 60
+    if h > 0 { return "$h h $m min" }
+    if m > 0 { return "$m min $s s" }
+    "$s s"
+}
+
+test "the agreement about durations" {
+    let agreed: Vec<(u64, str)> = [
+        (0, "0 s"), (45, "45 s"),
+        (60, "1 min"), (95, "1 min 35 s"),
+        (3600, "1 h"),
+    ]
+    for (seconds, text) in agreed {
+        std.test.assert_eq("$seconds", lasts(seconds), text)
+    }
+}

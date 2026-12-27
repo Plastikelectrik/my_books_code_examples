@@ -1,0 +1,81 @@
+namespace ch13.river
+
+/// Who is already on the other bank
+@derive(Copy, Eq, std.Hash, std.Show)
+struct Bank { man: bool, wolf: bool, goat: bool, leaf: bool }
+
+@derive(Copy, Eq, std.Show)
+enum Trip { Alone, WithWolf, WithGoat, WithCabbage }
+
+struct River {}
+
+/// Is anybody going to be eaten?
+fn is_calm(b: Bank) -> bool {
+    let is_goat_safe = b.goat == b.man || b.goat != b.wolf
+    let is_leaf_safe = b.leaf == b.man || b.goat != b.leaf
+    is_goat_safe && is_leaf_safe
+}
+
+impl verify.Model<Bank, Trip> for River {
+    fn init(_m: Self, mut out: Vec<Bank>) {
+        out.push(Bank {
+            man: false, wolf: false, goat: false, leaf: false,
+        })
+    }
+
+    fn actions(m: Self, b: Bank, mut out: Vec<Trip>) {
+        let all: Vec<Trip> =
+            [.Alone, .WithWolf, .WithGoat, .WithCabbage]
+        for t in all {
+            if m.step(b, t).is_some() { out.push(t) }
+        }
+    }
+
+    fn step(_m: Self, b: Bank, t: Trip) -> Option<Bank> {
+        let next = Bank { man: !b.man, ..b }
+        match t {
+            .Alone => {}
+            .WithWolf => {
+                if b.wolf != b.man { return .None }
+                next.wolf = !b.wolf
+            }
+            .WithGoat => {
+                if b.goat != b.man { return .None }
+                next.goat = !b.goat
+            }
+            .WithCabbage => {
+                if b.leaf != b.man { return .None }
+                next.leaf = !b.leaf
+            }
+        }
+        if is_calm(next) { .Some(next) } else { .None }
+    }
+
+    /// The "error" that we want to be found
+    fn check(
+        _m: Self, b: Bank, mut broken: Vec<verify.FailureId>,
+    ) {
+        if b.man && b.wolf && b.goat && b.leaf {
+            let kind = verify.FailureKind.Custom("all across")
+            broken.push(verify.FailureId.invariant("end", kind))
+        }
+    }
+}
+
+impl verify.Named<Trip> for River {
+    fn action_name(_m: Self, t: Trip) -> str { "$t" }
+}
+
+pub fn main() needs { std.sys.Stdio }
+    fails { std.sys.IoError }
+{
+    let spec = verify.spec<River, Bank, Trip>(River {})
+    let found = spec.try_explore(.{ name: "river" })
+    if found.verdict is .Violated { witness, .. } {
+        if witness is .Trace { steps, .. } {
+            for step in steps {
+                std.sys.Stdio.write_out("$step\n")?
+            }
+        }
+    }
+}

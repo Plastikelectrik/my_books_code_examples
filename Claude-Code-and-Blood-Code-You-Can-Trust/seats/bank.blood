@@ -1,0 +1,24 @@
+namespace seats
+
+/// What the bank answers, if the answer arrives
+@derive(Copy, Eq, std.Show)
+pub enum Answer { Charged, Refused }
+
+/// Nobody knows whether it charged or not
+@derive(Copy, Eq, std.Show)
+pub struct Silence {}
+
+/// The door to the money. The order number is the key: asking
+/// twice with the same one never charges twice
+pub service Bank {
+    fn charge(key: OrderId, cents: u64) -> Answer
+        fails { Silence }
+}
+
+/// The door to the memory. A line is safe when `add` returns
+pub service Journal {
+    fn add(line: str) fails { std.sys.IoError }
+    fn all() -> str fails { std.sys.IoError }
+    /// Forgets what comes after the first `len` bytes
+    fn keep(len: u64) fails { std.sys.IoError }
+}

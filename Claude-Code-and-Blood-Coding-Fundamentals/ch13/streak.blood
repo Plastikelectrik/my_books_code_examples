@@ -1,0 +1,23 @@
+namespace ch13.streak
+
+fn longest(days: [bool]) -> u64 {
+    let best = 0u64
+    let run = 0u64
+    for done in days {
+        run = if done { run + 1 } else { 0 }
+        best = std.num.max(best, run)
+    }
+    best
+}
+
+test "a gap at the end, in the middle, and at the beginning" {
+    assert longest([true, true, false]) == 2
+    assert longest([true, false, true, true, true]) == 3
+    assert longest([false, true]) == 1
+}
+
+test "without gaps, and without anything" {
+    assert longest([true, true]) == 2
+    assert longest([false, false]) == 0
+    assert longest([]) == 0
+}

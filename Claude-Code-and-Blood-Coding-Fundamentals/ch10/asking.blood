@@ -1,0 +1,33 @@
+namespace ch10.asking
+
+test "questions of yes or no" {
+    let marks: Vec<u64> = [7, 4, 9, 5]
+    assert marks.any { m => m == 9 }
+    assert !marks.all { m => m >= 5 }
+    assert marks.count { m => m >= 5 } == 3
+}
+
+test "adding up" {
+    let marks: Vec<u64> = [7, 4, 9, 5]
+    assert marks.fold(0u64) { sum, m => sum + m } == 25
+}
+
+test "in order" {
+    let marks: Vec<u64> = [7, 4, 9, 5]
+    marks.sort()
+    assert marks == [4, 5, 7, 9]
+    marks.sort_by { a, b => b.cmp(a) }
+    assert marks == [9, 7, 5, 4]
+}
+
+test "sorting words by their length" {
+    let words = ["pear", "fig", "banana"]
+    words.sort_by { a, b => a.len().cmp(b.len()) }
+    assert words == ["fig", "pear", "banana"]
+}
+
+test "a piece of a list" {
+    let days = ["Mon", "Tue", "Wed", "Thu", "Fri"]
+    assert days[1..3] == ["Tue", "Wed"]
+    assert days[..2].len() == 2
+}

@@ -1,0 +1,32 @@
+namespace ch08.decide
+
+struct Letter { to: str, body: str }
+
+/// Pure: it only thinks, and it needs nothing
+fn letters(customers: [ch08.mail.Customer]) -> Vec<Letter> {
+    [
+        Letter {
+            to: c.email.clone(),
+            body: "You owe ${c.owes} cents",
+        }
+        for c in customers if c.owes > 0
+    ]
+}
+
+/// It touches the world, and is so simple that it hardly fails
+fn deliver(letters: [Letter]) -> u64
+    needs { ch08.mail.Mailer }
+{
+    let sent = 0u64
+    for l in letters {
+        let result = try ch08.mail.Mailer.send(l.to, l.body)
+        if result.is_ok() { sent += 1 }
+    }
+    sent
+}
+
+test "the thinking part" {
+    let all = letters(ch08.mail.customers())
+    assert all.len() == 2
+    assert all[0].body == "You owe 500 cents"
+}

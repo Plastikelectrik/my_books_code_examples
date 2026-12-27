@@ -1,0 +1,39 @@
+namespace seats
+
+/// The same desk, with a shortcut from seat to order
+pub struct Stadium { desk: Desk, by_seat: Map<Seat, OrderId> }
+
+pub fn Stadium.new(seats: u64) -> Stadium {
+    Stadium { desk: Desk.new(seats), by_seat: Map.new() }
+}
+
+pub fn Stadium.owner(s: Stadium, seat: Seat)
+    -> Option<OrderId>
+{
+    s.by_seat.lookup(seat)
+}
+
+/// The only place in which both things change
+pub fn Stadium.apply(mut s: Stadium, event: Event) {
+    let order = match event {
+        .Held { order, .. } => order
+        .Asked(order) => order
+        .Sold(order) => order
+        .Freed(order) => order
+    }
+    // What it had before the event...
+    s.unlink(order)
+    s.desk.apply(event)
+    // ...and what it has afterward
+    if s.desk.phase(order) is .Some(phase) {
+        if phase.seat() is .Some(seat) {
+            let _ = s.by_seat.insert(seat, order)
+        }
+    }
+}
+
+fn Stadium.unlink(mut s: Stadium, order: OrderId) {
+    let .Some(phase) = s.desk.phase(order) else { return }
+    let .Some(seat) = phase.seat() else { return }
+    let _ = s.by_seat.remove(seat)
+}

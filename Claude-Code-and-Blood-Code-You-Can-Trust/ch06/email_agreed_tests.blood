@@ -1,0 +1,19 @@
+namespace ch06.email
+
+test "it is always stored in the same way" {
+    assert Email.parse(" Ada@Example.org ")?.text()
+        == "ada@example.org"
+}
+
+test "what is not an address" {
+    let cases: Vec<(str, BadEmail)> = [
+        ("ada", .NoAt),
+        ("a@b@c.org", .NoAt),
+        ("@example.org", .NoName),
+        ("ada@example", .NoDomain),
+        ("ada@.org", .NoDomain),
+    ]
+    for (text, why) in cases {
+        assert (try Email.parse(text)) == .Err(why)
+    }
+}

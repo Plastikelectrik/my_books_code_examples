@@ -1,0 +1,75 @@
+namespace projects.lighthouse
+
+/// One turn: what is done, and what is answered
+fn Game.act(mut g: Game, c: Command) -> str {
+    match c {
+        .Look => g.describe()
+        .Go(way) => {
+            let .Some(there) = beyond(g.place, way)
+                else { return "You cannot go that way." }
+            if there == .Lamp && g.key_here {
+                return "The door of the lamp is locked."
+            }
+            g.place = there
+            g.describe()
+        }
+        .Take => match g.place {
+            .Beach if g.key_here => {
+                g.key_here = false
+                "You have the key."
+            }
+            .Cellar if g.matches_here => {
+                g.matches_here = false
+                "You have the matches."
+            }
+            _ => "There is nothing to take."
+        }
+        .Light => {
+            if g.place != .Lamp { return "Light what?" }
+            if g.matches_here { return "With what?" }
+            g.is_lit = true
+            "Far away, a ship turns in time."
+        }
+    }
+}
+
+/// Plays a list of commands, and returns the last answer
+fn play(mut g: Game, script: [str]) -> str {
+    let last = ""
+    for text in script {
+        last = match understand(text) {
+            .Some(c) => g.act(c)
+            .None => "I do not understand."
+        }
+    }
+    last
+}
+
+test "it can be won" {
+    let g = Game.new()
+    let end = play(mut g, [
+        "take", "north", "down", "take", "up", "up", "light",
+    ])
+    assert g.is_lit
+    assert end == "Far away, a ship turns in time."
+}
+
+test "without the key there is no way up" {
+    let g = Game.new()
+    let end = play(mut g, ["north", "up"])
+    assert end == "The door of the lamp is locked."
+    assert g.place == .Hall
+}
+
+test "nobody lights it without matches"
+    (seed: u64, mut t: std.Tape)
+{
+    let words: Vec<str> = [
+        "n", "s", "u", "d", "take", "light", "look", "dance",
+    ]
+    let g = Game.new()
+    for _ in 0..t.pick(60) {
+        let _ = play(mut g, [words[t.pick(8)].clone()])
+        if g.is_lit { assert !g.key_here && !g.matches_here }
+    }
+}

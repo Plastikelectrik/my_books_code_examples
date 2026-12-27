@@ -1,0 +1,27 @@
+namespace answers.clock
+
+service Clock { fn now() -> u64 }
+
+layer Backward: Clock {
+    let at: std.sync.Mutex<u64> =
+        std.sync.Mutex.new<u64>(1000)
+
+    fn now() -> u64 {
+        at.with { mut t =>
+            t -= 1
+            t
+        }
+    }
+}
+
+/// Seconds since `start`, whatever the clock does
+fn elapsed(start: u64) -> u64 needs { Clock } {
+    Clock.now().saturating_sub(start)
+}
+
+test "time never traps us" {
+    provide { Backward } {
+        let start = Clock.now()
+        assert elapsed(start) == 0
+    }
+}

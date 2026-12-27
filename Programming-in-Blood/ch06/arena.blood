@@ -1,0 +1,24 @@
+namespace ch06.arena
+
+/// The longest rise in a list, with a temporary table
+fn longest_rise(xs: [u64]) -> u64 {
+    if xs.is_empty() { return 0 }
+    provide { std.mem.Arena } {
+        let best = std.slice.new<u64>(xs.len(), 1)
+        let top = 1u64
+        for i in 1..xs.len() {
+            for j in 0..i {
+                if xs[j] < xs[i] {
+                    best[i] = std.num.max(best[i], best[j] + 1)
+                }
+            }
+            top = std.num.max(top, best[i])
+        }
+        top
+    }
+}
+
+test "3, 7, 10, 11" {
+    assert longest_rise([3, 9, 7, 10, 2, 11]) == 4
+    assert longest_rise([5, 4, 3]) == 1
+}

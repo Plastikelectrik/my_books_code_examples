@@ -1,0 +1,23 @@
+2027-01-12T09:00:07Z ##[group]bun install
+2027-01-12T09:01:07Z bun install v1.5.0 (9749a871a)
+2027-01-12T09:02:07Z 
+2027-01-12T09:03:07Z [1.00ms] done
+2027-01-12T09:04:07Z ##[endgroup]
+2027-01-12T09:05:07Z ##[group]bun test
+2027-01-12T09:06:07Z bun test v1.5.0 (9749a871a)
+2027-01-12T09:07:07Z 
+2027-01-12T09:08:07Z cart.test.ts:
+2027-01-12T09:09:07Z (pass) empty cart [0.22ms]
+2027-01-12T09:10:07Z error: expect(received).toBe(expected)
+2027-01-12T09:11:07Z 
+2027-01-12T09:12:07Z Expected: 121
+2027-01-12T09:13:07Z Received: 120
+2027-01-12T09:14:07Z 
+2027-01-12T09:15:07Z (fail) adds the tax [0.12ms]
+2027-01-12T09:16:07Z 
+2027-01-12T09:17:07Z  1 pass
+2027-01-12T09:18:07Z  1 fail
+2027-01-12T09:19:07Z  2 expect() calls
+2027-01-12T09:20:07Z Ran 2 tests across 1 file. [9.00ms]
+2027-01-12T09:21:07Z ##[endgroup]
+2027-01-12T09:22:07Z ##[error]Process completed with exit code 1.

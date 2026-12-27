@@ -1,0 +1,6 @@
+fn area(width: u64, height: u64) -> u64 { width * height }
+
+pub fn main() -> u8 {
+    dbg(area(3, 4, 5))
+    0
+}

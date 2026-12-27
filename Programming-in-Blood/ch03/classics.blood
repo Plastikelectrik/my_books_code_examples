@@ -1,0 +1,65 @@
+namespace ch03.classics
+
+/// The largest number that divides both
+fn gcd(a: u64, b: u64) -> u64 {
+    loop (x: u64 = a, y: u64 = b) {
+        if y == 0 { break x }
+        continue(y, x % y)
+    }
+}
+
+/// Has the number been typed correctly?
+fn is_card(text: str) -> bool {
+    let sum = 0u64
+    let count = 0u64
+    let i = text.len()
+    while i > 0 {
+        i -= 1
+        let c = text.byte(i)
+        if c == ' ' { continue }
+        if c < '0' || c > '9' { return false }
+        let digit = (c - '0').to_u64()
+        // From the right, every second one is doubled
+        if count % 2 == 1 {
+            digit *= 2
+            if digit > 9 { digit -= 9 }
+        }
+        sum += digit
+        count += 1
+    }
+    count > 1 && sum % 10 == 0
+}
+
+fn in_base(n: u64, base: u64) -> str
+    requires base >= 2 && base <= 16
+{
+    if n == 0 { return "0" }
+    let digits = "0123456789abcdef"
+    let out = ""
+    let rest = n
+    while rest > 0 {
+        let d = rest % base
+        out = "${digits[d..d + 1]}$out"
+        rest /= base
+    }
+    out
+}
+
+test "two thousand years, and still correct" {
+    assert gcd(48, 36) == 12
+    assert gcd(7, 5) == 1 && gcd(9, 0) == 9
+}
+
+test "one wrong digit is noticed" {
+    // A test number, which does not belong to anybody
+    assert is_card("4242 4242 4242 4242")
+    assert !is_card("4242 4242 4242 4243")
+    assert !is_card("4242 4242 4224 4243")
+    assert !is_card("") && !is_card("card")
+}
+
+test "the same number, in other clothes" {
+    assert in_base(255, 2) == "11111111"
+    assert in_base(255, 16) == "ff"
+    assert in_base(0, 7) == "0"
+}

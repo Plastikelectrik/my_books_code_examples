@@ -1,0 +1,32 @@
+namespace ch03.lists
+
+/// How many readings are above the limit
+fn alarms(readings: [u64], limit: u64) -> u64 {
+    let n = 0u64
+    for r in readings {
+        if r > limit { n += 1 }
+    }
+    n
+}
+
+/// The same, asking the list
+fn alarms_short(readings: [u64], limit: u64) -> u64 {
+    let high = readings.to_vec().filter { r => r > limit }
+    high.len()
+}
+
+/// The position of the first one, if there is any
+fn first_alarm(readings: [u64], limit: u64) -> Option<u64> {
+    for i in 0..readings.len() {
+        if readings[i] > limit { return .Some(i) }
+    }
+    .None
+}
+
+test "a hot day" {
+    let day: Vec<u64> = [18, 24, 31, 35, 29]
+    assert alarms(day, 30) == 2
+    assert alarms_short(day, 30) == 2
+    assert first_alarm(day, 30) == .Some(2)
+    assert first_alarm(day, 40) == .None
+}

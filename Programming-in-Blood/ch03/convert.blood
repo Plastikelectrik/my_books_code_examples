@@ -1,0 +1,26 @@
+namespace ch03.convert
+
+fn average(total: u64, count: u32) -> f64 {
+    total.to_f64() / count.to_f64()
+}
+
+test "it says what it does" {
+    assert average(10, 4) == 2.5
+}
+
+test "what does not fit is cut" {
+    let big = 300u64
+    assert big.to_u8() == 44
+    let below: i64 = -1
+    assert below.to_u64() == 18_446_744_073_709_551_615
+}
+
+test "limit first, and then convert" {
+    let big = 300u64
+    assert std.num.min(big, 255).to_u8() == 255
+}
+
+test "decimals stop at the edge" {
+    assert (-3.7f64).to_u64() == 0
+    assert 3.99f64.to_u64() == 3
+}

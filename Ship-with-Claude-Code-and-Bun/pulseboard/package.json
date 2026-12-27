@@ -1,0 +1,15 @@
+{
+  "name": "pulseboard",
+  "version": "1.0.0",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "dev": "bun --watch src/main.ts",
+    "start": "bun src/main.ts",
+    "verify": "bun lint && bun check && bun test",
+    "fix": "bun lint --fix && bun fmt"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.5.0"
+  }
+}

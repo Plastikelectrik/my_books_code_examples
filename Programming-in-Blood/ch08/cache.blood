@@ -1,0 +1,78 @@
+namespace ch08.cache
+
+service Weather { fn degrees(city: str) -> i64 }
+service Clock { fn minute() -> u64 }
+
+struct Known { degrees: i64, until: u64 }
+
+/// It wraps any other Weather
+layer Cached: Weather needs { Weather, Clock } {
+    let known: std.sync.Mutex<Map<str, Known>> =
+        std.sync.Mutex.new<Map<str, Known>>(Map.new())
+
+    fn degrees(city: str) -> i64 {
+        let now = Clock.minute()
+        let old = known.with { m => fresh(m, city, now) }
+        if old is .Some(d) { return d }
+        let d = Weather.degrees(city)
+        known.with { mut m =>
+            let entry = Known { degrees: d, until: now + 10 }
+            let _ = m.insert(city.clone(), move entry)
+        }
+        d
+    }
+}
+
+fn fresh(m: Map<str, Known>, city: str, now: u64)
+    -> Option<i64>
+{
+    let .Some(k) = m.get_view(city) else { return .None }
+    if now < k.until { .Some(k.degrees) } else { .None }
+}
+
+// ---- For the test: a service that counts, and a clock
+
+service Control { fn asked() -> u64; fn advance(m: u64) -> () }
+
+layer Fake: Weather, Clock, Control {
+    let state: std.sync.Mutex<Vec<u64>> =
+        std.sync.Mutex.new<Vec<u64>>([0, 0])
+
+    fn degrees(city: str) -> i64 {
+        state.with { mut s => s[0] += 1 }
+        city.len().to_i64() + 10
+    }
+    fn minute() -> u64 { state.with { s => s[1] } }
+    fn asked() -> u64 { state.with { s => s[0] } }
+    fn advance(m: u64) -> () {
+        state.with { mut s => s[1] += m }
+    }
+}
+
+test "ten questions, one trip" {
+    provide { Fake } {
+        provide { Cached } {
+            for _ in 0..10u64 {
+                assert Weather.degrees("Oslo") == 14
+            }
+            assert Control.asked() == 1
+            // Another city is another question
+            assert Weather.degrees("Rome") == 14
+            assert Control.asked() == 2
+        }
+    }
+}
+
+test "what is old is asked again" {
+    provide { Fake } {
+        provide { Cached } {
+            let _ = Weather.degrees("Oslo")
+            Control.advance(9)
+            let _ = Weather.degrees("Oslo")
+            assert Control.asked() == 1
+            Control.advance(1)
+            let _ = Weather.degrees("Oslo")
+            assert Control.asked() == 2
+        }
+    }
+}

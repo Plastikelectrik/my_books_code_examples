@@ -1,0 +1,47 @@
+namespace broken.fields
+
+fn write(fields: [str]) -> str {
+    let out: Vec<str> = []
+    for f in fields {
+        out.push(f.replace(",", "\\,").replace("\\", "\\\\"))
+    }
+    std.text.join(out, ",")
+}
+
+fn read(line: str) -> Vec<str> {
+    let out: Vec<str> = []
+    let now = ""
+    let is_escaped = false
+    for c in line.chars() {
+        if is_escaped {
+            now.push(std.text.from_scalar(c))
+            is_escaped = false
+        } else if c == '\\' {
+            is_escaped = true
+        } else if c == ',' {
+            out.push(move now)
+            now = ""
+        } else {
+            now.push(std.text.from_scalar(c))
+        }
+    }
+    out.push(move now)
+    out
+}
+
+test "simple fields" {
+    assert read(write(["ada", "london"])) == ["ada", "london"]
+}
+
+test "what is written is what is read"
+    (seed: u64, mut t: std.Tape)
+{
+    let pieces: Vec<str> = ["a", " ", "é", ",", "\\"]
+    let fields = t.vec(3) { mut t =>
+        let f = ""
+        for _ in 0..t.pick(4) { f.push(pieces[t.pick(5)]) }
+        f
+    }
+    fields.push("end")
+    assert read(write(fields)) == fields
+}

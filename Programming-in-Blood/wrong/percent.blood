@@ -1,0 +1,9 @@
+namespace wrong.percent
+
+type Percent = u64 where self <= 100
+
+fn discount(cents: u64, off: Percent) -> u64 {
+    cents - cents * off / 100
+}
+
+pub fn main() -> u8 { discount(1000, 250).to_u8() }

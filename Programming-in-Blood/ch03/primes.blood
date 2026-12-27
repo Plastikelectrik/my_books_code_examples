@@ -1,0 +1,20 @@
+namespace ch03.primes
+
+fn is_prime(n: u64) -> bool {
+    if n < 2 { return false }
+    let d = 2u64
+    while d * d <= n {
+        if n % d == 0 { return false }
+        d += 1
+    }
+    true
+}
+
+fn primes(to: u64) -> Vec<u64> {
+    [n for n in 2..=to if is_prime(n)]
+}
+
+test "the first primes" {
+    assert primes(20) == [2, 3, 5, 7, 11, 13, 17, 19]
+    assert primes(1).is_empty()
+}

@@ -1,0 +1,8 @@
+namespace ch13.fee
+
+/// The fee for a book returned late, in cents
+fn fee(days_late: u64, age: u64) -> u64 {
+    if days_late <= 3 { return 0 }
+    let rate = if age < 14 { 5u64 } else { 20 }
+    std.num.min((days_late - 3) * rate, 1000)
+}

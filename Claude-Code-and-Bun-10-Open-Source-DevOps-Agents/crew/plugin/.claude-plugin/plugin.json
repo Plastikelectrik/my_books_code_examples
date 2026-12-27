@@ -1,0 +1,7 @@
+{
+  "name": "devops-crew",
+  "version": "0.1.0",
+  "description": "Ask the DevOps crew from your terminal",
+  "author": { "name": "The Crew contributors" },
+  "license": "MIT"
+}

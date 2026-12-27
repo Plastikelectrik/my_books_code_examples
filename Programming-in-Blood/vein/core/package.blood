@@ -1,0 +1,6 @@
+/// The heart of Vein: it only thinks. It touches nothing.
+Package {
+    name: "vein"
+    version: "0.1.0"
+    caps: []
+}

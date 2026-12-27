@@ -1,0 +1,15 @@
+namespace ch04.left
+
+fn left(total: u64, seen: u64) -> str {
+    if seen >= total { return "finished" }
+    "${total - seen} minutes"
+}
+
+test "halfway" {
+    assert left(120, 45) == "75 minutes"
+}
+
+test "at the end, and a bit beyond" {
+    assert left(120, 120) == "finished"
+    assert left(120, 121) == "finished"
+}

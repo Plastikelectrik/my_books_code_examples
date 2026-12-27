@@ -1,0 +1,32 @@
+namespace ch08.receipt
+
+/// 1250 -> "12.50"
+fn euros(cents: u64) -> str {
+    let rest = cents % 100
+    let zero = if rest < 10 { "0" } else { "" }
+    "${cents / 100}.$zero$rest"
+}
+
+/// It thinks: from numbers to a text
+fn receipt(people: u64, cents: u64) -> str {
+    let each = (cents + people - 1) / people
+    "Total: ${euros(cents)}\nEach one: ${euros(each)}\n"
+}
+
+/// It speaks: it takes the text to the screen
+pub fn main() needs { std.sys.Stdio }
+    fails { std.sys.IoError }
+{
+    std.sys.Stdio.write_out(receipt(3, 4000))?
+}
+
+test "always two digits" {
+    assert euros(1250) == "12.50"
+    assert euros(5) == "0.05"
+    assert euros(0) == "0.00"
+}
+
+test "nobody pays less than what is needed" {
+    let text = receipt(3, 4000)
+    assert text == "Total: 40.00\nEach one: 13.34\n"
+}

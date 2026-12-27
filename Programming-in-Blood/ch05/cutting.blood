@@ -1,0 +1,28 @@
+namespace ch05.cutting
+
+/// "key = value" -> the two parts
+fn pair(line: str) -> Option<(str, str)> {
+    let at = line.find("=") catch {
+        std.NotFound { .. } => return .None
+    }
+    .Some((line[..at].trim(), line[at + 1..].trim()))
+}
+
+test "a line of configuration" {
+    let .Some((key, value)) = pair("port =  8080 ") else {
+        assert false
+        return
+    }
+    assert key == "port" && value == "8080"
+    assert pair("nothing here").is_none()
+}
+
+test "the everyday ones" {
+    let path = "logs/2026/app.log"
+    assert path.starts_with("logs/") && path.ends_with(".log")
+    assert path.contains("2026")
+    assert path.replace("/", ":") == "logs:2026:app.log"
+    assert path.split("/") == ["logs", "2026", "app.log"]
+    assert "a\nb\n".lines() == ["a", "b"]
+    assert std.text.upper("año") == "AÑO"
+}

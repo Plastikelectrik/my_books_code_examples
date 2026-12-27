@@ -1,0 +1,17 @@
+namespace katas.k04
+
+fn change(cents: u64) -> Vec<u64> {
+    let left = cents
+    let out: Vec<u64> = []
+    for coin in [50u64, 20, 10, 5, 2, 1] {
+        out.push(left / coin)
+        left = left % coin
+    }
+    out
+}
+
+test "kata: change" {
+    assert change(0) == [0, 0, 0, 0, 0, 0]
+    assert change(88) == [1, 1, 1, 1, 1, 1]
+    assert change(140) == [2, 2, 0, 0, 0, 0]
+}

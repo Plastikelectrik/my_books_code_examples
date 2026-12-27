@@ -1,0 +1,24 @@
+namespace extra.votes
+
+struct Count { yes: u64, no: u64 }
+
+fn count(votes: [bool]) -> Count {
+    let c = Count { yes: 0, no: 0 }
+    for v in votes { if v { c.yes += 1 } else { c.no += 1 } }
+    c
+}
+
+/// Two halves counted by two people, and added up
+fn join(a: Count, b: Count) -> Count {
+    Count { yes: a.yes + b.yes, no: a.no + b.no }
+}
+
+test "it does not matter where it is cut"
+    (seed: u64, mut t: std.Tape)
+{
+    let votes = t.vec(20) { mut t => t.bool() }
+    let cut = t.pick(votes.len() + 1)
+    let all = count(votes)
+    let two = join(count(votes[..cut]), count(votes[cut..]))
+    assert all.yes == two.yes && all.no == two.no
+}

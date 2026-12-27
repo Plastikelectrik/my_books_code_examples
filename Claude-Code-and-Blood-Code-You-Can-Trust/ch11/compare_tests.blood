@@ -1,0 +1,34 @@
+namespace ch11.peak
+
+/// The mistake that we feared: those who arrive go first
+fn peak_wrong(stays: [Stay]) -> u64 {
+    let events: Vec<(u64, i64)> = []
+    for s in stays {
+        events.push((s.from, 1))
+        events.push((s.to, -1))
+    }
+    events.sort_by { a, b =>
+        if a.0 == b.0 { b.1.cmp(a.1) } else { a.0.cmp(b.0) }
+    }
+    let now = 0i64
+    let most = 0i64
+    for (_, change) in events {
+        now += change
+        most = std.num.max(most, now)
+    }
+    std.num.max(most, 0).to_u64()
+}
+
+test "it finds the case of the same day" {
+    let found = verify.check_compare<Vec<Stay>, u64>(
+        .{ name: "peak", seed: 1, trials: 200 },
+        { mut t: std.Tape => any_stays(mut t) },
+        { xs: Vec<Stay> => peak_wrong(xs) },
+        { xs: Vec<Stay> => peak_slow(xs) },
+    )
+    let .Violated { detail, .. } = found
+        else { assert false; return }
+    // Two stays, one behind the other, are enough
+    let last = detail.find("smallest") ?? 0
+    let _ = dbg(detail[last..].clone())
+}

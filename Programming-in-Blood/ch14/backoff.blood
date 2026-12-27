@@ -1,0 +1,48 @@
+namespace ch14.backoff
+
+service Remote { fn ping() -> () fails { Busy } }
+
+@derive(Copy, Eq, std.Show)
+struct Busy { try_again: bool }
+
+/// Waits 1, 2, and 4 seconds between attempts
+fn insist() -> u64
+    needs { Remote, std.tasks.Tasks }
+    fails { Busy, std.tasks.Cancelled }
+{
+    let wait = 1i64
+    for attempt in 1..=3u64 {
+        let answer = try Remote.ping()
+        if answer.is_ok() { return attempt }
+        std.tasks.sleep(std.time.seconds(wait))?
+        wait *= 2
+    }
+    Remote.ping()?
+    4
+}
+
+layer Never: Remote {
+    fn ping() -> () fails { Busy } {
+        fail Busy { try_again: true }
+    }
+}
+layer Always: Remote { fn ping() -> () {} }
+
+test "at the first attempt, if everything goes well" {
+    provide { std.tasks.Tasks.Deterministic, Always } {
+        assert insist()? == 1
+    }
+}
+
+@timeout(ms: 2000)
+test "it gives up after waiting seven seconds" {
+    provide {
+        std.tasks.Tasks.Deterministic, std.tasks.SimClock, Never
+    } {
+        let gave_up = try { let _ = insist()?; false } catch {
+            Busy { .. } => true
+            std.tasks.Cancelled { .. } => false
+        }
+        assert gave_up
+    }
+}

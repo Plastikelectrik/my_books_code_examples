@@ -1,0 +1,23 @@
+namespace ch12.league
+
+@derive(Eq, std.Show)
+struct Match {
+    home: str
+    home_goals: u64
+    away: str
+    away_goals: u64
+}
+
+@derive(Eq, std.Show)
+struct Team {
+    name: str
+    played: u64 = 0
+    scored: u64 = 0
+    conceded: u64 = 0
+    points: u64 = 0
+}
+
+/// It can be negative
+fn Team.difference(t: Team) -> i64 {
+    t.scored.to_i64() - t.conceded.to_i64()
+}

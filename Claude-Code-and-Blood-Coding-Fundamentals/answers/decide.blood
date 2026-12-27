@@ -1,0 +1,65 @@
+namespace answers.decide
+
+fn grade(points: u64) -> str
+    requires points <= 100
+{
+    if points < 50 { return "fail" }
+    if points < 70 { return "pass" }
+    if points < 90 { return "good" }
+    "excellent"
+}
+
+fn is_leap(year: u64) -> bool {
+    year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
+}
+
+fn triangle(a: u64, b: u64, c: u64) -> str {
+    // The longest side has to be shorter than the other two
+    if a + b <= c || a + c <= b || b + c <= a { return "none" }
+    if a == b && b == c { return "equilateral" }
+    if a == b || b == c || a == c { return "isosceles" }
+    "scalene"
+}
+
+fn beats(a: str, b: str) -> bool {
+    match (a, b) {
+        ("rock", "scissors") => true
+        ("scissors", "paper") => true
+        ("paper", "rock") => true
+        _ => false
+    }
+}
+
+fn is_hand(s: str) -> bool {
+    s == "rock" || s == "paper" || s == "scissors"
+}
+
+fn winner(first: str, second: str) -> Option<str> {
+    if !is_hand(first) || !is_hand(second) { return .None }
+    if first == second { return .Some("tie") }
+    .Some(if beats(first, second) { "first" } else { "second" })
+}
+
+test "each border of the marks" {
+    assert grade(49) == "fail" && grade(50) == "pass"
+    assert grade(69) == "pass" && grade(70) == "good"
+    assert grade(89) == "good" && grade(90) == "excellent"
+}
+test "four years for the three parts of the rule" {
+    assert is_leap(2024) && !is_leap(2025)
+    assert !is_leap(1900) && is_leap(2000)
+}
+test "triangles, and what is not one" {
+    assert triangle(3, 3, 3) == "equilateral"
+    assert triangle(3, 5, 3) == "isosceles"
+    assert triangle(3, 4, 5) == "scalene"
+    assert triangle(1, 2, 10) == "none"
+    assert triangle(1, 2, 3) == "none"
+    assert triangle(0, 0, 0) == "none"
+}
+test "rock, paper, scissors" {
+    assert winner("rock", "scissors") == .Some("first")
+    assert winner("rock", "paper") == .Some("second")
+    assert winner("rock", "rock") == .Some("tie")
+    assert winner("rock", "lizard") == .None
+}

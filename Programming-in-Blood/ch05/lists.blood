@@ -1,0 +1,42 @@
+namespace ch05.lists
+
+test "building and looking" {
+    let queue: Vec<str> = []
+    queue.push("Ada")
+    queue.push("Bo")
+    queue.push("Cam")
+    assert queue.len() == 3
+    assert queue[0] == "Ada"
+    // An index that may not exist
+    assert queue.get_view(9).is_none()
+    assert queue.contains("Bo")
+}
+
+test "removing, in two ways" {
+    let a: Vec<u64> = [10, 20, 30, 40]
+    let b = a.clone()
+    assert a.remove(1)? == 20
+    assert a == [10, 30, 40]
+    assert b.swap_remove(1)? == 20
+    assert b == [10, 40, 30]
+}
+
+test "sorting" {
+    let words: Vec<str> = ["pear", "fig", "banana"]
+    words.sort()
+    assert words == ["banana", "fig", "pear"]
+    words.sort_by_key { w => w.len() }
+    assert words == ["fig", "pear", "banana"]
+    // From the largest to the smallest
+    let n: Vec<u64> = [3, 9, 4]
+    n.sort_by { a, b => b.cmp(a) }
+    assert n == [9, 4, 3]
+}
+
+test "asking the whole list" {
+    let n: Vec<u64> = [4, 8, 15, 16]
+    assert n.filter { x => x % 2 == 0 } == [4, 8, 16]
+    assert n.map { x => x * 10 } == [40, 80, 150, 160]
+    assert n.fold(0u64) { sum, x => sum + x } == 43
+    assert n.count { x => x > 5 } == 3
+}

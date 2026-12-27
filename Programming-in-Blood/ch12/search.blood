@@ -1,0 +1,26 @@
+namespace ch12.search
+
+/// Looks for the first position that is >= x
+fn lower_bound(sorted: [u64], x: u64) -> u64 {
+    let low = 0u64
+    let high = sorted.len()
+    while low < high {
+        let mid = low + (high - low) / 2
+        if sorted[mid] < x { low = mid + 1 } else { high = mid }
+    }
+    low
+}
+
+/// The same, as a child would do it
+fn obvious(sorted: [u64], x: u64) -> u64 {
+    let n = 0u64
+    for y in sorted { if y < x { n += 1 } }
+    n
+}
+
+test "both say the same" (seed: u64, mut t: std.Tape) {
+    let xs = t.vec(12) { mut t => t.pick(10) }
+    xs.sort()
+    let x = t.pick(12)
+    assert lower_bound(xs, x) == obvious(xs, x)
+}

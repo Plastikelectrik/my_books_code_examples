@@ -1,0 +1,29 @@
+namespace ch07.search
+
+/// Position of the first free seat
+fn first_free(is_taken: [bool]) -> Option<u64> {
+    for i in 0..is_taken.len() {
+        if !is_taken[i] { return .Some(i) }
+    }
+    .None
+}
+
+/// Adds up until the first zero, ignoring what is above 100
+fn valid_sum(readings: [u64]) -> u64 {
+    let sum = 0u64
+    for r in readings {
+        if r == 0 { break }
+        if r > 100 { continue }
+        sum += r
+    }
+    sum
+}
+
+test "the first gap" {
+    assert first_free([true, true, false, false]) == .Some(2)
+    assert first_free([true, true]) == .None
+}
+
+test "a sensor with failures" {
+    assert valid_sum([10, 999, 20, 0, 50]) == 30
+}

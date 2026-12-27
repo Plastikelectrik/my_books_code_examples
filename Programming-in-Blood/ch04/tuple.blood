@@ -1,0 +1,21 @@
+namespace ch04.tuple
+
+fn extremes(xs: [i64]) -> Option<(i64, i64)> {
+    if xs.is_empty() { return .None }
+    let low = xs[0]
+    let high = xs[0]
+    for x in xs {
+        low = std.num.min(low, x)
+        high = std.num.max(high, x)
+    }
+    .Some((low, high))
+}
+
+test "the lowest and the highest" {
+    let .Some((low, high)) = extremes([3, -2, 9]) else {
+        assert false
+        return
+    }
+    assert low == -2 && high == 9
+    assert extremes([]).is_none()
+}

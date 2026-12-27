@@ -1,0 +1,52 @@
+namespace answers.loops
+
+/// None if there are no data
+fn coldest(degrees: [i64]) -> Option<i64> {
+    if degrees.is_empty() { return .None }
+    let least = degrees[0]
+    for d in degrees { if d < least { least = d } }
+    .Some(least)
+}
+
+fn is_perfect(n: u64) -> bool {
+    let sum = 0u64
+    for d in 1..n { if n % d == 0 { sum += d } }
+    n > 0 && sum == n
+}
+
+fn board() -> str {
+    let out = ""
+    for row in 0..8u64 {
+        for column in 0..8u64 {
+            let is_dark = (row + column) % 2 == 0
+            out.push(if is_dark { "#" } else { "." })
+        }
+        out.push("\n")
+    }
+    out
+}
+
+fn fizz(n: u64) -> str {
+    let out = ""
+    for (every, word) in [(3u64, "Fizz"), (5, "Buzz")] {
+        if n % every == 0 { out.push(word) }
+    }
+    if out.is_empty() { "$n" } else { out }
+}
+
+test "below zero" {
+    assert coldest([-3, -8, -1]) == .Some(-8)
+    assert coldest([]) == .None
+}
+test "the three perfect ones" {
+    let found = [n for n in 1..1000u64 if is_perfect(n)]
+    assert found == [6, 28, 496]
+}
+test "chess" {
+    assert board().starts_with("#.#.#.#.\n.#.#.#.#\n")
+}
+test "fizz and buzz" {
+    let all = [fizz(n) for n in 1..=15u64]
+    assert all[2] == "Fizz" && all[4] == "Buzz"
+    assert all[14] == "FizzBuzz" && all[0] == "1"
+}

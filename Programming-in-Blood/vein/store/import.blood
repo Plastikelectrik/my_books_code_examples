@@ -1,0 +1,84 @@
+namespace vein.store
+
+struct Row {
+    at: i64
+    level: i64
+    service: str
+    text: str
+    shape: str
+}
+
+fn number(l: vein.Level) -> i64 {
+    match l { .Debug => 0, .Info => 1, .Warn => 2, .Error => 3 }
+}
+
+/// Where the last complete line ends
+fn last_break(text: str) -> u64 {
+    let bytes: [u8] = text
+    let at = bytes.len()
+    while at > 0 && bytes[at - 1] != '\n' { at -= 1 }
+    at
+}
+
+fn rows_of(text: str) -> Vec<Row> {
+    let rows: Vec<Row> = []
+    let bytes: [u8] = text
+    let at = 0u64
+    while at < bytes.len() {
+        let start = at
+        let end = std.bytes.next_line(bytes, mut at)
+        let .Some(e) = vein.parse(text[start..end])
+            else { continue }
+        // Of what goes well, the summary is enough
+        if e.level < .Warn { continue }
+        rows.push(Row {
+            at: e.at,
+            level: number(e.level),
+            service: e.service.to_owned(),
+            text: e.text.to_owned(),
+            shape: vein.shape(e.text),
+        })
+    }
+    rows
+}
+
+fn save(path: str, rows: [Row], done: u64) -> i64
+    needs { sql.Db }
+    fails { sql.Error }
+{
+    let columns = ["at", "level", "service", "text", "shape"]
+    let n = sql.insert_many("entries", columns, rows) {
+        r, mut out =>
+            out.push(sql.int(r.at))
+            out.push(sql.int(r.level))
+            out.push(sql.text(r.service))
+            out.push(sql.text(r.text))
+            out.push(sql.text(r.shape))
+    }?
+    let mark = done.to_i64()
+    let _ = sql"
+        INSERT INTO files(path, done) VALUES($path, $mark)
+        ON CONFLICT(path) DO UPDATE SET done = excluded.done
+    ".exec()?
+    n
+}
+
+/// Imports what is new in `text`. Returns the number of rows
+pub fn add(path: str, text: str) -> i64
+    needs { sql.Db, std.sys.Clock }
+    fails { sql.Error }
+{
+    let mark = sql"SELECT done FROM files WHERE path = $path"
+        .scalar_opt<i64>()? ?? 0
+    let from = mark.to_u64()
+    // Shorter than the mark: it is another file
+    if from > text.len() { from = 0 }
+    let done = last_break(text)
+    if done <= from { return 0 }
+    let rows = rows_of(text[from..done])
+    sql.tx_write { mut tx =>
+        provide { sql.InTx(tx.id()) } {
+            save(path, rows, done)?
+        }
+    }?
+}

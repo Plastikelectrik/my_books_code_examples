@@ -1,0 +1,51 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Vein, without a server</title>
+<style>
+  body { font: 16px system-ui; max-width: 50em;
+    margin: 2em auto }
+  #drop { border: 3px dashed #999; padding: 2em;
+    text-align: center }
+  td { padding: .3em .8em; border-top: 1px solid #ddd }
+  table { border-collapse: collapse }
+  td:first-child { text-align: right }
+</style>
+<h1>Vein</h1>
+<div id="drop">
+  <p>Drop a log here, or choose it. It does not leave your
+  computer.</p>
+  <input type="file" id="file">
+</div>
+<p id="total"></p>
+<table id="kinds"></table>
+<script type="module">
+  import { load } from "./vein.js";
+  const $ = (id) => document.getElementById(id);
+  const wasm = await fetch("vein.wasm");
+  const summarize = await load(await wasm.arrayBuffer());
+
+  async function show(file) {
+    if (!file) return;
+    const data = new Uint8Array(await file.arrayBuffer());
+    const start = performance.now();
+    const s = summarize(data);
+    const ms = Math.round(performance.now() - start);
+    $("total").textContent =
+      `${s.lines} lines, ${s.errors} errors, in ${ms} ms`;
+    $("kinds").replaceChildren(...s.kinds.map((k) => {
+      const row = document.createElement("tr");
+      for (const cell of [k.times, k.name]) {
+        row.appendChild(document.createElement("td"))
+          .textContent = cell;
+      }
+      return row;
+    }));
+  }
+
+  $("file").onchange = (e) => show(e.target.files[0]);
+  $("drop").ondragover = (e) => e.preventDefault();
+  $("drop").ondrop = (e) => {
+    e.preventDefault();
+    show(e.dataTransfer.files[0]);
+  };
+</script>

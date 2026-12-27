@@ -1,0 +1,81 @@
+namespace ch08.retry
+
+@derive(Copy, Eq, std.Show)
+enum Sad { Busy, Refused }
+
+/// The door to whoever sends the messages
+service Mail {
+    fn send(to: str) fails { Sad }
+}
+
+struct Plan { tries: u64, first_wait_ms: u64 }
+
+/// Tries again if it is busy. If it is refused, it does not.
+/// It returns how many attempts were needed
+fn send(to: str, plan: Plan, mut waits: Vec<u64>) -> u64
+    needs { Mail } fails { Sad }
+    requires plan.tries > 0
+{
+    let wait = plan.first_wait_ms
+    for i in 1..plan.tries {
+        match try Mail.send(to) {
+            .Ok(_) => return i
+            .Err(.Refused) => fail .Refused
+            .Err(.Busy) => {
+                waits.push(wait)
+                wait *= 2
+            }
+        }
+    }
+    Mail.send(to)?
+    plan.tries
+}
+
+fn pile(xs: [Option<Sad>])
+    -> std.sync.Mutex<Vec<Option<Sad>>>
+{
+    std.sync.Mutex.new(xs.to_vec())
+}
+
+/// It answers according to a script. None: it goes well
+layer Script(answers: [Option<Sad>]): Mail {
+    let left: std.sync.Mutex<Vec<Option<Sad>>> = pile(answers)
+
+    fn send(to: str) fails { Sad } {
+        let next = left.with { mut v =>
+            v.pop() ?? .Some(.Busy)
+        }
+        match next {
+            .Some(e) => fail e
+            .None => {}
+        }
+    }
+}
+
+const PLAN: Plan = Plan { tries: 4, first_wait_ms: 100 }
+
+test "two bad moments, and it arrives" {
+    let waits: Vec<u64> = []
+    provide { Script([.None, .Some(.Busy), .Some(.Busy)]) } {
+        assert send("ada", PLAN, mut waits)? == 3
+    }
+    assert waits == [100, 200]
+}
+
+test "a refusal is not repeated" {
+    let waits: Vec<u64> = []
+    provide { Script([.None, .Some(.Refused)]) } {
+        assert (try send("ada", PLAN, mut waits))
+            == .Err(.Refused)
+    }
+    assert waits.is_empty()
+}
+
+test "it does not insist for ever" {
+    let waits: Vec<u64> = []
+    provide { Script([]) } {
+        assert (try send("ada", PLAN, mut waits))
+            == .Err(.Busy)
+    }
+    assert waits == [100, 200, 400]
+}

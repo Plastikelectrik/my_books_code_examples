@@ -1,0 +1,62 @@
+namespace ch06.slot
+
+/// From 0 (9:00) to 19 (13:45), by quarters of an hour
+type Quarter = u64 where self < 20
+
+type Day = u64 where self >= 1 && self <= 31
+
+@derive(Eq, std.Show)
+struct Appointment { name: str, day: Day, at: Quarter }
+
+/// What is wrong, box by box
+@derive(Eq, std.Show)
+enum Wrong { NoName, BadDay, BadHour, NotAQuarter, Closed }
+
+fn read_hour(text: str) -> Quarter fails { Wrong } {
+    let parts = text.trim().split(":")
+    if parts.len() != 2 { fail .BadHour }
+    let h = std.num.parse_u64(parts[0]) catch {
+        _ => fail .BadHour
+    }
+    let m = std.num.parse_u64(parts[1]) catch {
+        _ => fail .BadHour
+    }
+    if h > 23 || m > 59 { fail .BadHour }
+    if m % 15 != 0 { fail .NotAQuarter }
+    if h < 9 { fail .Closed }
+    let .Some(q) = Quarter.check((h - 9) * 4 + m / 15)
+        else { fail .Closed }
+    q
+}
+
+/// "10:15"
+fn Quarter.show_hour(q: Quarter) -> str {
+    let n: u64 = q
+    let m = n % 4 * 15
+    let zero = if m == 0 { "0" } else { "" }
+    "${9 + n / 4}:$m$zero"
+}
+
+test "every quarter goes and comes back" {
+    for n in 0..20u64 {
+        let .Some(q) = Quarter.check(n)
+            else { assert false; return }
+        let back: u64 = read_hour(q.show_hour())?
+        assert back == n
+    }
+}
+
+test "the doors" {
+    let cases: Vec<(str, Wrong)> = [
+        ("8:45", .Closed), ("14:00", .Closed),
+        ("10:20", .NotAQuarter), ("ten", .BadHour),
+        ("25:00", .BadHour), ("", .BadHour),
+    ]
+    for (text, why) in cases {
+        let .Err(e) = try read_hour(text)
+            else { assert false; return }
+        assert e == why
+    }
+    let last: u64 = read_hour("13:45")?
+    assert last == 19
+}

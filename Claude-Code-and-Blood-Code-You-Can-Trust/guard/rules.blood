@@ -1,0 +1,65 @@
+namespace guard
+
+/// What the agent wants to do
+@derive(Eq, std.Show)
+enum Wish {
+    Edit { path: str }
+    Command { text: str }
+    Other
+}
+
+/// None: go ahead. If not, the reason
+fn objection(w: Wish) -> Option<str> {
+    match w {
+        .Edit(path) => about_file(path)
+        .Command(text) => about_command(text)
+        .Other => .None
+    }
+}
+
+/// Does it belong to a person?
+fn is_agreed(path: str) -> bool {
+    path.contains("specs/")
+        || path.ends_with("_agreed_tests.blood")
+        || path.contains("/sealed/")
+        || path.ends_with("agreed.seal")
+        || path.ends_with("doors.txt")
+        || path.contains(".claude/")
+}
+
+fn about_file(path: str) -> Option<str> {
+    // "specs/../specs/x" is also "specs/x"
+    if path.contains("..") {
+        return .Some("Use a path without '..'.")
+    }
+    if !is_agreed(path) { return .None }
+    .Some("$path belongs to a person. Say what you want.")
+}
+
+fn about_command(text: str) -> Option<str> {
+    for bad in ["--no-verify", "seal.sh make", "doors.sh make",
+        "git push", "reset --hard", "rm -rf"] {
+        if text.contains(bad) {
+            return .Some("'$bad' needs a person.")
+        }
+    }
+    // Any command that names something agreed, except to look
+    for word in std.text.split_whitespace(text) {
+        if is_agreed(word) && !only_looks(text) {
+            return .Some("$word can only be read.")
+        }
+    }
+    .None
+}
+
+/// A short list of commands that change nothing
+fn only_looks(text: str) -> bool {
+    for sign in [">", "|", ";", "&", "$(", "`", "\n"] {
+        if text.contains(sign) { return false }
+    }
+    let words = std.text.split_whitespace(text)
+    if words.is_empty() { return false }
+    let readers: Vec<str> =
+        ["cat", "head", "tail", "ls", "wc", "grep", "blood"]
+    readers.contains(words[0])
+}

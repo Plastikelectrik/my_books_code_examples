@@ -1,0 +1,34 @@
+namespace vein.web
+
+pub fn main() -> u8 needs { std.sys.Env, std.sys.Stdio } {
+    let path = std.sys.Env.var("VEIN_DB") ?? "vein.db"
+    let key = std.sys.Env.var("VEIN_KEY") ?? ""
+    if key.len() < 16 {
+        std.sys.Stdio.eprintln(
+            "Set VEIN_KEY, with at least 16 letters")
+        return 64
+    }
+    let extra = sql.sqlite.OpenOptions {}
+    let port = std.num.parse_u16(
+        std.sys.Env.var("PORT") ?? "8080") ?? 8080
+    try {
+        provide { std.sys.Host, sql.sqlite.Open(path, extra) } {
+            vein.store.setup()?
+            provide { Live, Logs.App, Front, Guard(key) } {
+                let where_ = "http://localhost:$port"
+                std.sys.Stdio.eprintln("Vein is at $where_")
+                http.serve(port)?
+            }
+        }
+        0
+    } catch {
+        sql.Error.Busy => {
+            std.sys.Stdio.eprintln("The database is in use")
+            75
+        }
+        _ => {
+            std.sys.Stdio.eprintln("Vein could not start")
+            70
+        }
+    }
+}

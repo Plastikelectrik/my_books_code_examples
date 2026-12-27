@@ -1,0 +1,37 @@
+namespace ch14.par
+
+/// Steps until 1, by the rule of Collatz
+fn steps(n: u64) -> u64 {
+    loop (x: u64 = n, count: u64 = 0) {
+        if x == 1 { break count }
+        let next = if x % 2 == 0 { x / 2 } else { 3 * x + 1 }
+        continue(next, count + 1)
+    }
+}
+
+fn longest(to: u64) -> (u64, u64) needs { std.tasks.Tasks } {
+    let numbers = [n for n in 1..=to]
+    let all = std.tasks.par_map_dynamic(numbers, 1000) { n =>
+        steps(n)
+    }
+    let best = 0u64
+    for i in 0..all.len() {
+        if all[i] > all[best] { best = i }
+    }
+    (best + 1, all[best])
+}
+
+pub fn main() needs { std.sys.Stdio }
+    fails { std.sys.IoError }
+{
+    provide { std.tasks.PoolTasks } {
+        let (n, count) = longest(1_000_000)
+        std.sys.Stdio.write_out("$n: $count steps\n")?
+    }
+}
+
+test "up to ten, it is 9" {
+    provide { std.tasks.PoolTasks } {
+        assert longest(10) == (9, 19)
+    }
+}

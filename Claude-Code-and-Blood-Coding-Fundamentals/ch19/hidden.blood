@@ -1,0 +1,23 @@
+namespace ch19.hidden
+
+/// It looks like O(n)
+fn common_slow(a: Vec<str>, b: Vec<str>) -> u64 {
+    let n = 0u64
+    for x in a { if b.contains(x) { n += 1 } }
+    n
+}
+
+/// And this one really is
+fn common(a: Vec<str>, b: Vec<str>) -> u64 {
+    let inside: Set<str> = Set.new()
+    for x in b { let _ = inside.insert(x.clone()) }
+    let n = 0u64
+    for x in a { if inside.contains(x) { n += 1 } }
+    n
+}
+
+test "the same answer" {
+    let a: Vec<str> = ["Iris", "Leo", "Nora"]
+    let b: Vec<str> = ["Nora", "Theo", "Iris"]
+    assert common_slow(a, b) == 2 && common(a, b) == 2
+}

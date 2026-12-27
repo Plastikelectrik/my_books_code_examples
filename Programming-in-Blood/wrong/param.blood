@@ -1,0 +1,9 @@
+namespace wrong.param
+
+fn add_tax(price: u64) { price = price * 121 / 100 }
+
+pub fn main() -> u8 {
+    let price = 1000u64
+    add_tax(price)
+    if price == 1210 { 0 } else { 1 }
+}

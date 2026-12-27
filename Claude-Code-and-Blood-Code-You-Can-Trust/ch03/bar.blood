@@ -1,0 +1,53 @@
+namespace ch03.bar
+
+@derive(Eq, std.Show)
+enum BarError { NoTable, NotEnough { missing: u64 } }
+
+struct Bar { bills: Map<u64, Vec<u64>>, till: u64 }
+
+fn Bar.new() -> Bar { Bar { bills: Map.new(), till: 0 } }
+
+/// Writes down something that a table has ordered
+fn Bar.order(mut b: Bar, table: u64, cents: u64) {
+    let bill = b.bills.lookup(table) ?? []
+    bill.push(cents)
+    let _ = b.bills.insert(table, move bill)
+}
+
+fn Bar.owes(b: Bar, table: u64) -> u64 {
+    let sum = 0u64
+    for cents in b.bills.lookup(table) ?? [] { sum += cents }
+    sum
+}
+
+/// Pays, and returns the change
+fn Bar.pay(mut b: Bar, table: u64, given: u64) -> u64
+    fails { BarError }
+{
+    if !b.bills.contains(table) { fail .NoTable }
+    let owes = b.owes(table)
+    if given < owes {
+        fail .NotEnough { missing: owes - given }
+    }
+    b.till += owes
+    let _ = b.bills.remove(table)
+    given - owes
+}
+
+/// Moves a table: they have changed place
+fn Bar.move_table(mut b: Bar, from: u64, to: u64) {
+    let bill = b.bills.lookup(from) ?? []
+    let _ = b.bills.insert(to, move bill)
+    let _ = b.bills.remove(from)
+}
+
+test "a night" {
+    let b = Bar.new()
+    b.order(4, 350)
+    b.order(4, 250)
+    assert b.owes(4) == 600
+    b.move_table(4, 7)
+    assert b.pay(7, 1000)? == 400
+    assert b.till == 600
+    assert (try b.pay(7, 100)) == .Err(.NoTable)
+}

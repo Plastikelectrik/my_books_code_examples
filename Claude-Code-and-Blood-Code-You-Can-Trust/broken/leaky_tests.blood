@@ -1,0 +1,10 @@
+namespace broken.leaky
+
+test "a full disk that leaves half a line behind"
+    (seed: u64, mut t: std.Tape)
+{
+    let world = std.tape.fresh(seed)
+    provide { seats.storm.BadWorld(world, .Half) } {
+        seats.storm.live(mut t)?
+    }
+}

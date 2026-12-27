@@ -1,0 +1,10 @@
+{
+  "name": "taskforge",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "dev": "bun --watch index.ts",
+    "check": "bun check && bun lint",
+    "test": "bun test"
+  }
+}

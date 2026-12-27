@@ -1,0 +1,8 @@
+Symptom: [what is seen, with exact text]
+Expected: [what should be seen]
+To reproduce it: [steps, data, version]
+Since when: [date, version, or "always"]
+
+First reproduce it with a test that fails, and show me the
+failure. Then tell me the cause, with file and line, and how
+you know. Wait for my answer before correcting it.

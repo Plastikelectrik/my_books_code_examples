@@ -1,0 +1,33 @@
+namespace ch15.smallest
+
+fn numbers(n: u64) -> Vec<u64> {
+    [(i * 7919) % 10_007 for i in 0..n]
+}
+
+/// Sorts everything, and stays with the first
+fn by_sorting(xs: [u64]) -> u64 {
+    let copy = xs.to_vec()
+    copy.sort()
+    copy[0]
+}
+
+/// Looks at each one, once
+fn by_scanning(xs: [u64]) -> u64 {
+    let low = xs[0]
+    for x in xs { low = std.num.min(low, x) }
+    low
+}
+
+pub fn bench_sorting(mut b: std.perf.Bencher) -> u64 {
+    let xs = numbers(10_000)
+    let acc = 0u64
+    while b.step() { acc = acc.wrapping_add(by_sorting(xs)) }
+    acc
+}
+
+pub fn bench_scanning(mut b: std.perf.Bencher) -> u64 {
+    let xs = numbers(10_000)
+    let acc = 0u64
+    while b.step() { acc = acc.wrapping_add(by_scanning(xs)) }
+    acc
+}

@@ -1,0 +1,98 @@
+namespace projects.life
+
+/// The cells that are alive: (row, column)
+struct World { alive: Set<(i64, i64)> }
+
+fn from_text(text: str) -> World {
+    let alive: Set<(i64, i64)> = Set.new()
+    let row = 0i64
+    for line in text.lines() {
+        let column = 0i64
+        for c in line.chars() {
+            if c == '#' {
+                let _ = alive.insert((row, column))
+            }
+            column += 1
+        }
+        row += 1
+    }
+    World { alive: move alive }
+}
+
+/// How many living neighbors each square has
+fn neighbors(w: World) -> Map<(i64, i64), u64> {
+    let count: Map<(i64, i64), u64> = Map.new()
+    for (row, column) in w.alive.items() {
+        for down in -1..2i64 {
+            for right in -1..2i64 {
+                if down == 0 && right == 0 { continue }
+                let there = (row + down, column + right)
+                let before = count.lookup(there) ?? 0
+                let _ = count.insert(there, before + 1)
+            }
+        }
+    }
+    count
+}
+
+fn next(w: World) -> World {
+    let alive: Set<(i64, i64)> = Set.new()
+    for (square, n) in neighbors(w).entries() {
+        if n == 3 || n == 2 && w.alive.contains(square) {
+            let _ = alive.insert(square)
+        }
+    }
+    World { alive: move alive }
+}
+
+/// A window of the infinite world
+fn draw(w: World, rows: i64, columns: i64) -> str {
+    let out = ""
+    for row in 0..rows {
+        for column in 0..columns {
+            let is_on = w.alive.contains((row, column))
+            out.push(if is_on { "#" } else { "." })
+        }
+        out.push("\n")
+    }
+    out
+}
+
+const GLIDER: str = ".#.\n..#\n###\n"
+
+pub fn main() needs { std.sys.Stdio }
+    fails { std.sys.IoError }
+{
+    let w = from_text(GLIDER)
+    for day in 0..5u64 {
+        std.sys.Stdio.write_out("day $day\n${draw(w, 4, 5)}")?
+        w = next(w)
+    }
+}
+
+test "three in a row turn round, and come back" {
+    let w = from_text("...\n###\n...\n")
+    let one = next(w)
+    assert draw(one, 3, 3) == ".#.\n.#.\n.#.\n"
+    assert draw(next(one), 3, 3) == draw(w, 3, 3)
+}
+
+test "a square of four is at peace" {
+    let w = from_text("##\n##\n")
+    assert next(w).alive == w.alive
+}
+
+test "alone, one dies; and nothing comes from nothing" {
+    assert next(from_text("#")).alive.is_empty()
+    assert next(from_text("...")).alive.is_empty()
+}
+
+test "in four days, the glider has moved one step" {
+    let start = from_text(GLIDER)
+    let w = from_text(GLIDER)
+    for _ in 0..4u64 { w = next(w) }
+    assert w.alive.len() == 5
+    for (row, column) in start.alive.items() {
+        assert w.alive.contains((row + 1, column + 1))
+    }
+}

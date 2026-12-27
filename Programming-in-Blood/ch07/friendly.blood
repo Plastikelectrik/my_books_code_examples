@@ -1,0 +1,26 @@
+namespace ch07.friendly
+
+pub fn main() -> u8 needs { std.sys.Fs, std.sys.Stdio } {
+    try {
+        let c = ch07.config.load("/root/no/app.conf")?
+        let where_ = "${c.host}:${c.port}"
+        std.sys.Stdio.eprintln("listening on $where_")
+        let text = std.sys.Fs.read_text("missing.txt")?
+        std.sys.Stdio.eprintln(text)
+        0
+    } catch {
+        std.sys.IoError { path, .. } => {
+            std.sys.Stdio.eprintln("I cannot read $path")
+            2
+        }
+        std.Malformed { .. } => {
+            std.sys.Stdio.eprintln("That file is not text")
+            2
+        }
+        ch07.config.BadConfig.Line { number } => {
+            std.sys.Stdio.eprintln("Look at line $number")
+            2
+        }
+        _ => 1
+    }
+}

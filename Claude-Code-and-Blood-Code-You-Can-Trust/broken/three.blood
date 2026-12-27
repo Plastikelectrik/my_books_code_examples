@@ -1,0 +1,35 @@
+namespace broken.three
+
+test "in four hundred years there are 97 leap years" {
+    let leap = 0u64
+    for year in 2001..2401u64 {
+        if ch01.three.february(year) == 29 { leap += 1 }
+    }
+    assert leap == 97
+}
+
+test "half are not larger, and half are not smaller"
+    (seed: u64, mut t: std.Tape)
+{
+    let xs = t.vec(6) { mut t => t.pick(9) }
+    xs.push(t.pick(9))
+    // Twice the median, so as not to need decimals
+    let twice = ch01.three.median(xs) * 2
+    let low = 0u64
+    let high = 0u64
+    for x in xs {
+        if x * 2 < twice { low += 1 }
+        if x * 2 > twice { high += 1 }
+    }
+    // The same number on each side, if none is repeated
+    let unique: Set<u64> = Set.new()
+    for x in xs { let _ = unique.insert(x) }
+    assert unique.len() < xs.len() || low == high
+}
+
+test "only one is singular" {
+    for n in 0..10u64 {
+        let is_plural = ch01.three.files(n).ends_with("s")
+        assert is_plural == (n != 1)
+    }
+}

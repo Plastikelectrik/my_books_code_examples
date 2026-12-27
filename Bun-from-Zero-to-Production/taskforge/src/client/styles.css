@@ -1,0 +1,55 @@
+:root {
+  color-scheme: light dark;
+  --accent: #1f6feb;
+  font-family: system-ui, sans-serif;
+  line-height: 1.5;
+}
+
+main {
+  max-width: 40rem;
+  margin: 2rem auto;
+  padding: 0 1rem;
+}
+
+form {
+  display: grid;
+  gap: 0.5rem;
+  margin-block: 1rem;
+}
+
+input:not([type="checkbox"]) {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.5rem;
+  font: inherit;
+}
+
+button {
+  padding: 0.4rem 0.8rem;
+  font: inherit;
+
+  &[aria-pressed="true"] {
+    outline: 2px solid var(--accent);
+  }
+}
+
+ul {
+  padding: 0;
+  list-style: none;
+
+  & li {
+    display: flex;
+    justify-content: space-between;
+    padding: 0.25rem 0;
+  }
+
+  & li:has(:checked) {
+    opacity: 0.6;
+    text-decoration: line-through;
+  }
+}
+
+[role="alert"] {
+  color: crimson;
+}

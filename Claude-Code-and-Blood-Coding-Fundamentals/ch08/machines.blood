@@ -1,0 +1,24 @@
+namespace ch08.machines
+
+/// The area of a wall that must be painted, in cm2
+fn wall(width: u64, height: u64, windows: u64) -> u64 {
+    let window = 120 * 100
+    width * height - windows * window
+}
+
+/// Pots of paint. One covers 10 square metres
+fn pots(area: u64) -> u64 {
+    let per_pot = 100_000
+    (area + per_pot - 1) / per_pot
+}
+
+test "a room" {
+    let area = wall(400, 250, 1)
+    assert area == 88_000
+    assert pots(area) == 1
+}
+
+test "one centimetre more, one pot more" {
+    assert pots(100_000) == 1
+    assert pots(100_001) == 2
+}

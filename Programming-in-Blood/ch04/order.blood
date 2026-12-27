@@ -1,0 +1,73 @@
+namespace ch04.order
+
+@derive(Eq, std.Show)
+enum Order {
+    Placed { total: u64 }
+    Paid { total: u64, receipt: str }
+    Sent { receipt: str, tracking: str }
+    Delivered { tracking: str }
+    Cancelled { refund: u64 }
+}
+
+@derive(Eq, std.Show)
+enum Event {
+    Pay { amount: u64, receipt: str }
+    Send { tracking: str }
+    Deliver
+    Cancel
+}
+
+/// The whole business, on one page
+fn Order.next(o: Order, e: Event) -> Option<Order> {
+    match (o, e) {
+        (.Placed(total), .Pay { amount, receipt }) => {
+            if amount != total { return .None }
+            .Some(.Paid { total, receipt: receipt.clone() })
+        }
+        (.Paid { receipt, .. }, .Send(tracking)) => {
+            .Some(.Sent {
+                receipt: receipt.clone(),
+                tracking: tracking.clone(),
+            })
+        }
+        (.Sent { tracking, .. }, .Deliver) => {
+            .Some(.Delivered(tracking.clone()))
+        }
+        // It can be cancelled before it leaves, not after
+        (.Placed { .. }, .Cancel) => .Some(.Cancelled(0))
+        (.Paid { total, .. }, .Cancel) => {
+            .Some(.Cancelled(total))
+        }
+        _ => .None
+    }
+}
+
+fn after(events: [Event]) -> Option<Order> {
+    let order: Order = .Placed(500)
+    for e in events {
+        let .Some(next) = order.next(e) else { return .None }
+        order = next
+    }
+    .Some(order)
+}
+
+fn pay() -> Event { .Pay { amount: 500, receipt: "R1" } }
+
+test "a happy life" {
+    let end = after([pay(), .Send("T9"), .Deliver])
+    assert end == .Some(.Delivered("T9"))
+}
+
+test "whoever has paid gets the money back" {
+    assert after([.Cancel]) == .Some(.Cancelled(0))
+    assert after([pay(), .Cancel]) == .Some(.Cancelled(500))
+}
+
+test "what cannot be" {
+    // To send without collecting
+    assert after([.Send("T9")]).is_none()
+    // To cancel what is already in the van
+    assert after([pay(), .Send("T9"), .Cancel]).is_none()
+    // To pay twice
+    assert after([pay(), pay()]).is_none()
+}

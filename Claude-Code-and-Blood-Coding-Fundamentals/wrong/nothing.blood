@@ -1,0 +1,9 @@
+fn label(n: u64) -> view str {
+    let text = "number $n"
+    text[..]
+}
+
+pub fn main() -> u8 {
+    dbg(label(3).len())
+    0
+}

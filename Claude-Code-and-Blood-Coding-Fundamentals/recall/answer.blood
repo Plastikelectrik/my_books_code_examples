@@ -1,0 +1,45 @@
+namespace recall
+
+/// Without capitals, punctuation, or spaces that are left over
+fn clean(text: str) -> str {
+    let out = ""
+    for word in std.text.lower(text).split(" ") {
+        let letters = ""
+        for c in word.chars() {
+            if c >= 128 || std.text.is_ascii_alnum(c.to_u8()) {
+                letters.push(std.text.from_scalar(c))
+            }
+        }
+        if letters.is_empty() { continue }
+        if !out.is_empty() { out.push(" ") }
+        out.push(letters)
+    }
+    out
+}
+
+/// A card can admit several answers: "8 | eight"
+fn is_right(given: str, back: str) -> bool {
+    let given = clean(given)
+    if given.is_empty() { return false }
+    for option in back.split("|") {
+        if clean(option) == given { return true }
+    }
+    false
+}
+
+test "details that do not matter" {
+    let back = "removes the spaces"
+    assert is_right("  Removes the SPACES.", back)
+    assert is_right("año", "Año")
+}
+
+test "details that do" {
+    assert !is_right("removes a space", "removes the spaces")
+    assert !is_right("", "")
+}
+
+test "several good answers" {
+    assert is_right("eight", "8 | eight")
+    assert is_right("8", "8 | eight")
+    assert !is_right("8 eight", "8 | eight")
+}

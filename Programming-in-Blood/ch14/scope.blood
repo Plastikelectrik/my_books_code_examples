@@ -1,0 +1,35 @@
+namespace ch14.scope_
+
+fn slow_double(n: u64) -> u64 needs { std.tasks.Tasks } {
+    let _ = try std.tasks.sleep(std.time.millis(n.to_i64()))
+    n * 2
+}
+
+/// At most four at the same time, and in the original order
+fn doubles(xs: [u64]) -> Vec<u64> needs { std.tasks.Tasks } {
+    std.tasks.for_n_bounded(xs.len(), 4) { i =>
+        slow_double(xs[i])
+    }
+}
+
+fn two_by_hand(a: u64, b: u64) -> u64
+    needs { std.tasks.Tasks }
+{
+    scope {
+        let first = fork { slow_double(a) }
+        let second = fork { slow_double(b) }
+        first.join_ok() + second.join_ok()
+    }
+}
+
+test "the order is kept, although some finish earlier" {
+    provide { std.tasks.PoolTasks } {
+        assert doubles([9, 1, 5]) == [18, 2, 10]
+    }
+}
+
+test "starting and collecting" {
+    provide { std.tasks.PoolTasks } {
+        assert two_by_hand(3, 4) == 14
+    }
+}

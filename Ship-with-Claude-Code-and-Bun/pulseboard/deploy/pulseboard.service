@@ -1,0 +1,27 @@
+[Unit]
+Description=Pulseboard
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+ExecStart=/opt/pulseboard/current/pulseboard
+EnvironmentFile=/etc/pulseboard.env
+Environment=DB_PATH=/var/lib/pulseboard/pulseboard.sqlite
+DynamicUser=yes
+StateDirectory=pulseboard
+Restart=always
+RestartSec=2
+TimeoutStopSec=20
+
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+
+# The network guarantee that Chapter 16 asked for
+IPAddressDeny=10.0.0.0/8 172.16.0.0/12 192.168.0.0/16
+IPAddressDeny=169.254.0.0/16 fc00::/7 fe80::/10
+
+[Install]
+WantedBy=multi-user.target

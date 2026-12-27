@@ -1,0 +1,49 @@
+namespace seats
+
+fn at(n: u64) -> Minute { Minute { n } }
+fn o(n: u64) -> OrderId { OrderId { n } }
+fn wants(n: u64, seat: u64) -> Ask {
+    .Hold { order: o(n), seat: Seat { n: seat } }
+}
+
+/// Decides and applies, as the program will do
+fn do_it(mut d: Desk, ask: Ask, now: u64) fails { No } {
+    for e in d.lapsed(at(now)) { d.apply(e) }
+    let event = d.decide(ask, at(now))?
+    d.apply(event)
+}
+
+test "S1: a seat that somebody keeps is not given" {
+    let d = Desk.new(2)
+    do_it(mut d, wants(1, 0), 0)?
+    assert (try do_it(mut d, wants(2, 0), 5)) is .Err(.Taken)
+    do_it(mut d, wants(2, 1), 5)?
+    let no_seat = try do_it(mut d, wants(3, 2), 5)
+    assert no_seat is .Err(.NoSuchSeat)
+}
+
+test "S2: a hold lasts ten minutes, and not one more" {
+    let d = Desk.new(1)
+    do_it(mut d, wants(1, 0), 100)?
+    assert (try do_it(mut d, wants(2, 0), 109)) is .Err(.Taken)
+    do_it(mut d, wants(2, 0), 110)?
+    assert d.phase(o(1)) == .Some(.Closed)
+}
+
+test "S3: once payment begins, the seat waits" {
+    let d = Desk.new(1)
+    do_it(mut d, wants(1, 0), 0)?
+    do_it(mut d, .Pay(o(1)), 9)?
+    assert (try do_it(mut d, wants(2, 0), 500)) is .Err(.Taken)
+}
+
+test "S4: sold if the bank charged, and free if it refused" {
+    for is_charged in [true, false] {
+        let d = Desk.new(1)
+        do_it(mut d, wants(1, 0), 0)?
+        do_it(mut d, .Pay(o(1)), 1)?
+        let said = Ask.BankSaid { order: o(1), is_charged }
+        do_it(mut d, said, 2)?
+        assert d.owner(Seat { n: 0 }).is_some() == is_charged
+    }
+}

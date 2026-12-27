@@ -1,0 +1,24 @@
+namespace ch13.shifts
+
+const DAY: u64 = 24 * 60
+
+fn length(from: u64, to: u64) -> u64 {
+    if to >= from { to - from } else { to + DAY - from }
+}
+
+fn worked(shifts: [(u64, u64)]) -> u64 {
+    let total = 0u64
+    for (from, to) in shifts { total += length(from, to) }
+    total
+}
+
+test "normal, crossing, and both" {
+    assert worked([(540, 780), (900, 1140)]) == 480
+    assert worked([(1320, 120)]) == 240
+    assert worked([(540, 780), (1320, 120)]) == 480
+}
+
+test "nobody worked" {
+    assert worked([]) == 0
+    assert length(600, 600) == 0
+}

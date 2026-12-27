@@ -1,0 +1,49 @@
+namespace answers.words
+
+fn capitalize(s: str) -> str {
+    let out = ""
+    let is_start = true
+    for c in s.chars() {
+        let letter = std.text.from_scalar(c)
+        if is_start {
+            out.push(std.text.upper(letter))
+        } else {
+            out.push(letter)
+        }
+        is_start = c == ' '
+    }
+    out
+}
+
+fn group_by_first(words: [str]) -> Map<u8, Vec<str>> {
+    let groups: Map<u8, Vec<str>> = Map.new()
+    for w in words {
+        if w.is_empty() { continue }
+        groups.push_entry(w.byte(0), w.clone())
+    }
+    groups
+}
+
+/// By letters, and not by bytes
+fn is_palindrome(s: str) -> bool {
+    let letters = [c for c in s.chars()]
+    let n = letters.len()
+    for i in 0..n / 2 {
+        if letters[i] != letters[n - 1 - i] { return false }
+    }
+    true
+}
+
+test "capitals" {
+    assert capitalize("ada and bo") == "Ada And Bo"
+    assert capitalize("élan vital") == "Élan Vital"
+}
+test "by the first letter" {
+    let g = group_by_first(["tea", "", "toast", "jam"])
+    assert g.lookup('t') == .Some(["tea", "toast"])
+    assert g.len() == 2
+}
+test "there and back" {
+    assert is_palindrome("level") && is_palindrome("été")
+    assert !is_palindrome("lever") && is_palindrome("")
+}

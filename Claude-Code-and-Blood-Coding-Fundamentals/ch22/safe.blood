@@ -1,0 +1,18 @@
+namespace ch22.safe
+
+fn save(path: str, text: str) needs { std.sys.Fs }
+    fails { std.sys.IoError }
+{
+    let draft = "$path.new"
+    std.sys.write_text(draft, text)?
+    std.sys.Fs.rename(draft, path)?
+}
+
+test "it replaces, and leaves nothing behind" {
+    provide { std.sys.MemFs } {
+        save("a.txt", "one")?
+        save("a.txt", "two")?
+        assert std.sys.Fs.read_text("a.txt")? == "two"
+        assert !std.sys.Fs.exists("a.txt.new")?
+    }
+}

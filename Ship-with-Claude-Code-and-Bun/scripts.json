@@ -1,0 +1,7 @@
+{
+  "scripts": {
+    "lint": "bun lint --max-warnings 0",
+    "verify": "bun run lint && bun check && bun test",
+    "fix": "bun lint --fix && bun fmt"
+  }
+}

@@ -1,0 +1,8 @@
+Reorganize [file or folder] so that [objective].
+
+The behavior must not change. Before you begin, tell me which
+tests protect it. If they are not enough, add tests of the
+current behavior first, in a separate commit.
+
+Do not change any existing test. Take small steps: `bun run
+verify` must pass after each one.

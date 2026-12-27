@@ -1,0 +1,21 @@
+namespace katas.k15
+
+struct Box { cents: u64 }
+
+@derive(Copy, Eq, std.Show)
+struct TooLittle { missing: u64 }
+
+fn Box.take(mut b: Box, cents: u64) fails { TooLittle } {
+    if cents > b.cents {
+        fail TooLittle { missing: cents - b.cents }
+    }
+    b.cents -= cents
+}
+
+test "kata: box" {
+    let b = Box { cents: 100 }
+    b.take(30)?
+    assert b.cents == 70
+    let .Err(e) = try b.take(75) else { assert false; return }
+    assert e.missing == 5 && b.cents == 70
+}

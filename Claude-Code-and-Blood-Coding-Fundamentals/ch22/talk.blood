@@ -1,0 +1,57 @@
+namespace ch22.talk
+
+/// What has been typed and has not been used yet
+struct Input { waiting: str }
+
+/// The next line, or None when nobody will type any more
+fn Input.line(mut i: Input) -> Option<str>
+    needs { std.sys.Stdio }
+    fails { std.sys.IoError, std.Malformed }
+{
+    while !i.waiting.contains("\n") {
+        let more = std.bytes.Bytes.new()
+        if std.sys.Stdio.read_in(mut more)? == 0 { break }
+        i.waiting.push(more.to_str()?)
+    }
+    if i.waiting.is_empty() { return .None }
+    let end = i.waiting.find("\n") ?? i.waiting.len()
+    let line = i.waiting[..end].clone()
+    i.waiting = if end < i.waiting.len() {
+        i.waiting[end + 1..].clone()
+    } else {
+        ""
+    }
+    .Some(move line)
+}
+
+/// It asks until it receives a number
+fn ask_number(mut i: Input, question: str) -> Option<u64>
+    needs { std.sys.Stdio }
+    fails { std.sys.IoError, std.Malformed }
+{
+    loop {
+        std.sys.Stdio.write_out("$question ")?
+        let .Some(line) = i.line()? else { return .None }
+        let n: Option<u64> = try std.num.parse_u64(line.trim())
+        if n.is_some() { return n }
+        std.sys.Stdio.write_out("A number, please.\n")?
+    }
+}
+
+test "somebody who does not get it at the first attempt" {
+    provide { std.sys.Stdio.Capture } {
+        std.sys.Stdio.Capture.feed_text("many\n12\n")
+        let i = Input { waiting: "" }
+        assert ask_number(mut i, "How many?")? == .Some(12)
+        let shown = std.sys.Stdio.Capture.stdout_text()?
+        assert shown
+            == "How many? A number, please.\nHow many? "
+    }
+}
+
+test "somebody who leaves" {
+    provide { std.sys.Stdio.Capture } {
+        let i = Input { waiting: "" }
+        assert ask_number(mut i, "How many?")? == .None
+    }
+}

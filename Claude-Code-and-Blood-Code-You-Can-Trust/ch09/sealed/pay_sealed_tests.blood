@@ -1,0 +1,13 @@
+namespace ch09.pay
+
+test "P1 P2 P3: the ones that nobody has seen" {
+    // One hour on each side of each border
+    assert pay(41, 1000) == 41_500
+    assert pay(47, 1000) == 50_500
+    assert pay(49, 1000) == 54_000
+    // The ends
+    assert pay(0, 1000) == 0
+    assert pay(168, 1000) == 292_000
+    // Half of an odd number: rounded in favor of the worker
+    assert pay(41, 1001) == 41_542
+}

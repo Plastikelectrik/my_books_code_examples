@@ -1,0 +1,74 @@
+namespace projects.month
+
+@derive(Eq, std.Show)
+struct Expense { day: u8, what: str, cents: u64, note: str }
+
+@derive(Eq, std.Show)
+enum BadLine { Incomplete, Day(str), Amount(str) }
+
+fn BadLine.say(b: BadLine) -> str {
+    match b {
+        .Incomplete => "day, category, and amount, please"
+        .Day(text) => "'$text' is not a day"
+        .Amount(text) => "'$text' is not an amount"
+    }
+}
+
+/// "23.5" -> 2350. At most two decimals
+fn cents(text: str) -> Option<u64> {
+    let parts = text.split(".")
+    if parts.len() > 2 { return .None }
+    let whole = std.num.parse_u64(parts[0]) catch {
+        _ => return .None
+    }
+    if whole > 1_000_000 { return .None }
+    if parts.len() == 1 { return .Some(whole * 100) }
+    let part = std.num.parse_u64(parts[1]) catch {
+        _ => return .None
+    }
+    match parts[1].len() {
+        1 => .Some(whole * 100 + part * 10)
+        2 => .Some(whole * 100 + part)
+        _ => .None
+    }
+}
+
+fn read_line(line: str) -> Expense fails { BadLine } {
+    let words = std.text.split_whitespace(line)
+    if words.len() < 3 { fail BadLine.Incomplete }
+    let day = std.num.parse_u64(words[0]) ?? 0
+    if day < 1 || day > 31 {
+        fail BadLine.Day(words[0].clone())
+    }
+    let .Some(amount) = cents(words[2]) else {
+        fail BadLine.Amount(words[2].clone())
+    }
+    Expense {
+        day: day.to_u8(),
+        what: words[1].clone(),
+        cents: amount,
+        note: std.text.join(words[3..].to_vec(), " "),
+    }
+}
+
+test "a complete line, and one without a note" {
+    assert read_line("2 food 23.50 the market")? == Expense {
+        day: 2, what: "food", cents: 2350, note: "the market",
+    }
+    assert read_line("  9   bus 2")?.cents == 200
+}
+
+test "amounts" {
+    assert cents("0.05") == .Some(5)
+    assert cents("7.5") == .Some(750)
+    for bad in ["", ".", "1.", ".5", "1.234", "1.2.3", "-3"] {
+        assert cents(bad) == .None
+    }
+}
+
+test "each line says what is wrong with it" {
+    assert (try read_line("2 food")) == .Err(.Incomplete)
+    assert (try read_line("32 food 1")) == .Err(.Day("32"))
+    let bad = try read_line("3 food free")
+    assert bad == .Err(.Amount("free"))
+}

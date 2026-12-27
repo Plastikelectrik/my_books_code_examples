@@ -1,0 +1,35 @@
+namespace answers.tasks
+
+/// (task, what it needs beforehand). None if there is a circle
+fn plan(needs_: [(str, str)], tasks: [str])
+    -> Option<Vec<str>>
+{
+    let done: Vec<str> = []
+    while done.len() < tasks.len() {
+        let before = done.len()
+        for t in tasks {
+            if done.contains(t) { continue }
+            let is_ready = needs_.all { n =>
+                n.0 != t || done.contains(n.1)
+            }
+            if is_ready { done.push(t.clone()) }
+        }
+        // A whole round without advancing: nobody can begin
+        if done.len() == before { return .None }
+    }
+    .Some(move done)
+}
+
+test "the wall" {
+    let rules: Vec<(str, str)> = [
+        ("paint", "plaster"),
+        ("plaster", "build"),
+    ]
+    let tasks = ["paint", "plaster", "build"]
+    assert plan(rules, tasks)
+        == .Some(["build", "plaster", "paint"])
+}
+test "a circle" {
+    let rules: Vec<(str, str)> = [("a", "b"), ("b", "a")]
+    assert plan(rules, ["a", "b"]) == .None
+}

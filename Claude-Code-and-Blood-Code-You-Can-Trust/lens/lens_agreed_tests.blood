@@ -1,0 +1,36 @@
+namespace lens
+
+fn whys(diff: str) -> Vec<str> {
+    [s.why.clone() for s in look(diff)]
+}
+
+test "what disappears" {
+    assert whys("-test \"no refunds twice\" {")
+        == ["a test leaves"]
+    assert whys("-    assert left == 0") == ["a check leaves"]
+    assert whys("-    ensures { r => r > 0 }")
+        == ["a promise leaves"]
+}
+
+test "what arrives" {
+    assert whys("+    needs { std.sys.Net }") == ["a door"]
+    assert whys("+        _ => 0") == ["a catch-all"]
+    assert whys("+    let n = find(x) ?? 0") == ["a silencer"]
+}
+
+test "what does not matter" {
+    let calm: Vec<str> = [
+        "     assert left == 0",     // it was already there
+        "+    assert left == 0",     // a new check: good
+        "-        _ => 0",           // a catch-all that leaves
+        "--- a/shop/points.blood",
+        "@@ -1,17 +1,20 @@",
+        "",
+    ]
+    for line in calm { assert whys(line).is_empty() }
+}
+
+test "the agreement itself" {
+    assert whys("+++ b/specs/cancel.md")
+        == ["THE AGREEMENT CHANGES"]
+}

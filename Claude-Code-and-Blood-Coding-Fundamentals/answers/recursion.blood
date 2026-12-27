@@ -1,0 +1,65 @@
+namespace answers.recursion
+
+fn power(base: u64, exponent: u64) -> u64 {
+    if exponent == 0 { return 1 }
+    let half = power(base, exponent / 2)
+    if exponent % 2 == 0 {
+        half * half
+    } else {
+        half * half * base
+    }
+}
+
+fn files(e: ch16.folders.Entry) -> u64 {
+    match e {
+        .File { .. } => 1
+        .Folder { inside, .. } => {
+            let n = 0u64
+            for x in inside { n += files(x) }
+            n
+        }
+    }
+}
+
+fn depth(e: ch16.folders.Entry) -> u64 {
+    match e {
+        .File { .. } => 0
+        .Folder { inside, .. } => {
+            let deepest = 0u64
+            for x in inside {
+                deepest = std.num.max(deepest, depth(x))
+            }
+            deepest + 1
+        }
+    }
+}
+
+/// The key: the amount, and how many kinds are left
+fn ways(
+    amount: u64, coins: [u64],
+    mut known: Map<(u64, u64), u64>,
+) -> u64 {
+    if amount == 0 { return 1 }
+    if coins.is_empty() { return 0 }
+    let key = (amount, coins.len())
+    if known.lookup(key) is .Some(n) { return n }
+    let n = ways(amount, coins[1..], mut known)
+    if coins[0] <= amount {
+        n += ways(amount - coins[0], coins, mut known)
+    }
+    let _ = known.insert(key, n)
+    n
+}
+
+test "powers" {
+    assert power(2, 10) == 1024 && power(7, 0) == 1
+}
+test "a house" {
+    let home = ch16.folders.sample()
+    assert files(home) == 3 && depth(home) == 2
+}
+test "remembering" {
+    let known: Map<(u64, u64), u64> = Map.new()
+    let coins = [200u64, 100, 50, 20, 10, 5, 2, 1]
+    assert ways(500, coins, mut known) == 6_295_434
+}

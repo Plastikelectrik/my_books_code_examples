@@ -1,0 +1,55 @@
+namespace vein.web
+
+const KEY: str = "a-key-for-the-tests"
+const LOG: str = "2026-12-24T09:15:02Z ERROR pay order 1 lost\n"
+
+test "adding, and asking" {
+    provide { std.sys.Clock.Fixed, sql.sqlite.Memory } {
+        vein.store.setup()?
+        provide { Live, Logs.App, http.Call.Loopback } {
+            let api = client("http://local")
+            let batch = Batch { name: "a.log", text: LOG }
+            assert api.add(batch)?.rows == 1
+            let all = api.kinds(.None)?
+            assert all[0].shape == "order # lost"
+            assert api.errors(.Some("web"), .None)?.is_empty()
+            assert api.errors(.None, .Some("lost"))?.len() == 1
+        }
+    }
+}
+
+test "without the key, nobody writes" {
+    provide { std.sys.Clock.Fixed, sql.sqlite.Memory } {
+        vein.store.setup()?
+        provide {
+            Live, Logs.App, Front, Guard(KEY),
+        } {
+            assert http.call(.Post, "/api/logs").status == 401
+            assert http.call(.Get, "/api/kinds").status == 200
+        }
+    }
+}
+
+test "the page, with its rules" {
+    provide { std.sys.Clock.Fixed, sql.sqlite.Memory } {
+        provide { Live, Logs.App, Front, Guard(KEY) } {
+            let r = http.call(.Get, "/")
+            assert r.status == 200
+            let rules = r.header("Content-Security-Policy")
+                ?? ""
+            assert rules.starts_with("default-src 'none'")
+            assert http.call(.Get, "/nothing").status == 404
+        }
+    }
+}
+
+test "a badly formed question does not reach us" {
+    provide { std.sys.Clock.Fixed, sql.sqlite.Memory } {
+        vein.store.setup()?
+        provide { Live, Logs.App } {
+            let r = http.call(
+                .Get, "/api/kinds?since=yesterday")
+            assert r.status == 400
+        }
+    }
+}

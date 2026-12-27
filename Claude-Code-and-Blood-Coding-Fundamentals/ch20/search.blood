@@ -1,0 +1,46 @@
+namespace ch20.search
+
+/// Where `x` is, or where it would have to be put.
+/// Before `low`, all are less than x.
+/// From `high` on, none is.
+fn place(sorted: [u64], x: u64) -> u64 {
+    let low = 0u64
+    let high = sorted.len()
+    while low < high {
+        let middle = low + (high - low) / 2
+        if sorted[middle] < x {
+            low = middle + 1
+        } else {
+            high = middle
+        }
+    }
+    low
+}
+
+fn find(sorted: [u64], x: u64) -> Option<u64> {
+    let i = place(sorted, x)
+    if i < sorted.len() && sorted[i] == x { .Some(i) } else {
+        .None
+    }
+}
+
+test "it is there" {
+    let xs = [2u64, 5, 8, 12, 16]
+    assert find(xs, 2) == .Some(0)
+    assert find(xs, 16) == .Some(4)
+}
+
+test "it is not there" {
+    let xs = [2u64, 5, 8, 12, 16]
+    assert find(xs, 9) == .None && find([], 9) == .None
+    assert place(xs, 9) == 3 && place(xs, 99) == 5
+}
+
+test "the same as looking one by one"
+    (seed: u64, mut t: std.Tape)
+{
+    let xs = t.vec(20) { mut t => t.pick(30) }
+    xs.sort()
+    let x = t.pick(30)
+    assert find(xs, x).is_some() == xs.contains(x)
+}

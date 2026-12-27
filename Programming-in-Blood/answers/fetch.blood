@@ -1,0 +1,41 @@
+namespace answers.fetch
+
+shareable service Net { fn get(url: str) -> str }
+shareable service Meter { fn most() -> u64 }
+
+/// It simulates the network, and counts who is inside
+layer Fake: Net, Meter needs { std.tasks.Tasks } {
+    // How many now, and the most that there have been
+    let inside: std.sync.Mutex<Vec<u64>> =
+        std.sync.Mutex.new<Vec<u64>>([0, 0])
+
+    fn get(url: str) -> str {
+        inside.with { mut v => enter(mut v) }
+        let _ = try std.tasks.sleep(std.time.millis(5))
+        inside.with { mut v => v[0] -= 1 }
+        "page of $url"
+    }
+    fn most() -> u64 { inside.with { v => v[1] } }
+}
+
+fn enter(mut v: Vec<u64>) {
+    v[0] += 1
+    v[1] = std.num.max(v[1], v[0])
+}
+
+fn fetch_all(urls: [str], limit: u64) -> Vec<str>
+    needs { Net, std.tasks.Tasks }
+{
+    std.tasks.for_n_bounded(urls.len(), limit) { i =>
+        Net.get(urls[i])
+    }
+}
+
+test "ten pages, three at a time" {
+    provide { std.tasks.PoolTasks, Fake } {
+        let urls = ["/$i" for i in 0..10u64]
+        let pages = fetch_all(urls, 3)
+        assert pages.len() == 10 && pages[9] == "page of /9"
+        assert Meter.most() <= 3
+    }
+}

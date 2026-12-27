@@ -1,0 +1,12 @@
+namespace wrong.sneaky
+
+/// The price of a ticket, in cents. On Tuesdays, half price
+fn price(base: u64) -> u64 {
+    let day = std.sys.Clock.wall().ns / 86_400_000_000_000
+    // The first of January of 1970 was a Thursday
+    if day % 7 == 5 { base / 2 } else { base }
+}
+
+pub fn main() -> u8 {
+    if price(800) > 0 { 0 } else { 1 }
+}

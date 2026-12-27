@@ -1,0 +1,21 @@
+name: rotate-logs
+when: The disk that holds the logs of a service is almost full
+params:
+  service:
+    about: The service whose logs fill the disk
+    allowed: [web, checkout, catalog]
+  days:
+    about: Delete the logs older than this many days
+    pattern: "[3-9]|1[0-9]"
+steps:
+  - name: Move the old logs away
+    do: [./ops/logs, archive, "{service}", "{days}"]
+    verify: [./ops/logs, is-archived, "{service}"]
+    undo: [./ops/logs, restore, "{service}"]
+  - name: Restart the collector
+    do: [./ops/collector, restart, "{service}"]
+    verify: [./ops/collector, is-running, "{service}"]
+    retries: 5
+  - name: Delete what was moved
+    do: [./ops/logs, purge, "{service}"]
+    # There is no undo: it is the last step on purpose

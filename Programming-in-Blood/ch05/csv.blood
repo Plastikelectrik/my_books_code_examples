@@ -1,0 +1,58 @@
+namespace ch05.csv
+
+/// Rows of fields. It accepts "a, b" and "say ""hi"""
+fn read(text: str) -> Vec<Vec<str>> {
+    let rows: Vec<Vec<str>> = []
+    let row: Vec<str> = []
+    let field = ""
+    let is_quoted = false
+    let i = 0u64
+    let start = 0u64
+    while i < text.len() {
+        let c = text.byte(i)
+        if is_quoted {
+            if c != '"' { i += 1; continue }
+            field.push(text[start..i])
+            let is_double = i + 1 < text.len()
+                && text.byte(i + 1) == '"'
+            if is_double {
+                field.push("\"")
+                i += 1
+            } else {
+                is_quoted = false
+            }
+            start = i + 1
+        } else if c == '"' {
+            is_quoted = true
+            start = i + 1
+        } else if c == ',' || c == '\n' {
+            field.push(text[start..i])
+            row.push(std.mem.take(mut field))
+            if c == '\n' { rows.push(std.mem.take(mut row)) }
+            start = i + 1
+        }
+        i += 1
+    }
+    // The last line, if it does not end with a break
+    if start < text.len() { field.push(text[start..]) }
+    if !field.is_empty() || !row.is_empty() {
+        row.push(move field)
+        rows.push(move row)
+    }
+    rows
+}
+
+test "a simple one" {
+    let rows = read("name,age\nAda,36\n")
+    assert rows == [["name", "age"], ["Ada", "36"]]
+}
+
+test "commas and quotation marks inside" {
+    let rows = read("\"Tea, green\",3\n\"say \"\"hi\"\"\",4")
+    assert rows == [["Tea, green", "3"], ["say \"hi\"", "4"]]
+}
+
+test "a field with two lines, and an empty one" {
+    let rows = read("\"a\nb\",,c\n")
+    assert rows == [["a\nb", "", "c"]]
+}

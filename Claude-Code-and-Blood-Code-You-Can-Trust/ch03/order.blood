@@ -1,0 +1,38 @@
+namespace ch03.order
+
+@derive(Eq, std.Show)
+enum BadOrder { Empty, TooMany { asked: u64, left: u64 } }
+
+fn reserve(asked: u64, left: u64) -> u64 fails { BadOrder } {
+    if asked == 0 { fail .Empty }
+    if asked > left { fail .TooMany { asked, left } }
+    left - asked
+}
+
+/// Two orders, one behind the other
+fn both(a: u64, b: u64, left: u64) -> u64 fails { BadOrder } {
+    let after = reserve(a, left)?
+    reserve(b, after)?
+}
+
+fn message(asked: u64, left: u64) -> str {
+    try {
+        let rest = reserve(asked, left)?
+        "Done. There are $rest left."
+    } catch {
+        BadOrder.Empty => "How many do you want?"
+        BadOrder.TooMany { left, .. } => "Only $left are left."
+    }
+}
+
+test "the good road" {
+    assert both(2, 3, 10)? == 5
+    assert message(4, 10) == "Done. There are 6 left."
+}
+
+test "and the others" {
+    assert message(0, 10) == "How many do you want?"
+    assert message(11, 10) == "Only 10 are left."
+    assert (try both(6, 6, 10))
+        == .Err(.TooMany { asked: 6, left: 4 })
+}

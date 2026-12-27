@@ -1,0 +1,71 @@
+namespace cook.lists
+
+/// 7. Group by a key
+fn by_length(words: [str]) -> Map<u64, Vec<str>> {
+    let groups: Map<u64, Vec<str>> = Map.new()
+    for w in words { groups.push_entry(w.len(), w.clone()) }
+    groups
+}
+
+/// 8. In pieces of n
+fn chunks(xs: [u64], n: u64) -> Vec<Vec<u64>>
+    requires n > 0
+{
+    let out: Vec<Vec<u64>> = []
+    let at = 0u64
+    while at < xs.len() {
+        let to = std.num.min(at + n, xs.len())
+        out.push(xs[at..to].to_vec())
+        at = to
+    }
+    out
+}
+
+/// 9. Two lists, element by element
+fn pairs(names: [str], ages: [u64]) -> Vec<str> {
+    let n = std.num.min(names.len(), ages.len())
+    ["${names[i]}: ${ages[i]}" for i in 0..n]
+}
+
+/// 10. The k largest, without sorting everything
+fn largest(xs: [u64], k: u64) -> Vec<u64> {
+    let top: Vec<u64> = []
+    for x in xs { top.insert_top_k(x, k) { a, b => a > b } }
+    top
+}
+
+/// 11. The moving average
+fn moving(xs: [f64], n: u64) -> Vec<f64>
+    requires n > 0
+{
+    if xs.len() < n { return [] }
+    let sum = 0.0f64
+    for x in xs[..n] { sum += x }
+    let out: Vec<f64> = [sum / n.to_f64()]
+    for i in n..xs.len() {
+        sum += xs[i] - xs[i - n]
+        out.push(sum / n.to_f64())
+    }
+    out
+}
+
+/// 12. What is in one, and not in the other
+fn missing(want: [str], have: [str]) -> Vec<str> {
+    let set: Set<str> = Set.new()
+    for h in have { let _ = set.insert(h.clone()) }
+    [w.clone() for w in want if !set.contains(w)]
+}
+
+test "groups, and pieces" {
+    let g = by_length(["a", "bb", "c"])
+    assert g.lookup(1) == .Some(["a", "c"])
+    assert chunks([1, 2, 3, 4, 5], 2) == [[1, 2], [3, 4], [5]]
+}
+test "pairs, and the largest" {
+    assert pairs(["Ada", "Bo"], [36]) == ["Ada: 36"]
+    assert largest([4, 9, 1, 7], 2) == [9, 7]
+}
+test "averages, and what is missing" {
+    assert moving([1.0, 3.0, 5.0], 2) == [2.0, 4.0]
+    assert missing(["a", "b"], ["b"]) == ["a"]
+}

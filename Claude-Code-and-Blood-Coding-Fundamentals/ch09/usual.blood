@@ -1,0 +1,33 @@
+namespace ch09.usual
+
+test "cleaning what a person has written" {
+    let typed = "  Oslo  "
+    assert typed.trim() == "Oslo"
+    assert std.text.lower("OSLO") == "oslo"
+    assert std.text.upper("ñu") == "ÑU"
+}
+
+test "asking" {
+    let file = "holiday_2026.jpg"
+    assert file.ends_with(".jpg")
+    assert file.starts_with("holiday")
+    assert file.contains("2026")
+    assert file.find("_")? == 7
+}
+
+test "cutting by a mark" {
+    let parts = "milk,bread,,eggs".split(",")
+    assert parts == ["milk", "bread", "", "eggs"]
+    assert parts.len() == 4
+}
+
+test "changing" {
+    assert "a-b-c".replace("-", " ") == "a b c"
+}
+
+test "a piece, by its positions" {
+    let date = "2026-12-24"
+    assert date[0..4] == "2026"
+    assert date[5..7] == "12"
+    assert date[8..] == "24"
+}

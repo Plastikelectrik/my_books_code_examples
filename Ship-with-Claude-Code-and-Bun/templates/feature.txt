@@ -1,0 +1,12 @@
+I want: [result, seen by the person who will use it]
+Because: [reason]
+
+Examples:
+- [input] gives [result]
+- [strange input] gives [result]
+
+Follow the pattern of @[file].
+Do not touch: [files or behavior]
+Outside this task: [what could seem part of it, and is not]
+
+Tests first. Finish when `bun run verify` passes.

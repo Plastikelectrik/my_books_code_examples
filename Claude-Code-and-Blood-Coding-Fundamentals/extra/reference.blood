@@ -1,0 +1,45 @@
+namespace extra.reference
+
+@derive(Eq, std.Show)
+struct Film { title: str, year: u64, is_seen: bool = false }
+@derive(Eq, std.Show)
+enum Payment { Cash, Card { last4: str } }
+type Percent = u64 where self <= 100
+@derive(Eq, std.Show)
+struct BadLine { number: u64 }
+fn Film.age(f: Film, now: u64) -> u64 { now - f.year }
+fn read(text: str) -> u64 fails { BadLine } {
+    if text.is_empty() { fail BadLine { number: 1 } }
+    text.len()
+}
+fn note(path: str) needs { std.sys.Fs }
+    fails { std.sys.IoError, std.Malformed }
+{
+    let text = std.sys.Fs.read_text(path)?
+    std.sys.write_text(path, "$text!\n")?
+}
+test "reference" {
+    let f = Film { title: "Vertigo", year: 1958 }
+    assert f.age(2026) == 68
+    let p: Payment = .Card("4444")
+    assert p != Payment.Cash
+    assert read("ab")? == 2 && (read("") ?? 0) == 0
+    let n = read("") catch { BadLine { .. } => 9 }
+    assert n == 9
+    let xs: Vec<u64> = [3, 1]
+    xs.insert(0, 7)?
+    assert xs.remove(0)? == 7
+    let doubles = [x * 2 for x in xs if x > 0]
+    assert doubles == [6, 2]
+    assert xs.try_pop() == .Some(1)
+    let sum = loop (left: u64 = 4, sum: u64 = 0) {
+        if left == 0 { break sum }
+        continue(left - 1, sum + left)
+    }
+    assert sum == 10
+    provide { std.sys.MemFs } {
+        std.sys.write_text("a", "hi")?
+        note("a")?
+        assert std.sys.Fs.read_text("a")? == "hi!\n"
+    }
+}

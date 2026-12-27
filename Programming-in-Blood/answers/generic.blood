@@ -1,0 +1,42 @@
+namespace answers.generic
+
+fn group<T: std.Clone, K: std.Eq + std.Hash>(
+    items: [T], key: T -> K,
+) -> Map<K, Vec<T>> {
+    let out: Map<K, Vec<T>> = Map.new()
+    for item in items {
+        out.push_entry(key(item), item.clone())
+    }
+    out
+}
+
+@derive(Eq, std.Show)
+struct Task { urgent: bool, title: str }
+
+/// What is urgent first; then, by title
+impl std.Ord for Task {
+    fn cmp(a: Self, b: Self) -> Ordering {
+        if a.urgent != b.urgent {
+            return if a.urgent { .Less } else { .Greater }
+        }
+        a.title.cmp(b.title)
+    }
+    /// Any two tasks can be compared. NaN cannot say so
+    fn unordered(_t: Self) -> bool { false }
+}
+
+test "words by their length" {
+    let g = group(["tea", "jam", "bread"]) { w => w.len() }
+    assert g.lookup(3) == .Some(["tea", "jam"])
+}
+
+test "the urgent ones go first" {
+    let all = [
+        Task { urgent: false, title: "Ask" },
+        Task { urgent: true, title: "Pay" },
+        Task { urgent: true, title: "Call" },
+    ]
+    all.sort()
+    let titles = [t.title.clone() for t in all]
+    assert titles == ["Call", "Pay", "Ask"]
+}

@@ -1,0 +1,59 @@
+namespace vein.web
+
+fn rules() -> str {
+    let all: Vec<str> = [
+        "default-src 'none'", "script-src 'self'",
+        "style-src 'self'", "connect-src 'self'",
+        "frame-ancestors 'none'",
+    ]
+    std.text.join(all, "; ")
+}
+
+fn file(text: str, kind: str) -> http.Response {
+    http.Response.text(200, text.clone())
+        .with_content_type(kind)
+        .with_header("Content-Security-Policy", rules())
+        .with_header("X-Content-Type-Options", "nosniff")
+}
+
+/// It serves the page, and passes on the rest
+pub layer Front: http.App needs { http.App } {
+    fn routes(mut b: http.RouterBuilder)
+        fails { http.RouteConflict }
+    {
+        http.App.routes(mut b)?
+    }
+
+    fn handle(mut req: http.Request) -> http.Response {
+        let path = std.text.from_utf8_lossy(req.path())
+        if path == "/" {
+            return file(PAGE, "text/html; charset=utf-8")
+        }
+        if path == "/vein.js" {
+            return file(SCRIPT, "text/javascript")
+        }
+        if path == "/vein.css" {
+            return file(STYLE, "text/css")
+        }
+        http.App.handle(mut req)
+    }
+}
+
+/// Reading is free. For writing, you need the key
+pub layer Guard(key: str): http.App needs { http.App } {
+    fn routes(mut b: http.RouterBuilder)
+        fails { http.RouteConflict }
+    {
+        http.App.routes(mut b)?
+    }
+
+    fn handle(mut req: http.Request) -> http.Response {
+        if !(req.method() is .Get | .Head) {
+            let given = req.bearer() ?? ""
+            if !std.crypto.ct_eq(given, key) {
+                return http.Response.status(401)
+            }
+        }
+        http.App.handle(mut req)
+    }
+}

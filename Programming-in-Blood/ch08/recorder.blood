@@ -1,0 +1,28 @@
+namespace ch08.recorder
+
+/// To ask the recorder what it has seen
+service Outbox { fn sent() -> Vec<str> }
+
+/// The same layer plays both roles
+layer Recorder: ch08.mail.Mailer, Outbox {
+    let log: std.sync.Mutex<Vec<str>> =
+        std.sync.Mutex.new<Vec<str>>([])
+
+    fn send(to: str, body: str) -> () {
+        log.with { mut v => v.push("$to: $body") }
+    }
+    fn sent() -> Vec<str> {
+        log.with { v => v.clone() }
+    }
+}
+
+test "exactly what was sent, and to whom" {
+    provide { Recorder } {
+        let n = ch08.mail.remind(ch08.mail.customers())
+        assert n == 2
+        assert Outbox.sent() == [
+            "ada@mail.org: You owe 500 cents",
+            "bo@example.com: You owe 100 cents",
+        ]
+    }
+}

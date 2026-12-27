@@ -1,0 +1,14 @@
+namespace wrong.race
+
+pub fn main() -> u8 {
+    provide { std.tasks.PoolTasks } {
+        let count = 0u64
+        scope {
+            let a = fork { count += 1 }
+            let b = fork { count += 1 }
+            a.join_ok()
+            b.join_ok()
+        }
+        count.to_u8()
+    }
+}

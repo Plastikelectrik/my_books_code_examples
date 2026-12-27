@@ -1,0 +1,11 @@
+namespace ch04.trap
+
+fn share(sweets: u64, children: u64) -> u64 {
+    sweets / children
+}
+
+pub fn main() -> u8 {
+    dbg(share(20, 4))
+    dbg(share(20, 0))
+    0
+}

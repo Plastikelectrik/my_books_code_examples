@@ -1,0 +1,27 @@
+Workspace {
+    members: [
+        "answers"
+        "broken"
+        "ch01"
+        "ch03"
+        "ch04"
+        "ch05"
+        "ch06"
+        "ch07"
+        "ch08"
+        "ch09"
+        "ch10"
+        "ch11"
+        "ch12"
+        "ch13"
+        "ch14"
+        "ch17"
+        "extra"
+        "first"
+        "guard"
+        "lens"
+        "saboteur"
+        "seats"
+    ]
+    toolchain: "0.0.22"
+}

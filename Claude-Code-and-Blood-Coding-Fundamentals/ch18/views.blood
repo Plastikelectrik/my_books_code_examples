@@ -1,0 +1,24 @@
+namespace ch18.views
+
+/// The longest of the words, without copying it
+fn longest(words: [str]) -> Option<view str> {
+    if words.is_empty() { return .None }
+    let best = 0u64
+    for i in 1..words.len() {
+        if words[i].len() > words[best].len() { best = i }
+    }
+    .Some(words[best])
+}
+
+/// What there is before the first space
+fn first_word(text: str) -> view str {
+    let end = text.find(" ") ?? text.len()
+    text[..end]
+}
+
+test "they point at what already existed" {
+    let words = ["sea", "mountain", "river"]
+    if longest(words) is .Some(w) { assert w == "mountain" }
+    assert first_word("good morning") == "good"
+    assert first_word("alone") == "alone"
+}

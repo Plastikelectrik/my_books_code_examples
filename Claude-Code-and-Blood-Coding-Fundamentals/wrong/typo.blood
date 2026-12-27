@@ -1,0 +1,6 @@
+pub fn main() -> u8 {
+    let length = 12
+    let width = 5
+    dbg(lenght * width)
+    0
+}

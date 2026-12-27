@@ -1,0 +1,29 @@
+namespace ch10.votes
+
+fn count(votes: [str]) -> Map<str, u64> {
+    let times: Map<str, u64> = Map.new()
+    for v in votes {
+        let before = times.lookup(v) ?? 0
+        let _ = times.insert(v.clone(), before + 1)
+    }
+    times
+}
+
+/// From the most voted to the least; if tied, by name
+fn ranking(votes: [str]) -> Vec<(str, u64)> {
+    let all = count(votes).entries()
+    all.sort_by { a, b =>
+        if a.1 == b.1 { a.0.cmp(b.0) } else { b.1.cmp(a.1) }
+    }
+    all
+}
+
+test "where shall we go for dinner?" {
+    let votes = ["pizza", "soup", "pizza", "salad", "soup"]
+    assert ranking(votes)
+        == [("pizza", 2), ("soup", 2), ("salad", 1)]
+}
+
+test "nobody has voted" {
+    assert ranking([]).is_empty()
+}

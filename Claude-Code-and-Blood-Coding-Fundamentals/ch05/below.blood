@@ -1,0 +1,8 @@
+namespace ch05.below
+
+pub fn main() -> u8 {
+    let seats: u64 = 2
+    let people: u64 = 5
+    dbg(seats - people)
+    0
+}

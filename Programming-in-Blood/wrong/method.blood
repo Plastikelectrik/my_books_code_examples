@@ -1,0 +1,4 @@
+pub fn main() -> u8 {
+    let xs: Vec<u64> = [1, 2]
+    xs.length().to_u8()
+}

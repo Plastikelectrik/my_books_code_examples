@@ -1,0 +1,13 @@
+namespace ch12.robust
+
+test "a program of configuration survives any text"
+    (seed: u64, mut t: std.Tape)
+{
+    let text = t.ascii(40)
+    // It can refuse it. It cannot trap
+    let result = try ch07.config.parse(text)
+    match result {
+        .Ok(c) => { assert c.host.len() <= text.len() + 9 }
+        .Err(_) => {}
+    }
+}

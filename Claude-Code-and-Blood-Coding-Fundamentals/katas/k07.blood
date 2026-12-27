@@ -1,0 +1,18 @@
+namespace katas.k07
+
+fn longest(text: str) -> str {
+    let best = ""
+    for word in std.text.split_whitespace(text) {
+        let w = word.replace(".", "").replace(",", "")
+        let is_more = std.text.char_count(w)
+            > std.text.char_count(best)
+        if is_more { best = w }
+    }
+    best
+}
+
+test "kata: longest" {
+    assert longest("a tiny, winding road.") == "winding"
+    assert longest("one two") == "one"
+    assert longest("...") == ""
+}

@@ -1,0 +1,77 @@
+namespace vein.store
+
+/// Remembers the errors of your logs
+@derive(cli.Command)
+enum Command {
+    @cli.Command(help: "Add what is new in a log")
+    Import {
+        @cli.Command(positional: true, help: "The log")
+        file: str
+        @cli.Command(default: "vein.db", help: "The database")
+        db: str
+    }
+    @cli.Command(help: "Show the kinds of error")
+    Kinds {
+        @cli.Command(default: "vein.db", help: "The database")
+        db: str
+    }
+}
+
+fn import(file: str) needs {
+    sql.Db, std.sys.Clock, std.sys.Fs, std.sys.Stdio
+} fails { sql.Error, std.sys.IoError } {
+    setup()?
+    let bytes = std.sys.Fs.read(file)?
+    let n = add(file, std.text.from_utf8_lossy(bytes))?
+    std.sys.Stdio.write_out("$n new\n")?
+}
+
+fn show() needs { sql.Db, std.sys.Clock, std.sys.Stdio }
+    fails { sql.Error, std.sys.IoError }
+{
+    setup()?
+    for k in kinds(0)? {
+        let from = vein.minute(k.first)
+        let to = vein.minute(k.last)
+        let what = "${k.service}: ${k.shape}"
+        let line = "${k.times}  $from-$to  $what"
+        std.sys.Stdio.write_out("$line\n")?
+    }
+}
+
+pub fn main() -> u8 needs {
+    std.sys.Fs, std.sys.Stdio, std.sys.Env, std.sys.Clock,
+    std.sys.Process
+} {
+    try {
+        cli.run<Command> { c =>
+            let options = sql.sqlite.OpenOptions {}
+            match c {
+                .Import { file, db } => {
+                    provide { sql.sqlite.Open(db, options) } {
+                        import(file)?
+                    }
+                }
+                .Kinds { db } => {
+                    provide { sql.sqlite.Open(db, options) } {
+                        show()?
+                    }
+                }
+            }
+            0
+        }
+    } catch {
+        std.sys.IoError { path, .. } => {
+            std.sys.Stdio.eprintln("I cannot use $path")
+            2
+        }
+        sql.Error.Busy => {
+            std.sys.Stdio.eprintln("Somebody else is using it")
+            75
+        }
+        _ => {
+            std.sys.Stdio.eprintln("The database has a problem")
+            70
+        }
+    }
+}

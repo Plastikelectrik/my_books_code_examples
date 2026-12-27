@@ -1,0 +1,15 @@
+namespace katas.k09
+
+fn calm(xs: [u64]) -> Vec<u64> {
+    let out: Vec<u64> = []
+    for x in xs {
+        let is_new = out.is_empty() || out[out.len() - 1] != x
+        if is_new { out.push(x) }
+    }
+    out
+}
+
+test "kata: calm" {
+    assert calm([1, 1, 2, 2, 1]) == [1, 2, 1]
+    assert calm([]).is_empty()
+}

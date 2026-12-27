@@ -1,0 +1,5 @@
+Write HANDOVER.md for someone who has not seen this
+conversation: objective, what is finished and how it was
+checked, what is half done, decisions with their reasons, what
+was tried and did not work, and the first command to run.
+At most one page.

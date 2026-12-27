@@ -1,0 +1,4 @@
+[test]
+preload = ["./test/setup.ts"]
+environment = "happy-dom"
+coverageThreshold = 0.8

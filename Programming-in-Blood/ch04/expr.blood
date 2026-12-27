@@ -1,0 +1,44 @@
+namespace ch04.expr
+
+enum Expr {
+    Number { value: i64 }
+    Add { left: Expr, right: Expr }
+    Multiply { left: Expr, right: Expr }
+    Negate { inner: Expr }
+}
+
+fn Expr.value(e: Expr) -> i64 {
+    match e {
+        .Number(value) => value
+        .Add { left, right } => left.value() + right.value()
+        .Multiply { left, right } => {
+            left.value() * right.value()
+        }
+        .Negate(inner) => -inner.value()
+    }
+}
+
+fn Expr.text(e: Expr) -> str {
+    match e {
+        .Number(value) => "$value"
+        .Add { left, right } => {
+            "(${left.text()} + ${right.text()})"
+        }
+        .Multiply { left, right } => {
+            "${left.text()} * ${right.text()}"
+        }
+        .Negate(inner) => "-${inner.text()}"
+    }
+}
+
+test "2 * (3 + -1)" {
+    let e: Expr = .Multiply {
+        left: .Number(2),
+        right: .Add {
+            left: .Number(3),
+            right: .Negate(.Number(1)),
+        },
+    }
+    assert e.text() == "2 * (3 + -1)"
+    assert e.value() == 4
+}

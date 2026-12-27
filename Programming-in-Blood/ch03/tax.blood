@@ -1,0 +1,16 @@
+namespace ch03.tax
+
+fn add_tax(mut price: u64) { price = price * 121 / 100 }
+
+/// Almost always, returning a value is better
+fn with_tax(price: u64) -> u64 { price * 121 / 100 }
+
+test "both sides say it" {
+    let price = 1000u64
+    add_tax(mut price)
+    assert price == 1210
+}
+
+test "or nobody has to say anything" {
+    assert with_tax(1000) == 1210
+}

@@ -1,0 +1,37 @@
+namespace ch03.parcel
+
+@derive(Copy, Eq, std.Show)
+enum Size { Small, Medium, Large }
+
+struct Parcel { size: Size, grams: u64, is_urgent: bool }
+
+/// The price of sending it, in cents
+fn Parcel.price(p: Parcel) -> u64 {
+    let base = match p.size {
+        .Small => 350
+        .Medium => 500
+        .Large => 900
+    }
+    // Each kilo begun, after the first one
+    let kilos = (p.grams + 999) / 1000
+    let extra = kilos.saturating_sub(1) * 80
+    let total = base + extra
+    if p.is_urgent { total * 2 } else { total }
+}
+
+pub fn main() needs { std.sys.Stdio }
+    fails { std.sys.IoError }
+{
+    let p = Parcel {
+        size: .Medium, grams: 2400, is_urgent: true,
+    }
+    std.sys.Stdio.write_out("${p.price()} cents\n")?
+}
+
+test "by weight" {
+    let p = Parcel {
+        size: .Small, grams: 1000, is_urgent: false,
+    }
+    assert p.price() == 350
+    assert Parcel { grams: 1001, ..p }.price() == 430
+}

@@ -1,0 +1,55 @@
+namespace vein.store
+
+@derive(sql.Row, std.Json, Eq, std.Show)
+pub struct Found {
+    pub at: i64
+    pub service: str
+    pub text: str
+}
+
+@derive(sql.Row, std.Json, Eq, std.Show)
+pub struct Kind {
+    pub service: str
+    pub shape: str
+    pub times: i64
+    pub first: i64
+    pub last: i64
+}
+
+pub struct Filter {
+    pub service: Option<str> = .None
+    pub contains: Option<str> = .None
+    pub limit: i64 = 50
+}
+
+/// The latest errors, the newest first
+pub fn search(f: Filter) -> Vec<Found>
+    needs { sql.Db }
+    fails { sql.Error }
+{
+    let level = number(.Error)
+    let limit = std.num.clamp(f.limit, 1, 500)
+    let like = f.contains.clone().map { move c => "%$c%" }
+    sql"
+        SELECT at, service, text FROM entries
+        WHERE level = $level
+          AND (${f.service} IS NULL OR service = ${f.service})
+          AND ($like IS NULL OR text LIKE $like)
+        ORDER BY at DESC, id DESC LIMIT $limit
+    ".query_as<Found>()?
+}
+
+/// The kinds of error, with their first and last time
+pub fn kinds(since: i64) -> Vec<Kind>
+    needs { sql.Db }
+    fails { sql.Error }
+{
+    let level = number(.Error)
+    sql"
+        SELECT service, shape, COUNT(*) AS times,
+               MIN(at) AS first, MAX(at) AS last
+        FROM entries WHERE level = $level AND at >= $since
+        GROUP BY service, shape
+        ORDER BY times DESC, service, shape LIMIT 50
+    ".query_as<Kind>()?
+}

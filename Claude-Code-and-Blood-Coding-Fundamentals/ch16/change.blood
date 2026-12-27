@@ -1,0 +1,39 @@
+namespace ch16.change
+
+fn ways(amount: u64, coins: [u64]) -> u64 {
+    if amount == 0 { return 1 }
+    if coins.is_empty() { return 0 }
+    let first = coins[0]
+    let without = ways(amount, coins[1..])
+    if first > amount { return without }
+    without + ways(amount - first, coins)
+}
+
+/// All the orders of a list
+fn orders(xs: [str]) -> Vec<str> {
+    if xs.len() <= 1 { return [std.text.join(xs.to_vec(), "")] }
+    let out: Vec<str> = []
+    for i in 0..xs.len() {
+        // This one goes first; what is left, in all its orders
+        let rest = xs.to_vec()
+        let _ = try rest.remove(i)
+        for tail in orders(rest) { out.push("${xs[i]}$tail") }
+    }
+    out
+}
+
+test "small cases that can be counted with fingers" {
+    assert ways(5, [2, 1]) == 3
+    assert ways(3, [5]) == 0
+    assert ways(0, [5]) == 1
+}
+
+test "and one that cannot" {
+    assert ways(20, [10, 5, 2, 1]) == 40
+    assert ways(100, [50, 20, 10, 5, 2, 1]) == 4562
+}
+
+test "ABC, in all its orders" {
+    let all = orders(["A", "B", "C"])
+    assert all == ["ABC", "ACB", "BAC", "BCA", "CAB", "CBA"]
+}

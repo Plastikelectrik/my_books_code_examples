@@ -1,0 +1,25 @@
+namespace answers.stack
+
+struct Stack<T> { items: Vec<T> }
+
+fn Stack.push<T>(mut s: Stack<T>, move item: T) {
+    s.items.push(move item)
+}
+fn Stack.pop<T>(mut s: Stack<T>) -> Option<T> {
+    s.items.try_pop()
+}
+/// A view: nothing is copied
+fn Stack.peek<T>(s: Stack<T>) -> Option<view T> {
+    if s.items.is_empty() { return .None }
+    .Some(s.items[s.items.len() - 1])
+}
+
+test "last in, first out" {
+    let s = Stack<str> { items: [] }
+    s.push("plate")
+    s.push("bowl")
+    if s.peek() is .Some(top) { assert top == "bowl" }
+    assert s.pop() == .Some("bowl")
+    assert s.pop() == .Some("plate")
+    assert s.pop().is_none()
+}

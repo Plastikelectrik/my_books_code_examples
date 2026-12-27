@@ -1,0 +1,30 @@
+namespace ch04.risk
+
+@derive(Copy, Eq, std.Show)
+enum Seen { AtOnce, Later, Perhaps }
+
+@derive(Copy, Eq, std.Ord, std.Show)
+enum Care { Look, Examples, Attack, Everything }
+
+/// How much evidence we ask of a change
+fn care(seen: Seen, is_undoable: bool) -> Care {
+    match (seen, is_undoable) {
+        (.AtOnce, true) => .Look
+        (.AtOnce, false) => .Attack
+        (.Later, true) => .Examples
+        (.Later, false) => .Everything
+        (.Perhaps, true) => .Attack
+        (.Perhaps, false) => .Everything
+    }
+}
+
+test "a color, and a payment" {
+    assert care(.AtOnce, true) == .Look
+    assert care(.Perhaps, false) == .Everything
+}
+
+test "what cannot be undone never asks for less" {
+    for seen in [Seen.AtOnce, .Later, .Perhaps] {
+        assert care(seen, false) >= care(seen, true)
+    }
+}

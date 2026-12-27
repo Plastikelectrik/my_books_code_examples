@@ -1,0 +1,16 @@
+namespace ch13.story
+
+pub fn main() needs { std.sys.Stdio }
+    fails { std.sys.IoError }
+{
+    let spec = verify.spec<ch13.seat.Shop, ch13.seat.World,
+        ch13.seat.Step>(ch13.seat.Shop { is_careful: false })
+    let found = spec.try_explore(.{ name: "naive" })
+    if found.verdict is .Violated { witness, .. } {
+        if witness is .Trace { steps, .. } {
+            for step in steps {
+                std.sys.Stdio.write_out("$step\n")?
+            }
+        }
+    }
+}

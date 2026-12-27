@@ -1,0 +1,20 @@
+namespace katas.k05
+
+fn title(text: str) -> str {
+    let out: Vec<str> = []
+    for word in std.text.split_whitespace(text) {
+        let w = ""
+        for c in std.text.lower(word).chars() {
+            let s = std.text.from_scalar(c)
+            w.push(if w.is_empty() { std.text.upper(s) } else { s })
+        }
+        out.push(move w)
+    }
+    std.text.join(out, " ")
+}
+
+test "kata: title" {
+    assert title("the  old MAN") == "The Old Man"
+    assert title("élan") == "Élan"
+    assert title("") == ""
+}

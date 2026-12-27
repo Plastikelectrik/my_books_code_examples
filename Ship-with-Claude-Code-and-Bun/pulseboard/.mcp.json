@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "pulseboard": {
+      "type": "stdio",
+      "command": "bun",
+      "args": ["tools/mcp.ts"],
+      "env": {
+        "DB_PATH": "${DB_PATH:-pulseboard.sqlite}"
+      }
+    }
+  }
+}

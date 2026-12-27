@@ -1,0 +1,10 @@
+I have just arrived at this project. Without changing anything:
+
+1. What does it do, and for whom?
+2. How is it started, and how is it checked?
+3. Follow one request from the entrance to the data, naming the
+   files in order.
+4. What would surprise a new person?
+
+Quote file and line for each statement. If you suppose
+something, say that it is a supposition.

@@ -1,0 +1,13 @@
+namespace wrong.hidden
+
+service Mailer { fn send(to: str) -> () }
+
+fn remind(to: str) needs { Mailer } { Mailer.send(to) }
+
+/// "This only closes the month"
+fn close_month(total: u64) -> u64 {
+    remind("ada@mail.org")
+    total
+}
+
+pub fn main() -> u8 { close_month(3).to_u8() }

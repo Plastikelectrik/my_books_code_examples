@@ -1,0 +1,30 @@
+namespace ch11.share
+
+fn sum(xs: [u64]) -> u64 {
+    let total = 0u64
+    for x in xs { total += x }
+    total
+}
+
+/// Divides an amount without losing a cent
+fn share(cents: u64, people: u64) -> Vec<u64>
+    requires people > 0
+    ensures { parts => sum(parts) == cents }
+{
+    let each = cents / people
+    let extra = cents % people
+    [
+        if i < extra { each + 1 } else { each }
+        for i in 0..people
+    ]
+}
+
+test "10.00 among 3" {
+    assert share(1000, 3) == [334, 333, 333]
+}
+
+test "any amount, and the contract keeps watch" {
+    for cents in 0..200u64 {
+        for people in 1..12u64 { let _ = share(cents, people) }
+    }
+}

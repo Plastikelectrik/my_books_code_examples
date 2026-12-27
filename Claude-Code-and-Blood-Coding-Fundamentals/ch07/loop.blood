@@ -1,0 +1,27 @@
+namespace ch07.loops
+
+/// How many digits does a number have?
+fn digits(n: u64) -> u64 {
+    loop (rest: u64 = n, count: u64 = 1) {
+        if rest < 10 { break count }
+        continue(rest / 10, count + 1)
+    }
+}
+
+/// 1234 -> 4321
+fn reversed(n: u64) -> u64 {
+    loop (rest: u64 = n, out: u64 = 0) {
+        if rest == 0 { break out }
+        continue(rest / 10, out * 10 + rest % 10)
+    }
+}
+
+test "counting digits" {
+    assert digits(0) == 1 && digits(9) == 1
+    assert digits(10) == 2 && digits(12_345) == 5
+}
+
+test "backward" {
+    assert reversed(1234) == 4321
+    assert reversed(7) == 7 && reversed(120) == 21
+}

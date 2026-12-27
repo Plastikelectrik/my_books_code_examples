@@ -1,0 +1,21 @@
+namespace ch03.hash
+
+/// The FNV-1a hash. Its numbers overflow on purpose
+@overflow(wrap)
+fn fnv1a(data: [u8]) -> u64 {
+    let hash = 0xcbf29ce484222325u64
+    for byte in data {
+        hash = (hash ^ byte.to_u64()) * 0x100000001b3
+    }
+    hash
+}
+
+test "the published values" {
+    assert fnv1a("") == 0xcbf29ce484222325
+    assert fnv1a("a") == 0xaf63dc4c8601ec8c
+}
+
+test "or only one operation" {
+    let top = 255u8
+    assert top.wrapping_add(1) == 0
+}

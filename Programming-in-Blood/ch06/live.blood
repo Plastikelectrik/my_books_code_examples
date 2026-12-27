@@ -1,0 +1,17 @@
+namespace ch06.live
+
+test "use the view first, and then change" {
+    let names: Vec<str> = ["Ada", "Bo"]
+    let first = names[0]
+    assert first == "Ada"
+    // Nobody uses `first` from here on: the loan is over
+    names.push("Cam")
+    assert names.len() == 3
+}
+
+test "or keep a copy" {
+    let names: Vec<str> = ["Ada", "Bo"]
+    let first = names[0].clone()
+    names.push("Cam")
+    assert first == "Ada"
+}

@@ -1,0 +1,16 @@
+namespace broken.bar
+
+test "moving to an occupied table loses nothing" {
+    let b = ch03.bar.Bar.new()
+    b.order(4, 600)
+    b.order(7, 900)
+    b.move_table(4, 7)
+    assert b.owes(4) + b.owes(7) == 1500
+}
+
+test "nor does moving to the same place" {
+    let b = ch03.bar.Bar.new()
+    b.order(4, 600)
+    b.move_table(4, 4)
+    assert b.owes(4) == 600
+}

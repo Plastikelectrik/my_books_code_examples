@@ -1,0 +1,37 @@
+namespace ch01.busy
+
+@derive(Copy, Eq, std.Show)
+struct Slot { from: u64, to: u64 }
+
+/// Joins the slots that touch or overlap
+fn merge(slots: [Slot]) -> Vec<Slot> {
+    let sorted = slots.to_vec()
+    sorted.sort_by { a, b => a.from.cmp(b.from) }
+    let out: Vec<Slot> = []
+    for s in sorted {
+        let last = out.len()
+        if last > 0 && s.from <= out[last - 1].to {
+            out[last - 1].to = s.to
+        } else {
+            out.push(s)
+        }
+    }
+    out
+}
+
+test "two that overlap" {
+    assert merge([Slot { from: 9, to: 11 },
+        Slot { from: 10, to: 12 }])
+        == [Slot { from: 9, to: 12 }]
+}
+
+test "two that do not" {
+    assert merge([Slot { from: 14, to: 15 },
+        Slot { from: 9, to: 10 }]).len() == 2
+}
+
+test "one after the other" {
+    assert merge([Slot { from: 9, to: 10 },
+        Slot { from: 10, to: 11 }])
+        == [Slot { from: 9, to: 11 }]
+}

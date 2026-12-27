@@ -1,0 +1,25 @@
+namespace ch17.week
+
+/// Day 0 is Monday, and day 6 is Sunday
+fn open(week: u8, day: u8) -> u8
+    requires day < 7
+{ week | 1 << day }
+
+fn close(week: u8, day: u8) -> u8
+    requires day < 7
+{ week & ~(1 << day) }
+
+fn is_open(week: u8, day: u8) -> bool
+    requires day < 7
+{ week >> day & 1 == 1 }
+
+test "from Monday to Friday, and later Saturday" {
+    let week = 0u8
+    for day in 0..5u8 { week = open(week, day) }
+    assert week == 0b001_1111
+    assert is_open(week, 4) && !is_open(week, 5)
+    week = open(week, 5)
+    week = close(week, 0)
+    assert week == 0b011_1110
+    assert week.popcount() == 5
+}

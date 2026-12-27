@@ -1,0 +1,71 @@
+namespace recall
+
+@derive(Copy, Eq, std.Show)
+struct Score { right: u64, wrong: u64 }
+
+fn say(text: str) needs { std.sys.Stdio }
+    fails { std.sys.IoError }
+{
+    std.sys.Stdio.write_out(text)?
+}
+
+/// Asks the ones that are due today. It stops if nobody answers
+fn study(mut cards: Vec<Card>, today: u64) -> Score
+    needs { std.sys.Stdio }
+    fails { std.sys.IoError, std.Malformed }
+{
+    let score = Score { right: 0, wrong: 0 }
+    let input = Input { waiting: "" }
+    let list = due(cards, today)
+    let number = 0u64
+    for i in list {
+        number += 1
+        say("\n[$number/${list.len()}] ${cards[i].front}\n> ")?
+        let .Some(answer) = input.line()? else { break }
+        let is_good = is_right(answer, cards[i].back)
+        if is_good {
+            score.right += 1
+            say("Yes!\n")?
+        } else {
+            score.wrong += 1
+            let good = cards[i].back.split("|")[0].trim()
+            say("It was: $good\n")?
+        }
+        cards[i].review(is_good, today)
+    }
+    score
+}
+
+fn sample() -> Vec<Card> {
+    [
+        Card { front: "2 + 2", back: "4 | four" },
+        Card { front: "capital of Norway", back: "Oslo" },
+        Card { front: "not yet", back: "x", due: 50 },
+    ]
+}
+
+test "one right, one wrong, and one that waits" {
+    provide { std.sys.Stdio.Capture } {
+        std.sys.Stdio.Capture.feed_text("four\nBergen\n")
+        let cards = sample()
+        let score = study(mut cards, 10)?
+        assert score == Score { right: 1, wrong: 1 }
+        assert cards[0].due == 12 && cards[1].due == 11
+        assert cards[2].due == 50
+        let shown = std.sys.Stdio.Capture.stdout_text()?
+        assert shown.contains("[1/2] 2 + 2")
+        assert shown.contains("It was: Oslo")
+        assert !shown.contains("not yet")
+    }
+}
+
+test "leaving halfway spoils nothing" {
+    provide { std.sys.Stdio.Capture } {
+        std.sys.Stdio.Capture.feed_text("4\n")
+        let cards = sample()
+        let score = study(mut cards, 10)?
+        assert score == Score { right: 1, wrong: 0 }
+        // The one that was not answered is as it was
+        assert cards[1].due == 0
+    }
+}

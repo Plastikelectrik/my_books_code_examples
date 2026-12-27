@@ -1,0 +1,23 @@
+namespace ch03.closures
+
+/// Applies `step` to a value, `times` times
+fn repeat(times: u64, start: u64, step: u64 -> u64) -> u64 {
+    let value = start
+    for _ in 0..times { value = step(value) }
+    value
+}
+
+test "a closure sees what is around it" {
+    let factor = 3u64
+    let result = repeat(4, 1) { x => x * factor }
+    assert result == 81
+}
+
+test "the collections use them everywhere" {
+    let words: Vec<str> = ["fig", "apple", "kiwi"]
+    let long = words.filter { w => w.len() > 3 }
+    assert long == ["apple", "kiwi"]
+    let sizes = words.map { w => w.len() }
+    assert sizes == [3, 5, 4]
+    assert words.any { w => w.starts_with("k") }
+}

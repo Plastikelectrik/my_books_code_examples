@@ -1,0 +1,37 @@
+namespace seats
+
+/// How much of the journal has been promised, in bytes, and
+/// whether there may be something behind it
+@derive(Copy)
+struct Good { len: u64, is_dirty: bool }
+
+/// A journal that repairs itself. Whatever a failed write has
+/// left is not shown, and is cut off before the next one
+pub layer Mended: Journal needs { Journal } {
+    let good: std.sync.Mutex<Good> =
+        std.sync.Mutex.new(Good { len: 0, is_dirty: false })
+
+    fn add(line: str) fails { std.sys.IoError } {
+        let g = good.with { g => g }
+        let before = if g.is_dirty { g.len }
+            else { Journal.all()?.len() }
+        if g.is_dirty { Journal.keep(before)? }
+        match try Journal.add(line) {
+            .Ok(_) => good.with { mut g => g.is_dirty = false }
+            .Err(e) => {
+                let bad = Good { len: before, is_dirty: true }
+                good.with { mut g => g = bad }
+                fail e
+            }
+        }
+    }
+    fn all() -> str fails { std.sys.IoError } {
+        let g = good.with { g => g }
+        let text = Journal.all()?
+        if g.is_dirty { text[..g.len].clone() } else { text }
+    }
+    fn keep(len: u64) fails { std.sys.IoError } {
+        Journal.keep(len)?
+        good.with { mut g => g.is_dirty = false }
+    }
+}

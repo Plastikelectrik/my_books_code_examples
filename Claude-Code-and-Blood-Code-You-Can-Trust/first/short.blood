@@ -1,0 +1,14 @@
+namespace first
+
+/// "Ada Lovelace" -> "A. Lovelace"
+fn short_name(full: str) -> str {
+    let words = std.text.split_whitespace(full)
+    if words.len() < 2 { return std.text.join(words, " ") }
+    let initial = ""
+    for c in words[0].chars() {
+        initial = std.text.from_scalar(c)
+        break
+    }
+    let rest = std.text.join(words[1..].to_vec(), " ")
+    "$initial. $rest"
+}

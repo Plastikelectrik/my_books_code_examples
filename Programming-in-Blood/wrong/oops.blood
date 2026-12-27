@@ -1,0 +1,10 @@
+namespace wrong.oops
+
+fn double(n: u64) -> u64 { n * 2 }
+
+pub fn main() -> u8 {
+    let name = "Ada"
+    let twice = double(name)
+    let size = nmae.len()
+    0
+}

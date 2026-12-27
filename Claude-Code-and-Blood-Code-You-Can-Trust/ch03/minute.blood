@@ -1,0 +1,12 @@
+namespace ch03.minute
+
+/// The average of the last `n` sales of a product
+fn average(sales: Map<str, Vec<u64>>, name: str, n: u64)
+    -> u64 needs { std.sys.Clock }
+{
+    let all = sales.lookup(name) ?? []
+    let from = all.len().saturating_sub(n)
+    let sum = 0u64
+    for i in from..all.len() { sum += all[i] }
+    sum / n
+}

@@ -1,0 +1,10 @@
+namespace ch05.unique
+
+fn unique(xs: [str]) -> Vec<str> {
+    let seen: Set<str> = Set.new()
+    [x.clone() for x in xs if seen.insert(x.clone())]
+}
+
+test "the first time counts" {
+    assert unique(["a", "b", "a", "c", "b"]) == ["a", "b", "c"]
+}

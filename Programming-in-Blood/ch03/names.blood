@@ -1,0 +1,24 @@
+namespace ch03.names
+
+const SECONDS_PER_HOUR: u64 = 60 * 60
+
+fn hours(seconds: u64) -> f64 {
+    seconds.to_f64() / SECONDS_PER_HOUR.to_f64()
+}
+
+test "a local can change" {
+    let count = 0u64
+    count += 1
+    count += 1
+    assert count == 2
+}
+
+test "a name can be used again" {
+    let input = "42"
+    let input = std.num.parse_u64(input)?
+    assert input == 42
+}
+
+test "a day has 24 hours" {
+    assert hours(86_400) == 24.0
+}

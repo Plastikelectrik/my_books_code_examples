@@ -1,0 +1,14 @@
+namespace wrong.moved
+
+struct Archive { names: Vec<str> }
+
+fn Archive.keep(mut a: Archive, move name: str) {
+    a.names.push(move name)
+}
+
+pub fn main() -> u8 {
+    let archive = Archive { names: [] }
+    let name = "Ada".clone()
+    archive.keep(move name)
+    if name.is_empty() { 1 } else { 0 }
+}

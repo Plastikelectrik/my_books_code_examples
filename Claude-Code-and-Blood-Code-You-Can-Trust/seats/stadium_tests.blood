@@ -1,0 +1,35 @@
+namespace seats
+
+/// An event that the desk could decide at this moment
+fn next_event(d: Desk, mut t: std.Tape) -> Option<Event> {
+    let order = OrderId { n: t.pick(6) }
+    let seat = Seat { n: t.pick(4) }
+    let ask: Ask = match t.pick(4) {
+        0 | 1 => .Hold { order, seat }
+        2 => .Pay(order)
+        _ => .BankSaid { order, is_charged: t.bool() }
+    }
+    if t.pick(6) == 0 {
+        let old = d.lapsed(Minute { n: 99 })
+        return .Some(old.pop() catch { _ => return .None })
+    }
+    match try d.decide(ask, Minute { n: 0 }) {
+        .Ok(event) => .Some(event)
+        .Err(_) => .None
+    }
+}
+
+test "after any life, both name the same owner"
+    (seed: u64, mut t: std.Tape)
+{
+    let fast = Stadium.new(4)
+    for _ in 0..t.pick(60) {
+        let .Some(event) = next_event(fast.desk, mut t)
+            else { continue }
+        fast.apply(event)
+        for n in 0..4u64 {
+            let seat = Seat { n }
+            assert fast.owner(seat) == fast.desk.owner(seat)
+        }
+    }
+}

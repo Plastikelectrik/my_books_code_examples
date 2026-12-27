@@ -1,0 +1,24 @@
+namespace ch18.swap
+
+struct Diary { today: str, pages: Vec<str> }
+
+fn Diary.write(mut d: Diary, line: str) {
+    if !d.today.is_empty() { d.today.push("\n") }
+    d.today.push(line)
+}
+
+/// Closes the page, and begins an empty one
+fn Diary.next_day(mut d: Diary) {
+    let page = std.mem.take(mut d.today)
+    d.pages.push(move page)
+}
+
+test "two days" {
+    let d = Diary { today: "", pages: [] }
+    d.write("It rained.")
+    d.write("I read.")
+    d.next_day()
+    d.write("Sun!")
+    assert d.pages == ["It rained.\nI read."]
+    assert d.today == "Sun!"
+}

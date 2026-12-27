@@ -1,0 +1,36 @@
+namespace ch10.cinema
+
+/// '.' is free, and 'X' is taken
+fn read_room(plan: str) -> Vec<Vec<bool>> {
+    [
+        [c == 'X' for c in line.chars()]
+        for line in plan.lines()
+    ]
+}
+
+/// The first row with `n` free seats together
+fn find(room: [Vec<bool>], n: u64) -> Option<(u64, u64)> {
+    for row in 0..room.len() {
+        let together = 0u64
+        for seat in 0..room[row].len() {
+            together = if room[row][seat] {
+                0
+            } else {
+                together + 1
+            }
+            if together == n {
+                return .Some((row, seat + 1 - n))
+            }
+        }
+    }
+    .None
+}
+
+test "three friends" {
+    let room = read_room("X.X.X\n..X..\nX...X")
+    assert room[1][2]
+    assert find(room, 1) == .Some((0, 1))
+    assert find(room, 2) == .Some((1, 0))
+    assert find(room, 3) == .Some((2, 1))
+    assert find(room, 4) == .None
+}

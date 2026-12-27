@@ -1,0 +1,25 @@
+namespace ch06.percent
+
+type Percent = u64 where self <= 100
+
+/// What remains after a discount
+fn after(cents: u64, off: Percent) -> u64 {
+    cents - cents * off / 100
+}
+
+/// From a text, which can be anything
+fn read_percent(text: str) -> Option<Percent> {
+    let n = std.num.parse_u64(text) catch { _ => return .None }
+    Percent.check(n)
+}
+
+test "a sale" {
+    assert after(2000, 25) == 1500
+    assert after(2000, 100) == 0
+}
+
+test "what comes from outside is checked at the door" {
+    assert read_percent("15").is_some()
+    assert read_percent("150").is_none()
+    assert read_percent("a lot").is_none()
+}

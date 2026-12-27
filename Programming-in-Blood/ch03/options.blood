@@ -1,0 +1,25 @@
+namespace ch03.options
+
+struct Style {
+    width: u64 = 20
+    fill: str = "."
+    upper: bool = false
+}
+
+fn entry(title: str, page: u64, style: Style) -> str {
+    let name = if style.upper {
+        std.text.upper(title)
+    } else {
+        title.clone()
+    }
+    let number = "$page"
+    let used = name.len() + number.len()
+    let gap = std.num.max(style.width, used) - used
+    "$name${std.text.repeat(style.fill, gap)}$number"
+}
+
+test "only what is different" {
+    assert entry("Loops", 7, width: 10) == "Loops....7"
+    let loud = entry("Loops", 7, width: 9, upper: true)
+    assert loud == "LOOPS...7"
+}

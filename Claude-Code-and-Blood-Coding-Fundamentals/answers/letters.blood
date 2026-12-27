@@ -1,0 +1,56 @@
+namespace answers.letters
+
+fn initials(name: str) -> str {
+    let out = ""
+    for word in name.split(" ") {
+        // Two spaces together leave an empty word
+        for c in word.chars() {
+            out.push("${std.text.from_scalar(c)}.")
+            break
+        }
+    }
+    std.text.upper(out)
+}
+
+/// Only letters, all of them small
+fn letters_of(text: str) -> Vec<std.text.Char> {
+    [
+        c for c in std.text.lower(text).chars()
+        if std.text.is_alphabetic(c)
+    ]
+}
+
+fn is_palindrome(text: str) -> bool {
+    let a = letters_of(text)
+    for i in 0..a.len() / 2 {
+        if a[i] != a[a.len() - 1 - i] { return false }
+    }
+    true
+}
+
+fn hide(card: str) -> str {
+    let out = ""
+    let from = card.len().saturating_sub(4)
+    for i in 0..card.len() {
+        let is_digit = std.text.is_ascii_digit(card.byte(i))
+        if i < from && is_digit {
+            out.push("*")
+        } else {
+            out.push(card[i..i + 1])
+        }
+    }
+    out
+}
+
+test "from a name" {
+    assert initials("Ada María  Lovelace") == "A.M.L."
+    assert initials("élodie") == "É."
+}
+test "back and forth" {
+    assert is_palindrome("Never odd or even")
+    assert !is_palindrome("Never odd or evil")
+}
+test "only the last four" {
+    assert hide("4111 2222 3333 4444") == "**** **** **** 4444"
+    assert hide("12") == "12"
+}

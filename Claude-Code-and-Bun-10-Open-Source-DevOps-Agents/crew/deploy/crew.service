@@ -1,0 +1,25 @@
+[Unit]
+Description=Crew of DevOps agents
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=crew
+WorkingDirectory=/srv/crew
+EnvironmentFile=/etc/crew/env
+ExecStartPre=/usr/local/bin/bun tools/preflight.ts
+ExecStart=/usr/local/bin/bun fleet/main.ts
+Restart=always
+RestartSec=10
+MemoryMax=2G
+TasksMax=300
+
+# It can write in its folder, and in no other place
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/srv/crew/.crew
+PrivateTmp=yes
+NoNewPrivileges=yes
+
+[Install]
+WantedBy=multi-user.target

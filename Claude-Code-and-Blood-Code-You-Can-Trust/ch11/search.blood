@@ -1,0 +1,75 @@
+namespace ch11.search
+
+@derive(Eq, std.Show)
+struct Item { id: u64, name: str, sold: u64 }
+
+/// How well a product matches some words
+fn score(item: Item, words: [str]) -> u64 {
+    let name = std.text.lower(item.name)
+    let n = 0u64
+    for w in words {
+        if name.contains(std.text.lower(w)) { n += 1 }
+    }
+    n
+}
+
+/// The identifiers, from the best to the worst
+fn search(shop: [Item], query: str, limit: u64) -> Vec<u64> {
+    let words = std.text.split_whitespace(query)
+    let found: Vec<(u64, u64, u64)> = []
+    for item in shop {
+        let n = score(item, words)
+        if n > 0 { found.push((n, item.sold, item.id)) }
+    }
+    found.sort_by { a, b =>
+        if a.0 != b.0 { b.0.cmp(a.0) }
+        else if a.1 != b.1 { b.1.cmp(a.1) }
+        else { a.2.cmp(b.2) }
+    }
+    let ids = [f.2 for f in found]
+    ids.truncate(limit)
+    ids
+}
+
+fn any_shop(mut t: std.Tape) -> Vec<Item> {
+    let names: Vec<str> =
+        ["Red tea", "Green tea", "Red cup", "Cup", "Teapot"]
+    let n = t.pick(8)
+    [Item { id: i, name: names[t.pick(5)].clone(),
+        sold: t.pick(3) } for i in 0..n]
+}
+
+fn any_query(mut t: std.Tape) -> str {
+    ["tea", "red", "red tea", "cup", "red cup"][t.pick(5)]
+        .clone()
+}
+
+test "capital letters do not matter"
+    (seed: u64, mut t: std.Tape)
+{
+    let shop = any_shop(mut t)
+    let q = any_query(mut t)
+    assert search(shop, q, 9)
+        == search(shop, std.text.upper(q), 9)
+}
+
+test "the first three are the beginning of the first nine"
+    (seed: u64, mut t: std.Tape)
+{
+    let shop = any_shop(mut t)
+    let q = any_query(mut t)
+    let few = search(shop, q, 3)
+    let many = search(shop, q, 9)
+    many.truncate(3)
+    assert few == many
+}
+
+test "a strange product changes nothing"
+    (seed: u64, mut t: std.Tape)
+{
+    let shop = any_shop(mut t)
+    let q = any_query(mut t)
+    let before = search(shop, q, 9)
+    shop.push(Item { id: 99, name: "Bicycle", sold: 1000 })
+    assert search(shop, q, 9) == before
+}

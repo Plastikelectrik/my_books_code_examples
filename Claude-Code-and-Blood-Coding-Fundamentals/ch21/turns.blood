@@ -1,0 +1,35 @@
+namespace ch21.turns
+
+@derive(Eq, std.Show)
+struct Task { name: str, minutes: u64 }
+
+/// Each task works for a while, and goes back to the end
+fn finish_order(tasks: [Task], turn: u64) -> Vec<str>
+    requires turn > 0
+{
+    let queue: std.VecDeque<Task> = std.VecDeque.new()
+    for t in tasks { queue.push_back(t.clone()) }
+    let done: Vec<str> = []
+    while queue.pop_front() is .Some(t) {
+        if t.minutes <= turn {
+            done.push(t.name.clone())
+        } else {
+            queue.push_back(Task {
+                minutes: t.minutes - turn, name: t.name.clone(),
+            })
+        }
+    }
+    done
+}
+
+test "the short one does not wait for the long one" {
+    let tasks: Vec<Task> = [
+        Task { name: "video", minutes: 9 },
+        Task { name: "letter", minutes: 2 },
+        Task { name: "photo", minutes: 5 },
+    ]
+    assert finish_order(tasks, 3)
+        == ["letter", "photo", "video"]
+    assert finish_order(tasks, 100)
+        == ["video", "letter", "photo"]
+}

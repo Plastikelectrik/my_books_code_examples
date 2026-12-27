@@ -1,0 +1,8 @@
+fn archive(move letter: str) -> u64 { letter.len() }
+
+pub fn main() -> u8 {
+    let letter = "Dear Iris".clone()
+    dbg(archive(move letter))
+    dbg(letter)
+    0
+}

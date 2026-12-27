@@ -1,0 +1,32 @@
+namespace ch12.bank
+
+struct Bank { accounts: Vec<u64> }
+
+@derive(Eq, std.Show)
+struct Refused { left: u64 }
+
+fn Bank.total(b: Bank) -> u64 {
+    b.accounts.fold(0u64) { sum, x => sum + x }
+}
+
+fn Bank.transfer(mut b: Bank, from: u64, to: u64, amount: u64)
+    fails { Refused }
+{
+    let have = b.accounts[from]
+    if amount > have { fail Refused { left: have } }
+    b.accounts[from] -= amount
+    b.accounts[to] += amount
+}
+
+test "a thousand operations, the same total"
+    (seed: u64, mut t: std.Tape)
+{
+    let bank = Bank { accounts: [100, 50, 0] }
+    for _ in 0..t.pick(40) {
+        let from = t.pick(3)
+        let to = t.pick(3)
+        // Sometimes, more than there is
+        let _ = try bank.transfer(from, to, t.pick(200))
+        assert bank.total() == 150
+    }
+}

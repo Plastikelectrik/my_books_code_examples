@@ -1,0 +1,92 @@
+namespace recall
+
+@derive(Eq, std.Show)
+struct BadCard { line: u64 }
+
+/// Neither tabulators nor line breaks can go in
+fn one_line(text: str) -> str {
+    text.replace("\t", " ").replace("\n", " ").trim()
+}
+
+fn new_card(front: str, back: str) -> Option<Card> {
+    let front = one_line(front)
+    let back = one_line(back)
+    if front.is_empty() || clean(back).is_empty() {
+        return .None
+    }
+    .Some(Card { front: move front, back: move back })
+}
+
+fn to_text(cards: [Card]) -> str {
+    let out = ""
+    for c in cards {
+        let level: u64 = c.level
+        out.push("${c.front}\t${c.back}\t$level\t${c.due}\n")
+    }
+    out
+}
+
+fn read_card(line: str) -> Option<Card> {
+    let parts = line.split("\t")
+    // Written by hand: only the question and the answer
+    if parts.len() == 2 { return new_card(parts[0], parts[1]) }
+    if parts.len() != 4 { return .None }
+    let .Some(card) = new_card(parts[0], parts[1])
+        else { return .None }
+    let level = std.num.parse_u64(parts[2]) catch {
+        _ => return .None
+    }
+    let .Some(level) = Box.check(level)
+        else { return .None }
+    card.level = level
+    card.due = std.num.parse_u64(parts[3]) catch {
+        _ => return .None
+    }
+    .Some(move card)
+}
+
+fn from_text(text: str) -> Vec<Card> fails { BadCard } {
+    let out: Vec<Card> = []
+    let number = 0u64
+    for line in text.lines() {
+        number += 1
+        if line.trim().is_empty() || line.starts_with("#") {
+            continue
+        }
+        let .Some(card) = read_card(line)
+            else { fail BadCard { line: number } }
+        out.push(move card)
+    }
+    out
+}
+
+fn any_card(mut t: std.Tape) -> Card {
+    let words: Vec<str> = ["a", "ñu", "x\ty", "two words", "?!"]
+    let front = words[t.pick(5)].clone()
+    let back = words[t.pick(4)].clone()
+    let card = new_card(front, back)
+        ?? Card { front: "f", back: "b" }
+    card.level = Box(t.pick(5))
+    card.due = t.pick(30_000)
+    card
+}
+
+test "what is saved is what is loaded"
+    (seed: u64, mut t: std.Tape)
+{
+    let cards = t.vec(8) { mut t => any_card(mut t) }
+    assert from_text(to_text(cards))? == cards
+}
+
+test "a deck written by hand" {
+    let cards = from_text("# Spanish\n\nhouse\tcasa\n")?
+    assert cards == [Card { front: "house", back: "casa" }]
+}
+
+test "it says which line is wrong" {
+    for bad in ["only one", "a\tb\t9\t0", "a\tb\tx\t0", "\tb"] {
+        let .Err(e) = try from_text("a\tb\n$bad\n")
+            else { assert false; return }
+        assert e.line == 2
+    }
+}

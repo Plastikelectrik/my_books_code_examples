@@ -1,0 +1,52 @@
+namespace answers.bank
+
+@derive(Copy, Eq, std.Show)
+struct Short { by: u64 }
+
+service Bank {
+    fn balance(account: u64) -> u64
+    fn transfer(from: u64, to: u64, amount: u64) -> ()
+        fails { Short }
+}
+
+fn move_money(mut all: Vec<u64>, from: u64, to: u64, n: u64)
+    fails { Short }
+{
+    if all[from] < n { fail Short { by: n - all[from] } }
+    all[from] -= n
+    all[to] += n
+}
+
+layer InMemory: Bank {
+    let state: std.sync.Mutex<Vec<u64>> =
+        std.sync.Mutex.new<Vec<u64>>([100, 100, 100])
+
+    fn balance(account: u64) -> u64 {
+        state.with { v => v[account] }
+    }
+    fn transfer(from: u64, to: u64, amount: u64) -> ()
+        fails { Short }
+    {
+        state.with { mut v =>
+            move_money(mut v, from, to, amount)?
+        }
+    }
+}
+
+fn total() -> u64 needs { Bank } {
+    let sum = 0u64
+    for i in 0..3u64 { sum += Bank.balance(i) }
+    sum
+}
+
+test "money neither appears nor disappears" (seed: u64) {
+    let t = std.tape.fresh(seed)
+    provide { InMemory } {
+        for _ in 0..30u64 {
+            let from = t.pick(3)
+            let to = t.pick(3)
+            let _ = try Bank.transfer(from, to, t.pick(150))
+            assert total() == 300
+        }
+    }
+}

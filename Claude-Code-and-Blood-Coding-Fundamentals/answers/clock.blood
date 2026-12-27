@@ -1,0 +1,39 @@
+namespace answers.clock
+
+const HOURS: [str; 12] = [
+    "twelve", "one", "two", "three", "four", "five",
+    "six", "seven", "eight", "nine", "ten", "eleven",
+]
+
+fn minutes(n: u64) -> str {
+    match n {
+        5 => "five"
+        10 => "ten"
+        15 => "quarter"
+        20 => "twenty"
+        25 => "twenty-five"
+        _ => "$n minutes"
+    }
+}
+
+fn spoken(hour: u64, minute: u64) -> str
+    requires hour < 24 && minute < 60
+{
+    let now = HOURS[hour % 12]
+    let next = HOURS[(hour + 1) % 12]
+    if minute == 0 { return "$now o'clock" }
+    if minute == 30 { return "half past $now" }
+    if minute < 30 { return "${minutes(minute)} past $now" }
+    "${minutes(60 - minute)} to $next"
+}
+
+test "on the hour and the half" {
+    assert spoken(9, 0) == "nine o'clock"
+    assert spoken(21, 30) == "half past nine"
+}
+test "before and after" {
+    assert spoken(9, 15) == "quarter past nine"
+    assert spoken(9, 40) == "twenty to ten"
+    assert spoken(23, 45) == "quarter to twelve"
+    assert spoken(12, 59) == "1 minutes to one"
+}

@@ -1,0 +1,15 @@
+namespace ch12.lease
+
+fn explore(checks_ticket: bool) -> verify.Proof<Step> {
+    let spec = verify.spec<Queue, World, Step>(
+        Queue { checks_ticket })
+    spec.try_explore(.{ name: "queue" }).verdict
+}
+
+test "without looking at the ticket, it is sent twice" {
+    assert explore(false) is .Violated { .. }
+}
+
+test "looking at it, never" {
+    assert explore(true) is .Proved { .. }
+}

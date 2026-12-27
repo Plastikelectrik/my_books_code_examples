@@ -1,0 +1,40 @@
+namespace ch11.lru
+
+@derive(Copy)
+struct Entry { value: u64, used: u64 }
+
+/// `turn` grows with each use, like the tickets of a shop
+struct Cache { room: u64, turn: u64, items: Map<u64, Entry> }
+
+fn Cache.new(room: u64) -> Cache requires room > 0 {
+    Cache { room, turn: 0, items: Map.new() }
+}
+
+fn Cache.get(mut c: Cache, key: u64) -> Option<u64> {
+    let .Some(e) = c.items.lookup(key)
+        else { return .None }
+    c.turn += 1
+    let entry = Entry { used: c.turn, ..e }
+    let _ = c.items.insert(key, entry)
+    .Some(e.value)
+}
+
+fn Cache.put(mut c: Cache, key: u64, value: u64) {
+    if !c.items.contains(key) && c.items.len() == c.room {
+        c.drop_oldest()
+    }
+    c.turn += 1
+    let _ = c.items.insert(key, Entry { value, used: c.turn })
+}
+
+fn Cache.drop_oldest(mut c: Cache) {
+    let oldest: Option<(u64, u64)> = .None
+    for (key, e) in c.items.entries() {
+        let is_older = match oldest {
+            .None => true
+            .Some(o) => e.used < o.1
+        }
+        if is_older { oldest = .Some((key, e.used)) }
+    }
+    if oldest is .Some(o) { let _ = c.items.remove(o.0) }
+}

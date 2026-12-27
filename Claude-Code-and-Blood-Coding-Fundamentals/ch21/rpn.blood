@@ -1,0 +1,61 @@
+namespace ch21.rpn
+
+@derive(Eq, std.Show)
+enum Problem {
+    Missing { sign: str }
+    Unknown { word: str }
+    ByZero
+    LeftOver { count: u64 }
+}
+
+fn calculate(text: str) -> i64 fails { Problem } {
+    let pile: Vec<i64> = []
+    for word in std.text.split_whitespace(text) {
+        let number: Option<i64> = try std.num.parse_i64(word)
+        if number is .Some(n) { pile.push(n); continue }
+        let is_sign = word == "+" || word == "-"
+            || word == "*" || word == "/"
+        if !is_sign {
+            fail Problem.Unknown { word: word.clone() }
+        }
+        // The one on top is the *second* of the operation
+        let .Some(b) = pile.try_pop()
+            else { fail Problem.Missing { sign: word.clone() } }
+        let .Some(a) = pile.try_pop()
+            else { fail Problem.Missing { sign: word.clone() } }
+        if word == "/" && b == 0 { fail Problem.ByZero }
+        pile.push(match word {
+            "+" => a + b
+            "-" => a - b
+            "*" => a * b
+            _ => a / b
+        })
+    }
+    let .Some(result) = pile.try_pop()
+        else { fail Problem.LeftOver { count: 0 } }
+    if !pile.is_empty() {
+        fail Problem.LeftOver { count: pile.len() + 1 }
+    }
+    result
+}
+
+test "without parentheses" {
+    assert calculate("3 4 +")? == 7
+    assert calculate("2 3 + 4 *")? == 20
+    assert calculate("2 3 4 * +")? == 14
+}
+
+test "the order of the two matters" {
+    assert calculate("10 3 -")? == 7
+    assert calculate("3 10 -")? == -7
+}
+
+test "what is badly written" {
+    assert (try calculate("3 +"))
+        == .Err(.Missing { sign: "+" })
+    assert (try calculate("3 x"))
+        == .Err(.Unknown { word: "x" })
+    assert (try calculate("1 0 /")) == .Err(.ByZero)
+    assert (try calculate("1 2"))
+        == .Err(.LeftOver { count: 2 })
+}

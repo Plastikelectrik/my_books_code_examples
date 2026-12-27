@@ -1,0 +1,30 @@
+[Unit]
+Description=Caretaker
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=caretaker
+WorkingDirectory=/srv/caretaker/app
+EnvironmentFile=/srv/caretaker/env
+ExecStart=/usr/local/bin/bun src/main.ts
+Restart=always
+RestartSec=5
+# Time to return the current job to the queue
+TimeoutStopSec=60
+
+# The limits that the sandbox does not have
+MemoryMax=4G
+CPUQuota=200%
+TasksMax=500
+
+# It can only write in its folder of data
+ProtectSystem=strict
+ReadWritePaths=/srv/caretaker/data
+PrivateTmp=yes
+PrivateDevices=yes
+NoNewPrivileges=yes
+# Do not add RestrictNamespaces: bubblewrap needs them
+
+[Install]
+WantedBy=multi-user.target

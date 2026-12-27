@@ -1,0 +1,33 @@
+namespace extra.order
+
+@derive(Copy, Eq, std.Show)
+struct Version { major: u64, minor: u64, is_beta: bool }
+
+/// Is `a` older than `b`? A beta goes before its final version
+fn is_older(a: Version, b: Version) -> bool {
+    if a.major != b.major { return a.major < b.major }
+    if a.minor != b.minor { return a.minor < b.minor }
+    a.is_beta && !b.is_beta
+}
+
+fn any(mut t: std.Tape) -> Version {
+    Version {
+        major: t.pick(3), minor: t.pick(3), is_beta: t.bool(),
+    }
+}
+
+test "three laws of any order" (seed: u64, mut t: std.Tape) {
+    let a = any(mut t)
+    let b = any(mut t)
+    let c = any(mut t)
+    // Nobody goes before themselves
+    assert !is_older(a, a)
+    // Not both at the same time
+    assert !(is_older(a, b) && is_older(b, a))
+    // If they are different, one of the two goes before
+    assert a == b || is_older(a, b) || is_older(b, a)
+    // And in a chain
+    if is_older(a, b) && is_older(b, c) {
+        assert is_older(a, c)
+    }
+}

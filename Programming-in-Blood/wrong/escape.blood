@@ -1,0 +1,10 @@
+namespace wrong.escape
+
+fn label(n: u64) -> view str {
+    let text = "number $n"
+    text[..]
+}
+
+pub fn main() -> u8 {
+    if label(3).is_empty() { 1 } else { 0 }
+}

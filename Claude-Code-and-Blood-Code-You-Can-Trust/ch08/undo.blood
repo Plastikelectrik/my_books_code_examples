@@ -1,0 +1,44 @@
+namespace ch08.undo
+
+struct Room { left: u64 }
+
+@derive(Copy, Eq, std.Show)
+enum No { Full, CardRefused }
+
+fn Room.take(mut r: Room) fails { No } {
+    if r.left == 0 { fail .Full }
+    r.left -= 1
+}
+
+fn Room.give_back(mut r: Room) { r.left += 1 }
+
+fn charge(is_card_good: bool) -> u64 fails { No } {
+    if !is_card_good { fail .CardRefused }
+    1500
+}
+
+/// Either everything happens, or nothing does
+fn sell(mut r: Room, is_card_good: bool) -> u64 fails { No } {
+    r.take()?
+    match try charge(is_card_good) {
+        .Ok(cents) => cents
+        .Err(e) => {
+            r.give_back()
+            fail e
+        }
+    }
+}
+
+test "a refused card does not lose a seat" {
+    let r = Room { left: 1 }
+    assert (try sell(mut r, false)) == .Err(.CardRefused)
+    assert r.left == 1
+}
+
+test "after a failure, it can still be sold" {
+    let r = Room { left: 1 }
+    let _ = try sell(mut r, false)
+    assert sell(mut r, true)? == 1500
+    assert r.left == 0
+    assert (try sell(mut r, true)) == .Err(.Full)
+}

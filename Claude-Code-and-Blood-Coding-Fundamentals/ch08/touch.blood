@@ -1,0 +1,19 @@
+namespace ch08.touch
+
+fn doubled(n: u64) -> u64 { n * 2 }
+
+fn add_guest(mut list: Vec<str>, name: str) {
+    list.push(name.clone())
+}
+
+test "the original does not change" {
+    let n = 10u64
+    assert doubled(n) == 20
+    assert n == 10
+}
+
+test "with mut, yes, and it is seen at the call" {
+    let guests: Vec<str> = ["Nora"]
+    add_guest(mut guests, "Theo")
+    assert guests == ["Nora", "Theo"]
+}

@@ -1,0 +1,18 @@
+namespace ch09.next
+
+test "N1 N2 N3: thirty years, whatever the day" {
+    for signed in 1..32u64 {
+        let when = Date { year: 2027, month: 1, day: signed }
+        for i in 1..361u64 {
+            when = next(when, signed)
+            // Neither is a month skipped, nor repeated
+            assert when.month == i % 12 + 1
+            assert when.year == 2027 + i / 12
+            // Never later than what was signed
+            assert when.day <= signed
+            // And if it is earlier, there is a reason
+            let last = days_in(when.year, when.month)
+            assert when.day == signed || when.day == last
+        }
+    }
+}

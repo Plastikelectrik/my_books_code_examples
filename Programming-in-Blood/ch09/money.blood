@@ -1,0 +1,18 @@
+namespace ch09.money
+
+@derive(Copy, Eq, std.Ord, std.Hash)
+struct Money { cents: u64 }
+
+impl std.Show for Money {
+    fn show(m: Money, mut out: str) {
+        let rest = m.cents % 100
+        let zero = if rest < 10 { "0" } else { "" }
+        out.push("${m.cents / 100}.$zero$rest")
+    }
+}
+
+test "always two decimals" {
+    assert "${Money { cents: 1250 }}" == "12.50"
+    assert "${Money { cents: 5 }}" == "0.05"
+    assert "${Money { cents: 300 }} EUR" == "3.00 EUR"
+}

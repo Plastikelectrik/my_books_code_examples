@@ -1,0 +1,41 @@
+namespace ch21.brackets
+
+fn partner(close: u8) -> u8 {
+    match close {
+        ')' => '('
+        ']' => '['
+        _ => '{'
+    }
+}
+
+/// None if all is well; or the position of the problem
+fn check(text: str) -> Option<u64> {
+    // Each one that is open, and where it was opened
+    let open: Vec<(u8, u64)> = []
+    for i in 0..text.len() {
+        let c = text.byte(i)
+        match c {
+            '(' | '[' | '{' => open.push((c, i))
+            ')' | ']' | '}' => {
+                let .Some(last) = open.try_pop()
+                    else { return .Some(i) }
+                if last.0 != partner(c) { return .Some(i) }
+            }
+            _ => {}
+        }
+    }
+    let .Some(forgotten) = open.try_pop()
+        else { return .None }
+    .Some(forgotten.1)
+}
+
+test "well placed" {
+    assert check("") == .None
+    assert check("f(a[i], { x })") == .None
+}
+
+test "it says where the problem is" {
+    assert check("(a]") == .Some(2)
+    assert check("a)") == .Some(1)
+    assert check("(a + [b]") == .Some(0)
+}

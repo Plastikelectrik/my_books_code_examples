@@ -1,0 +1,30 @@
+namespace seats
+
+@derive(Copy, Eq, std.Hash, std.Ord, std.Show)
+pub struct OrderId { n: u64 }
+
+@derive(Copy, Eq, std.Hash, std.Ord, std.Show)
+pub struct Seat { n: u64 }
+
+/// Minutes since the doors were opened
+@derive(Copy, Eq, std.Ord, std.Show)
+pub struct Minute { n: u64 }
+
+/// The life of an order. Each phase carries what it needs
+@derive(Copy, Eq, std.Show)
+pub enum Phase {
+    Held { seat: Seat, until: Minute }
+    Paying { seat: Seat }
+    Sold { seat: Seat }
+    Closed
+}
+
+/// The seat that this order does not let others take
+pub fn Phase.seat(p: Phase) -> Option<Seat> {
+    match p {
+        .Held { seat, .. } => .Some(seat)
+        .Paying(seat) => .Some(seat)
+        .Sold(seat) => .Some(seat)
+        .Closed => .None
+    }
+}

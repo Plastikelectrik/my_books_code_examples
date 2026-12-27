@@ -1,0 +1,27 @@
+namespace ch04.derive
+
+@derive(Copy, Eq, std.Ord, std.Hash, std.Show)
+struct Version { major: u64, minor: u64, patch: u64 }
+
+test "compare" {
+    let a = Version { major: 1, minor: 4, patch: 0 }
+    let b = Version { major: 1, minor: 10, patch: 2 }
+    assert a != b
+    assert a < b
+}
+
+test "show" {
+    let v = Version { major: 0, minor: 0, patch: 22 }
+    assert "$v" == "Version { major: 0, minor: 0, patch: 22 }"
+}
+
+test "use as a key, and sort" {
+    let old = Version { major: 1, minor: 0, patch: 0 }
+    let new = Version { major: 2, minor: 0, patch: 0 }
+    let names: Map<Version, str> = Map.new()
+    names.insert(old, "Ada")
+    assert names.contains(old) && !names.contains(new)
+    let all: Vec<Version> = [new, old]
+    all.sort()
+    assert all[0] == old
+}

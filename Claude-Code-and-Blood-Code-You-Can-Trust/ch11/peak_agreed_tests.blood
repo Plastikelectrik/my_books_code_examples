@@ -1,0 +1,28 @@
+namespace ch11.peak
+
+/// Day by day, counting with the finger
+fn peak_slow(stays: [Stay]) -> u64 {
+    let most = 0u64
+    for day in 0..30u64 {
+        let n = 0u64
+        for s in stays {
+            if s.from <= day && day < s.to { n += 1 }
+        }
+        most = std.num.max(most, n)
+    }
+    most
+}
+
+fn any_stays(mut t: std.Tape) -> Vec<Stay> {
+    t.vec(7) { mut t =>
+        let from = t.pick(12)
+        Stay { from, to: from + 1 + t.pick(5) }
+    }
+}
+
+test "the clever one and the silly one agree"
+    (seed: u64, mut t: std.Tape)
+{
+    let stays = any_stays(mut t)
+    assert peak(stays) == peak_slow(stays)
+}

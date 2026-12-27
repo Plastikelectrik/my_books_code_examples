@@ -1,0 +1,23 @@
+namespace katas.k06
+
+fn squeeze(text: str) -> str {
+    let out = ""
+    let i = 0u64
+    while i < text.len() {
+        let j = i
+        while j < text.len() && text.byte(j) == text.byte(i) {
+            j += 1
+        }
+        out.push(text[i..i + 1])
+        if j - i > 1 { out.push("${j - i}") }
+        i = j
+    }
+    out
+}
+
+test "kata: squeeze" {
+    assert squeeze("aaabccc") == "a3bc3"
+    assert squeeze("abc") == "abc"
+    assert squeeze("zz") == "z2"
+    assert squeeze("") == ""
+}

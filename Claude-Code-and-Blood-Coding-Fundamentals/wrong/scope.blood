@@ -1,0 +1,10 @@
+fn first() -> u64 {
+    let secret = 7u64
+    secret
+}
+
+pub fn main() -> u8 {
+    first()
+    dbg(secret)
+    0
+}

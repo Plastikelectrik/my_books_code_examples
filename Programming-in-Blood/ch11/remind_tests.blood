@@ -1,0 +1,57 @@
+namespace ch11.remind
+
+fn shown() -> (str, str)
+    needs { std.sys.Stdio.CaptureControl }
+    fails { std.Malformed }
+{
+    (std.sys.Stdio.Capture.stdout_text()?,
+        std.sys.Stdio.Capture.stderr_text()?)
+}
+
+test "the ones for today, and the code 0" {
+    provide {
+        std.sys.MemFs, std.sys.Clock.Test,
+        std.sys.Env.Test, std.sys.Stdio.Capture,
+    } {
+        std.sys.write_text("list", "0 tea\n1 call Bo\n5 later")?
+        std.sys.Env.Test.push_arg("list")
+        std.sys.Clock.Test.advance(std.time.seconds(86_400))
+        assert main() == 0
+        let (out, err) = shown()?
+        assert out == "* tea\n* call Bo\n"
+        assert err == ""
+    }
+}
+
+test "without a file, it explains how it is used" {
+    provide {
+        std.sys.MemFs, std.sys.Clock.Test,
+        std.sys.Env.Test, std.sys.Stdio.Capture,
+    } {
+        assert main() == 64
+        let (out, err) = shown()?
+        assert out == "" && err.starts_with("Use:")
+    }
+}
+
+test "a file that does not exist" {
+    provide {
+        std.sys.MemFs, std.sys.Clock.Test,
+        std.sys.Env.Test, std.sys.Stdio.Capture,
+    } {
+        std.sys.Env.Test.push_arg("nothing")
+        assert main() == 66
+        assert shown()?.1 == "I cannot read nothing\n"
+    }
+}
+
+test "a disk that stops accepting writes" {
+    provide {
+        std.sys.MemFs, std.sys.Clock.Test,
+        std.sys.Env.Test, std.sys.Stdio.Full,
+    } {
+        std.sys.write_text("list", "0 tea")?
+        std.sys.Env.Test.push_arg("list")
+        assert main() == 74
+    }
+}

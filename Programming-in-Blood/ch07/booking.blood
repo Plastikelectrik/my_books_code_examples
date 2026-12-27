@@ -1,0 +1,39 @@
+namespace ch07.booking
+
+@derive(Eq, std.Show)
+struct NoRoom { wanted: u64, left: u64 }
+
+struct Hall { left: u64 }
+
+fn Hall.reserve(mut h: Hall, seats: u64) fails { NoRoom } {
+    if seats > h.left {
+        fail NoRoom { wanted: seats, left: h.left }
+    }
+    h.left -= seats
+}
+
+/// It can fail in two ways, and it says both
+fn book(mut hall: Hall, seats: u64, age: str) -> str
+    fails { NoRoom, ch07.age.BadAge }
+{
+    let years = ch07.age.parse_age(age)?
+    hall.reserve(seats)?
+    let kind = if years < 18 { "young" } else { "adult" }
+    "$seats seats, $kind"
+}
+
+test "everything goes well" {
+    let hall = Hall { left: 10 }
+    assert book(mut hall, 4, "30")? == "4 seats, adult"
+    assert hall.left == 6
+}
+
+test "the second step does not happen if the first fails" {
+    let hall = Hall { left: 10 }
+    let bad = try { let _ = book(mut hall, 4, "x")?; false }
+        catch {
+            ch07.age.BadAge.NotANumber { .. } => true
+            _ => false
+        }
+    assert bad && hall.left == 10
+}

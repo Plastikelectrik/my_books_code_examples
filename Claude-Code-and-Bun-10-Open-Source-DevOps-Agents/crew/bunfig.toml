@@ -1,0 +1,7 @@
+[lint]
+# A warning also makes the command fail
+maxWarnings = 0
+
+[fmt]
+printWidth = 58
+ignorePatterns = ["**/*.json", "**/*.md", "samples/**"]

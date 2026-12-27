@@ -1,0 +1,29 @@
+namespace ch10.quality
+
+/// Any letters, any length
+fn blind(mut t: std.Tape) -> str { t.ascii(40) }
+
+/// Is there more than one line, and a word that does not fit?
+fn is_interesting(text: str, width: u64) -> bool {
+    let lines = ch10.wrap.wrap(text, width)
+    lines.len() > 1 && lines.any { l =>
+        std.text.char_count(l) > width
+    }
+}
+
+pub fn main() needs { std.sys.Stdio }
+    fails { std.sys.IoError }
+{
+    let a = 0u64
+    let b = 0u64
+    for seed in 0..1000u64 {
+        let t = std.tape.fresh(seed)
+        if is_interesting(blind(mut t), 80) { a += 1 }
+        let t = std.tape.fresh(seed)
+        let text = ch10.wrap.any_text(mut t)
+        let width = t.uint_span(1, 14)
+        if is_interesting(text, width) { b += 1 }
+    }
+    std.sys.Stdio.write_out("random letters, width 80: $a\n")?
+    std.sys.Stdio.write_out("chosen pieces, width 1-14: $b\n")?
+}

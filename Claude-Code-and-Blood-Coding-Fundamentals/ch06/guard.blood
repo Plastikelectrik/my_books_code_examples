@@ -1,0 +1,35 @@
+namespace ch06.guard
+
+fn staircase(age: u64, has_permit: bool, wind: u64) -> str {
+    if age >= 18 {
+        if has_permit {
+            if wind < 40 {
+                "you may sail"
+            } else {
+                "too much wind"
+            }
+        } else {
+            "a permit is missing"
+        }
+    } else {
+        "too young"
+    }
+}
+
+fn guards(age: u64, has_permit: bool, wind: u64) -> str {
+    if age < 18 { return "too young" }
+    if !has_permit { return "a permit is missing" }
+    if wind >= 40 { return "too much wind" }
+    "you may sail"
+}
+
+test "both say the same, in all the cases" {
+    for age in [17u64, 18] {
+        for has_permit in [false, true] {
+            for wind in [39u64, 40] {
+                let a = staircase(age, has_permit, wind)
+                assert a == guards(age, has_permit, wind)
+            }
+        }
+    }
+}

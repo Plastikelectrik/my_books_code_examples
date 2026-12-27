@@ -1,0 +1,6 @@
+pub fn main() -> u8 {
+    let age = 30
+    if age > 18 {
+        dbg("adult")
+    0
+}

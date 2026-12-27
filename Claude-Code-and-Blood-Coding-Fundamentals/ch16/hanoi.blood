@@ -1,0 +1,31 @@
+namespace ch16.hanoi
+
+/// Moves `n` discs from one peg to another, using a third
+fn solve(
+    n: u64, from: str, to: str, spare: str, mut out: Vec<str>,
+) {
+    if n == 0 { return }
+    solve(n - 1, from, spare, to, mut out)
+    out.push("$from > $to")
+    solve(n - 1, spare, to, from, mut out)
+}
+
+fn moves(n: u64) -> Vec<str> {
+    let out: Vec<str> = []
+    solve(n, "A", "C", "B", mut out)
+    out
+}
+
+pub fn main() needs { std.sys.Stdio }
+    fails { std.sys.IoError }
+{
+    let text = std.text.join(moves(3), ", ")
+    std.sys.Stdio.write_out("$text\n")?
+}
+
+test "how many moves are needed" {
+    assert moves(1).len() == 1
+    assert moves(2).len() == 3
+    assert moves(3).len() == 7
+    assert moves(10).len() == 1023
+}

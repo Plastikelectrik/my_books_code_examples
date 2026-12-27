@@ -1,0 +1,32 @@
+namespace ch09.useless
+
+struct Item { cents: u64, units: u64 }
+
+fn total(items: [Item]) -> u64 {
+    let sum = 0u64
+    // An error: it forgets the units
+    for i in items { sum += i.cents }
+    sum
+}
+
+const TWO: [Item; 2] = [
+    Item { cents: 100, units: 3 }, Item { cents: 50, units: 1 },
+]
+
+test "1. the mirror: repeats the code, with its error" {
+    let expected = 0u64
+    for i in TWO { expected += i.cents }
+    assert total(TWO) == expected
+}
+
+test "2. the polite one: it checks that there is something" {
+    assert total(TWO) > 0
+}
+
+test "3. the photograph: the result was copied from the run" {
+    assert total(TWO) == 150
+}
+
+test "4. the lucky one: the example hides the error" {
+    assert total([Item { cents: 100, units: 1 }]) == 100
+}

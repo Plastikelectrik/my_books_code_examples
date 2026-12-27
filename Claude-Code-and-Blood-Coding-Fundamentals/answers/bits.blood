@@ -1,0 +1,36 @@
+namespace answers.bits
+
+fn to_hex(n: u64) -> str {
+    let digits = "0123456789abcdef"
+    let last = digits[n % 16..n % 16 + 1].clone()
+    if n < 16 { return last }
+    "${to_hex(n / 16)}$last"
+}
+
+fn darker(color: u32) -> u32 {
+    let c = ch17.color.unpack(color)
+    ch17.color.pack(ch17.color.Color {
+        red: c.red / 2, green: c.green / 2, blue: c.blue / 2,
+    })
+}
+
+fn degrees(b: u8) -> Option<i64> {
+    let n = b.to_i64()
+    if n <= 100 { return .Some(n) }
+    if n >= 200 { return .Some(n - 256) }
+    .None
+}
+
+test "in base 16" {
+    assert to_hex(255) == "ff" && to_hex(16) == "10"
+    assert to_hex(0) == "0"
+}
+test "half of the light" {
+    assert darker(0xff_8800) == 0x7f_4400
+}
+test "a sensor" {
+    assert degrees(21) == .Some(21)
+    assert degrees(255) == .Some(-1)
+    assert degrees(200) == .Some(-56)
+    assert degrees(150) == .None
+}

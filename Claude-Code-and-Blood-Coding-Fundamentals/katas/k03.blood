@@ -1,0 +1,16 @@
+namespace katas.k03
+
+fn feeling(degrees: i64, wind: u64) -> str {
+    if degrees < 0 { return "freezing" }
+    if degrees < 5 && wind > 30 { return "freezing" }
+    if degrees >= 18 && degrees <= 26 { return "fine" }
+    "bearable"
+}
+
+test "kata: feeling" {
+    assert feeling(-1, 0) == "freezing"
+    assert feeling(4, 31) == "freezing"
+    assert feeling(4, 30) == "bearable"
+    assert feeling(18, 50) == "fine"
+    assert feeling(27, 0) == "bearable"
+}

@@ -1,0 +1,1 @@
+{"items":[{"type":"Warning","reason":"BackOff","message":"Back-off restarting failed container","count":61,"involvedObject":{"kind":"Pod","name":"catalog-6c8d9f7b54-x2x9k"}},{"type":"Warning","reason":"Failed","message":"manifest for shop/mailer:2.O not found: manifest unknown","count":9,"involvedObject":{"kind":"Pod","name":"mailer-5f6b7c8d9-abcde"}}]}

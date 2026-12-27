@@ -1,0 +1,19 @@
+namespace katas.k14
+
+@derive(Copy, Eq, std.Show)
+enum Light { Green, Amber, Red }
+
+fn Light.next(l: Light) -> Light {
+    match l {
+        .Green => .Amber
+        .Amber => .Red
+        .Red => .Green
+    }
+}
+
+test "kata: light" {
+    let l = Light.Green
+    assert l.next() == .Amber
+    assert l.next().next() == .Red
+    assert l.next().next().next() == l
+}

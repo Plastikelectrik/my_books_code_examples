@@ -1,0 +1,43 @@
+namespace ch17.version
+
+/// "1.10.2" -> [1, 10, 2]. None if it is not a version
+fn read_version(text: str) -> Option<Vec<u64>> {
+    let out: Vec<u64> = []
+    for part in text.split(".") {
+        out.push(std.num.parse_u64(part) catch {
+            _ => return .None
+        })
+    }
+    .Some(move out)
+}
+
+/// The missing numbers count as zero: 1.2 is 1.2.0
+fn compare(a: [u64], b: [u64]) -> std.Ordering {
+    for i in 0..std.num.max(a.len(), b.len()) {
+        let x = if i < a.len() { a[i] } else { 0 }
+        let y = if i < b.len() { b[i] } else { 0 }
+        if x != y { return x.cmp(y) }
+    }
+    .Equal
+}
+
+test "ten comes after nine" {
+    let .Some(a) = read_version("1.10")
+        else { assert false; return }
+    assert compare(a, [1, 9, 5]) == .Greater
+    assert compare(a, [1, 10, 0]) == .Equal
+    assert read_version("1.x").is_none()
+}
+
+test "it is an order" (seed: u64, mut t: std.Tape) {
+    let a = t.vec(3) { mut t => t.pick(3) }
+    let b = t.vec(3) { mut t => t.pick(3) }
+    let c = t.vec(3) { mut t => t.pick(3) }
+    // Turned over, the opposite
+    let is_less = compare(a, b) == .Less
+    assert is_less == (compare(b, a) == .Greater)
+    // And in a chain
+    if compare(a, b) == .Less && compare(b, c) == .Less {
+        assert compare(a, c) == .Less
+    }
+}

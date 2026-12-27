@@ -1,0 +1,43 @@
+namespace ch05.count
+
+struct Tally { word: str, times: u64 }
+
+fn count(text: str) -> Map<str, u64> {
+    let seen: Map<str, u64> = Map.new()
+    for word in std.text.lower(text).split(" ") {
+        if word.is_empty() { continue }
+        let before = seen.lookup(word) ?? 0
+        seen.insert(word.clone(), before + 1)
+    }
+    seen
+}
+
+/// The most frequent first. With a tie, alphabetical order
+fn top(text: str, n: u64) -> Vec<Tally> {
+    let all: Vec<Tally> = []
+    count(text).for_each { word, times =>
+        all.push(Tally { word: word.clone(), times })
+    }
+    all.sort_by { a, b =>
+        if a.times == b.times {
+            a.word.cmp(b.word)
+        } else {
+            b.times.cmp(a.times)
+        }
+    }
+    all.truncate(n)
+    all
+}
+
+test "it counts without looking at capitals" {
+    let seen = count("the cat and The dog")
+    assert seen.lookup("the") == .Some(2)
+    assert seen.lookup("bird").is_none()
+    assert seen.len() == 4
+}
+
+test "the first two" {
+    let best = top("b a c b a b", 2)
+    let words = best.map { t => "${t.word} ${t.times}" }
+    assert words == ["b 3", "a 2"]
+}

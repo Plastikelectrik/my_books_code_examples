@@ -1,0 +1,90 @@
+namespace extra.reference
+
+const LIMIT: u64 = 100
+type Percent = u64 where self <= 100
+@derive(Copy, Eq, std.Show)
+struct Point { x: i64, y: i64 = 0 }
+enum Shape {
+    Dot
+    Circle { at: Point, radius: u64 }
+}
+@derive(Copy, Eq, std.Show)
+struct Bad { line: u64 }
+fn area(w: u64, h: u64) -> u64 { w * h }
+fn divide(a: u64, b: u64) -> u64
+    requires b != 0
+{ a / b }
+fn add(mut xs: Vec<u64>, move x: u64) { xs.push(x) }
+fn kind(s: Shape) -> u64 {
+    match s {
+        .Dot => 0
+        .Circle { radius, .. } if radius > 10 => 2
+        .Circle { .. } => 1
+    }
+}
+fn risky(n: u64) -> u64 fails { Bad } {
+    if n > 5 { fail Bad { line: 3 } }
+    n
+}
+test "literals" {
+    assert 0xFFu64 == 255 && 0b101u64 == 5 && 1_000_000u64 > LIMIT
+    let a = 1u64
+    let name = "Bo"
+    assert "Hello, $name" == "Hello, Bo"
+    assert "${a + 1} and $$5" == "2 and $$5"
+    assert r"C:\new" == "C:\\new"
+    let xs = [1u64, 2, 3]
+    assert [x * 2 for x in xs if x > 1] == [4, 6]
+    let t = (1u64, "a")
+    assert t.0 == 1 && t.1 == "a"
+}
+test "matching and loops" {
+    assert kind(.Dot) == 0
+    assert kind(.Circle { at: Point { x: 1 }, radius: 11 }) == 2
+    let n = 4u64
+    let total = loop (i: u64 = 0, sum: u64 = 0) {
+        if i == n { break sum }
+        continue(i + 1, sum + i)
+    }
+    assert total == 6
+    let q: Vec<u64> = [1, 2]
+    let seen = 0u64
+    while q.try_pop() is .Some(job) { seen += job }
+    assert seen == 3 && divide(6, area(1, 2)) == 3
+}
+test "failures" {
+    assert (risky(9) ?? 0) == 0
+    let n = risky(9) catch { Bad { line } => line }
+    assert n == 3
+    let r = try risky(2)
+    assert r == .Ok(2)
+}
+test "lists, maps, texts" {
+    let xs: Vec<u64> = [3, 1]
+    add(mut xs, move 2)
+    xs.sort()
+    assert xs == [1, 2, 3]
+    xs.sort_by { a, b => b.cmp(a) }
+    assert xs.fold(0u64) { sum, x => sum + x } == 6
+    assert xs.any { x => x == 3 } && xs.all { x => x > 0 }
+    assert xs[0..2].to_vec() == [3, 2]
+    let m: Map<str, u64> = Map.new()
+    let _ = m.insert("a", 1)
+    assert m.lookup("a") == .Some(1)
+    let s = "a,b"
+    assert s.split(",") == ["a", "b"] && s.contains(",")
+    assert s.find(",")? == 1 && " x ".trim() == "x"
+    assert std.num.parse_u64("12")? == 12
+}
+@timeout(ms: 5000)
+test "layers, by their name" {
+    provide { std.sys.Clock.Live, std.sys.Random.Live, std.sys.SystemFs, std.sys.SystemEnv, std.sys.SystemStdio, std.sys.SystemProcess } {
+        assert std.sys.Clock.now() > 0
+    }
+    provide { std.tasks.Tasks.Deterministic } {
+        let (a, b) = all { risky(1)?, risky(2)? }
+        assert a + b == 3
+        let xs = [n for n in 0..10u64]
+        assert std.tasks.par_map_dynamic(xs, 1000) { x => x + 1 }.len() == 10
+    }
+}

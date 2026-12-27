@@ -1,0 +1,18 @@
+namespace answers.units
+
+@derive(Copy, Eq, std.Show) struct Metres { n: u64 }
+@derive(Copy, Eq, std.Show) struct Miles { n: u64 }
+
+fn Metres.plus(a: Metres, b: Metres) -> Metres {
+    Metres { n: a.n + b.n }
+}
+
+/// To the nearest metre
+fn Miles.to_metres(m: Miles) -> Metres {
+    Metres { n: (m.n * 1_609_344 + 500) / 1000 }
+}
+
+test "adding asks for the same unit" {
+    let run = Metres { n: 400 }.plus(Miles { n: 1 }.to_metres())
+    assert run == Metres { n: 2009 }
+}

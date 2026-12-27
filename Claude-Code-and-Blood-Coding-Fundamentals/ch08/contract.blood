@@ -1,0 +1,15 @@
+namespace ch08.contract
+
+/// The point of a road that is at a percentage of the way
+fn milestone(from: u64, to: u64, percent: u64) -> u64
+    requires from <= to && percent <= 100
+    ensures { result => result >= from && result <= to }
+{
+    from + (to - from) * percent / 100
+}
+
+test "beginning, middle, and end" {
+    assert milestone(200, 400, 0) == 200
+    assert milestone(200, 400, 50) == 300
+    assert milestone(200, 400, 100) == 400
+}

@@ -1,0 +1,5 @@
+/// Exact amounts, without decimals that dance.
+Package {
+    name: "money"
+    version: "0.1.0"
+}

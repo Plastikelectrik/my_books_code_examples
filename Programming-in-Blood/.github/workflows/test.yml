@@ -1,0 +1,16 @@
+name: test
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      # The action that the project itself publishes
+      - uses: >-
+          anomalyco/blood/.github/actions/setup-blood@v0.0.22
+      - run: blood check
+      - run: blood test
+      - run: blood test --seeds 200 --release

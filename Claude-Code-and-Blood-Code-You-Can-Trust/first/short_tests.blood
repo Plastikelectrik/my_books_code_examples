@@ -1,0 +1,15 @@
+namespace first
+
+test "the agreement about short names" {
+    let agreed: Vec<(str, str)> = [
+        ("Ada Lovelace", "A. Lovelace"),
+        ("Ada", "Ada"),
+        ("Juana Inés de la Cruz", "J. Inés de la Cruz"),
+        ("  Ada   Lovelace ", "A. Lovelace"),
+        ("", ""),
+        ("Émilie du Châtelet", "É. du Châtelet"),
+    ]
+    for (full, short) in agreed {
+        assert short_name(full) == short
+    }
+}

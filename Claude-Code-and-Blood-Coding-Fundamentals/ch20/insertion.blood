@@ -1,0 +1,29 @@
+namespace ch20.insertion
+
+/// Up to `i`, everything is already in order
+fn sort(mut xs: Vec<u64>) -> u64 {
+    let steps = 0u64
+    for i in 1..xs.len() {
+        let j = i
+        while j > 0 {
+            steps += 1
+            if xs[j - 1] <= xs[j] { break }
+            xs.swap(j - 1, j)
+            j -= 1
+        }
+    }
+    steps
+}
+
+test "a hand" {
+    let hand: Vec<u64> = [7, 2, 9, 4]
+    let _ = sort(mut hand)
+    assert hand == [2, 4, 7, 9]
+}
+
+test "what it costs depends on how it was" {
+    let sorted = [i for i in 0..100u64]
+    assert sort(mut sorted) == 99
+    let backward = [100 - i for i in 0..100u64]
+    assert sort(mut backward) == 4950
+}

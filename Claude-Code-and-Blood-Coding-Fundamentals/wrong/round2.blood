@@ -1,0 +1,11 @@
+fn left(total: u64, seen: u64) -> str {
+    let rest = total - seen
+    if rest = 0 { "finished" }
+    "$rest minutes"
+}
+
+pub fn main() -> u8 {
+    dbg(left(120, 45))
+    dbg(left(120, 120))
+    0
+}

@@ -1,0 +1,57 @@
+namespace ch12.league
+
+fn Team.note(mut t: Team, scored: u64, conceded: u64) {
+    t.played += 1
+    t.scored += scored
+    t.conceded += conceded
+    t.points += if scored > conceded {
+        3
+    } else if scored == conceded {
+        1
+    } else {
+        0
+    }
+}
+
+/// Where the team is; if it is not there, it adds it
+fn position(mut teams: Vec<Team>, name: str) -> u64 {
+    for i in 0..teams.len() {
+        if teams[i].name == name { return i }
+    }
+    teams.push(Team { name: name.clone() })
+    teams.len() - 1
+}
+
+fn add_up(matches: [Match]) -> Vec<Team> {
+    let teams: Vec<Team> = []
+    for m in matches {
+        // The same match, seen from each side
+        let home = position(mut teams, m.home)
+        teams[home].note(m.home_goals, m.away_goals)
+        let away = position(mut teams, m.away)
+        teams[away].note(m.away_goals, m.home_goals)
+    }
+    teams
+}
+
+test "a win and a draw" {
+    let matches = read_matches("A 3 - 1 B\nB 0 - 0 A")?
+    let teams = add_up(matches)
+    assert teams == [
+        Team {
+            name: "A", points: 4,
+            played: 2, scored: 3, conceded: 1,
+        },
+        Team {
+            name: "B", points: 1,
+            played: 2, scored: 1, conceded: 3,
+        },
+    ]
+}
+
+test "in the whole league, goals for and against are equal" {
+    let teams = add_up(read_matches("A 3 - 1 B\nC 2 - 5 A")?)
+    let sum = 0i64
+    for t in teams { sum += t.difference() }
+    assert sum == 0
+}

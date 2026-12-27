@@ -1,0 +1,7 @@
+fn add_one(mut xs: Vec<u64>) { xs.push(1) }
+
+pub fn main() -> u8 {
+    let xs: Vec<u64> = []
+    add_one(xs)
+    xs.len().to_u8()
+}

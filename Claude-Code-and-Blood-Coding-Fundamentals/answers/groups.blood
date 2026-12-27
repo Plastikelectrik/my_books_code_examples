@@ -1,0 +1,74 @@
+namespace answers.groups
+
+/// The second largest value. Two equal ones count as one
+fn second(xs: [u64]) -> Option<u64> {
+    let best: Option<u64> = .None
+    let next: Option<u64> = .None
+    for x in xs {
+        if best == .Some(x) || next == .Some(x) { continue }
+        if best.is_none() || x > (best ?? 0) {
+            next = best
+            best = .Some(x)
+        } else if next.is_none() || x > (next ?? 0) {
+            next = .Some(x)
+        }
+    }
+    next
+}
+
+fn without_repeats(xs: [str]) -> Vec<str> {
+    let seen: Set<str> = Set.new()
+    [x.clone() for x in xs if seen.insert(x.clone())]
+}
+
+fn sorted_letters(word: str) -> Vec<u32> {
+    let letters: Vec<u32> = []
+    for c in std.text.lower(word).chars() {
+        let n: u32 = c
+        letters.push(n)
+    }
+    letters.sort()
+    letters
+}
+
+fn are_anagrams(a: str, b: str) -> bool {
+    sorted_letters(a) == sorted_letters(b)
+}
+
+fn spent(purchases: [(str, u64)]) -> Map<str, u64> {
+    let out: Map<str, u64> = Map.new()
+    for (client, cents) in purchases {
+        let before = out.lookup(client) ?? 0
+        let _ = out.insert(client.clone(), before + cents)
+    }
+    out
+}
+
+/// Rows into columns
+fn turn(table: [Vec<u64>]) -> Vec<Vec<u64>> {
+    if table.is_empty() { return [] }
+    [
+        [row[column] for row in table]
+        for column in 0..table[0].len()
+    ]
+}
+
+test "the second" {
+    assert second([4, 9, 7]) == .Some(7)
+    assert second([5, 5]) == .None && second([]) == .None
+}
+test "in the order in which they arrived" {
+    assert without_repeats(["b", "a", "b"]) == ["b", "a"]
+}
+test "the same letters" {
+    assert are_anagrams("Listen", "Silent")
+    assert !are_anagrams("ab", "abb")
+}
+test "who has spent the most" {
+    let all = spent([("Leo", 300), ("Iris", 500), ("Leo", 400)])
+    assert all.lookup("Leo") == .Some(700)
+}
+test "turning a table that is not square" {
+    let wide: Vec<Vec<u64>> = [[1, 2, 3], [4, 5, 6]]
+    assert turn(wide) == [[1, 4], [2, 5], [3, 6]]
+}

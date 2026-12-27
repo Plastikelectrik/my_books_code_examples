@@ -1,0 +1,119 @@
+namespace seats.model
+
+/// Where one client is
+@derive(Copy, Eq, std.Hash, std.Show)
+enum Who { Out, Holding, Paying, Sold }
+
+/// One seat, two clients, and what the bank has charged
+@derive(Copy, Eq, std.Hash, std.Show)
+struct World { a: Who, b: Who, paid_a: u8, paid_b: u8 }
+
+@derive(Copy, Eq, std.Show)
+enum Act {
+    Hold      // takes the seat for ten minutes
+    Expire    // the ten minutes pass
+    Pay       // presses the button
+    Charge    // the bank charges, and the answer is lost
+    Hear      // the bank charges, and the answer arrives
+    Refuse    // the bank refuses
+}
+
+@derive(Copy, Eq, std.Show)
+enum Step { A { act: Act }, B { act: Act } }
+
+/// The two decisions that we want to compare
+@derive(Copy)
+struct Design { waits_for_bank: bool, uses_keys: bool }
+
+fn design(waits_for_bank: bool, uses_keys: bool) -> Design {
+    Design { waits_for_bank, uses_keys }
+}
+
+fn is_in(w: Who) -> bool { w != .Out }
+
+/// One client moves. `other` only matters for the seat
+fn move_one(d: Design, me: Who, other: Who, paid: u8, act: Act)
+    -> Option<(Who, u8)>
+{
+    // With a key, the bank recognizes a repeated order
+    let after = if d.uses_keys { 1u8 }
+        else { std.num.min(paid + 1, 2) }
+    match (me, act) {
+        (.Out, .Hold) => {
+            if is_in(other) || paid > 0 { return .None }
+            .Some((.Holding, paid))
+        }
+        (.Holding, .Expire) => .Some((.Out, paid))
+        (.Holding, .Pay) => .Some((.Paying, paid))
+        (.Paying, .Expire) => {
+            if d.waits_for_bank { return .None }
+            .Some((.Out, paid))
+        }
+        (.Paying, .Charge) => .Some((.Paying, after))
+        (.Paying, .Hear) => .Some((.Sold, after))
+        (.Paying, .Refuse) => {
+            if paid > 0 { return .None }
+            .Some((.Out, paid))
+        }
+        _ => .None
+    }
+}
+
+fn bad(name: str) -> verify.FailureId {
+    verify.FailureId.invariant("seat",
+        verify.FailureKind.Custom(name.clone()))
+}
+
+impl verify.Model<World, Step> for Design {
+    fn init(_d: Self, mut out: Vec<World>) {
+        out.push(World {
+            a: .Out, b: .Out, paid_a: 0, paid_b: 0,
+        })
+    }
+
+    fn actions(d: Self, w: World, mut out: Vec<Step>) {
+        let all: Vec<Act> =
+            [.Hold, .Expire, .Pay, .Charge, .Hear, .Refuse]
+        for act in all {
+            for step in [Step.A(act), Step.B(act)] {
+                if d.step(w, step).is_some() { out.push(step) }
+            }
+        }
+    }
+
+    fn step(d: Self, w: World, step: Step) -> Option<World> {
+        match step {
+            .A(act) => {
+                let .Some((a, paid_a)) =
+                    move_one(d, w.a, w.b, w.paid_a, act)
+                    else { return .None }
+                .Some(World { a, paid_a, ..w })
+            }
+            .B(act) => {
+                let .Some((b, paid_b)) =
+                    move_one(d, w.b, w.a, w.paid_b, act)
+                    else { return .None }
+                .Some(World { b, paid_b, ..w })
+            }
+        }
+    }
+
+    fn check(
+        _d: Self, w: World, mut broken: Vec<verify.FailureId>,
+    ) {
+        if w.a == .Sold && w.b == .Sold {
+            broken.push(bad("A1 sold twice"))
+        }
+        if w.paid_a > 1 || w.paid_b > 1 {
+            broken.push(bad("A2 charged twice"))
+        }
+        if w.a == .Out && w.paid_a > 0
+            || w.b == .Out && w.paid_b > 0 {
+            broken.push(bad("A3 paid, and without a seat"))
+        }
+    }
+}
+
+impl verify.Named<Step> for Design {
+    fn action_name(_d: Self, step: Step) -> str { "$step" }
+}

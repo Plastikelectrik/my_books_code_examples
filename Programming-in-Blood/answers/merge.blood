@@ -1,0 +1,41 @@
+namespace answers.merge
+
+fn merge(a: [u64], b: [u64]) -> Vec<u64> {
+    let out: Vec<u64> = []
+    let i = 0u64
+    let j = 0u64
+    while i < a.len() || j < b.len() {
+        let from_a = j == b.len()
+            || (i < a.len() && a[i] <= b[j])
+        if from_a {
+            out.push(a[i])
+            i += 1
+        } else {
+            out.push(b[j])
+            j += 1
+        }
+    }
+    out
+}
+
+fn sorted(mut t: std.Tape) -> Vec<u64> {
+    let xs = t.vec(10) { mut t => t.pick(20) }
+    xs.sort()
+    xs
+}
+
+test "it is sorted, and it is the same as doing it badly"
+    (seed: u64, mut t: std.Tape)
+{
+    let a = sorted(mut t)
+    let b = sorted(mut t)
+    let m = merge(a, b)
+    // 1. The length  2. The order
+    assert m.len() == a.len() + b.len()
+    for i in 1..m.len() { assert m[i - 1] <= m[i] }
+    // 3. The oracle: join and sort
+    let slow = a.clone()
+    for x in b { slow.push(x) }
+    slow.sort()
+    assert m == slow
+}

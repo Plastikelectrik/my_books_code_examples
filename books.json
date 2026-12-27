@@ -258,6 +258,125 @@
           "hardcover": ""
         }
       ]
+    },
+    {
+      "folder": "Bun-from-Zero-to-Production",
+      "title": "Bun from Zero to Production",
+      "subtitle": "A Hands-On Guide to Building, Testing, and Deploying Fast JavaScript and TypeScript Apps",
+      "series": "",
+      "hasCode": true,
+      "languages": "TypeScript, shell, JSON, configuration files, CSS, YAML, HTML, Dockerfile, SQL",
+      "editions": [
+        {
+          "lang": "en",
+          "title": "",
+          "kindle": "",
+          "paperback": "",
+          "hardcover": ""
+        }
+      ]
+    },
+    {
+      "folder": "Ship-with-Claude-Code-and-Bun",
+      "title": "Ship with Claude Code and Bun",
+      "subtitle": "A Practical Guide to Planning, Building, Testing, and Deploying TypeScript Apps with an AI Coding Agent",
+      "series": "",
+      "hasCode": true,
+      "languages": "TypeScript, shell, JSON, configuration files, YAML, SQL, Dockerfile, CSS, JavaScript",
+      "editions": [
+        {
+          "lang": "en",
+          "title": "",
+          "kindle": "",
+          "paperback": "",
+          "hardcover": ""
+        }
+      ]
+    },
+    {
+      "folder": "Claude-Code-and-Bun-for-Open-Source-AI-Agents",
+      "title": "Claude Code and Bun for Open Source AI Agents",
+      "subtitle": "A Practical Guide to Building, Testing, and Deploying Agentic Systems in TypeScript",
+      "series": "",
+      "hasCode": true,
+      "languages": "TypeScript, shell, JSON, configuration files",
+      "editions": [
+        {
+          "lang": "en",
+          "title": "",
+          "kindle": "",
+          "paperback": "",
+          "hardcover": ""
+        }
+      ]
+    },
+    {
+      "folder": "Claude-Code-and-Bun-10-Open-Source-DevOps-Agents",
+      "title": "Claude Code and Bun: 10 Open Source DevOps Agents",
+      "subtitle": "Build, Test, and Run Agentic AI Projects for CI/CD, Containers, Infrastructure, and Incident Response",
+      "series": "",
+      "hasCode": true,
+      "languages": "TypeScript, shell, JSON, YAML, Dockerfile, configuration files",
+      "editions": [
+        {
+          "lang": "en",
+          "title": "",
+          "kindle": "",
+          "paperback": "",
+          "hardcover": ""
+        }
+      ]
+    },
+    {
+      "folder": "Programming-in-Blood",
+      "title": "Programming in Blood",
+      "subtitle": "A Hands-On Guide to the Fast, Memory-Safe, Open Source Systems Language",
+      "series": "",
+      "hasCode": true,
+      "languages": "Blood, JavaScript, Python, shell, C, Rust, YAML, HTML",
+      "editions": [
+        {
+          "lang": "en",
+          "title": "",
+          "kindle": "",
+          "paperback": "",
+          "hardcover": ""
+        }
+      ]
+    },
+    {
+      "folder": "Claude-Code-and-Blood-Coding-Fundamentals",
+      "title": "Claude Code and Blood: Coding Fundamentals",
+      "subtitle": "Theory and Practice for Learning to Program with an AI Tutor and an Open Source Language",
+      "series": "",
+      "hasCode": true,
+      "languages": "Blood, Python, JavaScript, JSON",
+      "editions": [
+        {
+          "lang": "en",
+          "title": "",
+          "kindle": "",
+          "paperback": "",
+          "hardcover": ""
+        }
+      ]
+    },
+    {
+      "folder": "Claude-Code-and-Blood-Code-You-Can-Trust",
+      "title": "Claude Code and Blood: Code You Can Trust",
+      "subtitle": "A Hands-On Guide to Specifying, Testing, and Verifying AI-Written Software with an Open Source Language",
+      "series": "",
+      "hasCode": true,
+      "languages": "Blood, shell, JavaScript, Python, JSON, YAML",
+      "editions": [
+        {
+          "lang": "en",
+          "title": "",
+          "kindle": "",
+          "paperback": "",
+          "hardcover": ""
+        }
+      ]
     }
   ]
 }

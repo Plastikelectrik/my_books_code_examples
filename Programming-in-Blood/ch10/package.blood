@@ -1,0 +1,7 @@
+Package {
+    name: "ch10"
+    deps: [
+        Dep { name: "money" }
+        Dep { name: "csv", source: .Blood }
+    ]
+}

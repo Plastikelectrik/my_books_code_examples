@@ -1,0 +1,14 @@
+namespace first
+
+test "the agreement about durations" {
+    let agreed: Vec<(u64, str)> = [
+        (0, "0 s"), (45, "45 s"), (59, "59 s"),
+        (60, "1 min"), (95, "1 min 35 s"),
+        (3599, "59 min 59 s"),
+        (3600, "1 h"), (3601, "1 h"),
+        (3661, "1 h 1 min"), (86_400, "24 h"),
+    ]
+    for (seconds, text) in agreed {
+        std.test.assert_eq("$seconds", lasts(seconds), text)
+    }
+}

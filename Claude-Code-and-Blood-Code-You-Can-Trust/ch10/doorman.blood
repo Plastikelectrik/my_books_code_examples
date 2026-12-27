@@ -1,0 +1,40 @@
+namespace ch10.doorman
+
+struct Doorman { limit: u64, window: u64, last: Vec<u64> }
+
+fn Doorman.new(limit: u64, window: u64) -> Doorman
+    requires limit > 0
+{
+    Doorman { limit, window, last: [] }
+}
+
+fn Doorman.accepts(mut d: Doorman, now: u64) -> bool {
+    if d.last.len() == d.limit {
+        if now - d.last[0] < d.window { return false }
+        d.last = d.last[1..].to_vec()
+    }
+    d.last.push(now)
+    true
+}
+
+/// How many accepted ones there are in the window before `now`
+fn recent(accepted: [u64], now: u64, window: u64) -> u64 {
+    let n = 0u64
+    for t in accepted { if now - t < window { n += 1 } }
+    n
+}
+
+test "exact, and not a coward" (seed: u64, mut t: std.Tape) {
+    let limit = t.uint_span(1, 4)
+    let window = t.uint_span(1, 12)
+    let d = Doorman.new(limit, window)
+    let accepted: Vec<u64> = []
+    let now = 0u64
+    for _ in 0..t.pick(40) {
+        now += t.pick(4)
+        let n = recent(accepted, now, window)
+        // Both sentences, in one single line
+        assert d.accepts(now) == (n < limit)
+        if n < limit { accepted.push(now) }
+    }
+}

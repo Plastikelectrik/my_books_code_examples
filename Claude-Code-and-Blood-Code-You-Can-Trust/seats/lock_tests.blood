@@ -1,0 +1,11 @@
+namespace seats
+
+test "S2: at minute ten one can no longer pay" {
+    let d = Desk.new(1)
+    let order = OrderId { n: 1 }
+    let until = Minute { n: 10 }
+    d.apply(.Held { order, seat: Seat { n: 0 }, until })
+    let nine = Minute { n: 9 }
+    assert (try d.decide(.Pay(order), nine)) is .Ok(_)
+    assert (try d.decide(.Pay(order), until)) is .Err(.NotNow)
+}

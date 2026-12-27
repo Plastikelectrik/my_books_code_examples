@@ -1,0 +1,25 @@
+namespace recall
+
+/// What has been typed and has not been used yet
+struct Input { waiting: str }
+
+/// The next line, or None when nobody will type any more
+fn Input.line(mut i: Input) -> Option<str>
+    needs { std.sys.Stdio }
+    fails { std.sys.IoError, std.Malformed }
+{
+    while !i.waiting.contains("\n") {
+        let more = std.bytes.Bytes.new()
+        if std.sys.Stdio.read_in(mut more)? == 0 { break }
+        i.waiting.push(more.to_str()?)
+    }
+    if i.waiting.is_empty() { return .None }
+    let end = i.waiting.find("\n") ?? i.waiting.len()
+    let line = i.waiting[..end].clone()
+    i.waiting = if end < i.waiting.len() {
+        i.waiting[end + 1..].clone()
+    } else {
+        ""
+    }
+    .Some(move line)
+}

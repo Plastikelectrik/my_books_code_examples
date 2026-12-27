@@ -1,0 +1,22 @@
+namespace vein
+
+fn is_plain(w: str) -> bool {
+    let bytes: [u8] = w
+    for b in bytes {
+        if b >= '0' && b <= '9' { return false }
+    }
+    true
+}
+
+/// "payment 8831 timed out" -> "payment # timed out"
+pub fn shape(text: str) -> str {
+    let out = std.text.with_capacity(text.len())
+    let at = 0u64
+    while at < text.len() {
+        let w = word(text, mut at)
+        if w.is_empty() { break }
+        if !out.is_empty() { out.push(" ") }
+        if is_plain(w) { out.push(w) } else { out.push("#") }
+    }
+    out
+}

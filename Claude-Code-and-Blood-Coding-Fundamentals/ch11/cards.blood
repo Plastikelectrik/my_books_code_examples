@@ -1,0 +1,70 @@
+namespace ch11.cards
+
+@derive(Copy, Eq, std.Show)
+enum Suit { Hearts, Diamonds, Clubs, Spades }
+
+/// 11 is a jack, 12 a queen, 13 a king, and 14 an ace
+type Rank = u64 where self >= 2 && self <= 14
+
+@derive(Copy, Eq, std.Show)
+struct Card { rank: Rank, suit: Suit }
+
+fn Card.text(c: Card) -> str {
+    let rank: u64 = c.rank
+    let name = match rank {
+        11 => "jack"
+        12 => "queen"
+        13 => "king"
+        14 => "ace"
+        _ => "$rank"
+    }
+    let suit = match c.suit {
+        .Hearts => "hearts"
+        .Diamonds => "diamonds"
+        .Clubs => "clubs"
+        .Spades => "spades"
+    }
+    "$name of $suit"
+}
+
+fn deck() -> Vec<Card> {
+    let out: Vec<Card> = []
+    for suit in [Suit.Hearts, .Diamonds, .Clubs, .Spades] {
+        for n in 2..=14u64 {
+            out.push(Card { rank: Rank(n), suit })
+        }
+    }
+    out
+}
+
+@derive(Copy, Eq, std.Show)
+enum Result { First, Second, Tie }
+
+fn play(a: Card, b: Card) -> Result {
+    if a.rank == b.rank { return .Tie }
+    if a.rank > b.rank { .First } else { .Second }
+}
+
+test "how they are called" {
+    let c = Card { rank: 12, suit: .Hearts }
+    assert c.text() == "queen of hearts"
+    assert Card { rank: 7, suit: .Clubs }.text()
+        == "7 of clubs"
+}
+
+test "a complete deck, without repeats" {
+    let cards = deck()
+    assert cards.len() == 52
+    let names: Set<str> = Set.new()
+    for c in cards { let _ = names.insert(c.text()) }
+    assert names.len() == 52
+}
+
+test "an ace beats a king, and the suit does not matter" {
+    let ace = Card { rank: 14, suit: .Clubs }
+    let king = Card { rank: 13, suit: .Spades }
+    let other = Card { rank: 14, suit: .Hearts }
+    assert play(ace, king) == .First
+    assert play(king, ace) == .Second
+    assert play(ace, other) == .Tie
+}

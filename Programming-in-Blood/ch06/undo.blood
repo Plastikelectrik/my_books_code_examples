@@ -1,0 +1,55 @@
+namespace ch06.undo
+
+struct Editor {
+    now: str
+    past: Vec<str>
+    future: Vec<str>
+}
+
+fn Editor.new() -> Editor {
+    Editor { now: "", past: [], future: [] }
+}
+
+/// The new version enters; the old one goes to the past
+fn Editor.write(mut e: Editor, move next: str) {
+    let old = std.mem.replace(mut e.now, move next)
+    e.past.push(move old)
+    // After writing something new, there is no return
+    e.future.clear()
+}
+
+fn Editor.undo(mut e: Editor) -> bool {
+    let .Some(before) = e.past.try_pop() else { return false }
+    let current = std.mem.replace(mut e.now, move before)
+    e.future.push(move current)
+    true
+}
+
+fn Editor.redo(mut e: Editor) -> bool {
+    let .Some(after) = e.future.try_pop() else { return false }
+    let current = std.mem.replace(mut e.now, move after)
+    e.past.push(move current)
+    true
+}
+
+/// Only for looking
+fn Editor.text(e: Editor) -> view str { e.now[..] }
+
+test "there and back" {
+    let e = Editor.new()
+    e.write("tea")
+    e.write("tea and cake")
+    assert e.undo() && e.text() == "tea"
+    assert e.redo() && e.text() == "tea and cake"
+    assert e.undo() && e.undo() && e.text() == ""
+    assert !e.undo()
+}
+
+test "writing closes the way to the future" {
+    let e = Editor.new()
+    e.write("a")
+    e.write("b")
+    assert e.undo()
+    e.write("c")
+    assert !e.redo() && e.text() == "c"
+}

@@ -1,0 +1,23 @@
+namespace ch05.convert
+
+test "from text to number" {
+    let n = std.num.parse_u64("42")?
+    assert n + 1 == 43
+}
+
+test "from number to text" {
+    let n: u64 = 42
+    assert "$n" == "42"
+    assert "$n$n" == "4242"
+}
+
+test "and if it is not a number?" {
+    assert (std.num.parse_u64("forty") ?? 0) == 0
+}
+
+test "between numbers" {
+    let steps: u64 = 9
+    let days: u64 = 2
+    let average = steps.to_f64() / days.to_f64()
+    assert average == 4.5
+}

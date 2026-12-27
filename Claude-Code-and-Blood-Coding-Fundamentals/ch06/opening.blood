@@ -1,0 +1,28 @@
+namespace ch06.opening
+
+/// Monday is 1 and Sunday is 7
+fn is_open(day: u64, hour: u64, is_holiday: bool) -> bool {
+    let is_weekend = day == 6 || day == 7
+    let is_morning = hour >= 10 && hour < 14
+    let is_afternoon = hour >= 16 && hour < 20
+    if is_holiday { return false }
+    if is_weekend { is_morning } else {
+        is_morning || is_afternoon
+    }
+}
+
+test "on Saturday, only in the morning" {
+    assert is_open(6, 10, false)
+    assert !is_open(6, 17, false)
+}
+
+test "on Wednesday, with a break to eat" {
+    assert is_open(3, 13, false)
+    assert !is_open(3, 14, false)
+    assert is_open(3, 16, false)
+    assert !is_open(3, 20, false)
+}
+
+test "never on a holiday" {
+    assert !is_open(3, 11, true)
+}

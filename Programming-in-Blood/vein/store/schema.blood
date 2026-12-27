@@ -1,0 +1,32 @@
+namespace vein.store
+
+/// The history of the database. What is applied is not touched
+pub fn migrations() -> Vec<sql.Migration> {
+    [
+        sql.Migration {
+            version: 1,
+            name: "entries",
+            up: "
+CREATE TABLE entries(
+    id INTEGER PRIMARY KEY,
+    at INTEGER NOT NULL,
+    level INTEGER NOT NULL,
+    service TEXT NOT NULL,
+    text TEXT NOT NULL,
+    shape TEXT NOT NULL
+);
+CREATE INDEX entries_by_time ON entries(level, at);
+CREATE TABLE files(
+    path TEXT PRIMARY KEY,
+    done INTEGER NOT NULL
+);",
+        },
+    ]
+}
+
+/// Leaves the database ready. It can be called every time
+pub fn setup() needs { sql.Db, std.sys.Clock }
+    fails { sql.Error }
+{
+    let _ = sql.migrate(migrations())?
+}

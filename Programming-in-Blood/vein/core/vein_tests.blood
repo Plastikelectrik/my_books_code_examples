@@ -1,0 +1,65 @@
+namespace vein
+
+const SAMPLE: str = r#"
+2026-12-24T09:14:58Z INFO  web      GET /cart 200 in 12ms
+2026-12-24T09:15:02Z ERROR checkout payment 8831 timed out
+2026-12-24T09:15:03Z ERROR checkout payment 8832 timed out
+  at pay (checkout.js:44)
+2026-12-24T09:16:10Z ERROR web      no answer from checkout
+2026-12-24T09:16:11Z WARN  web      slow answer 900ms
+"#
+
+test "a line, understood" {
+    let line = "2026-12-24T09:15:02Z ERROR shop payment 1 lost"
+    let .Some(e) = parse(line) else { assert false; return }
+    assert e.level == .Error
+    assert e.service == "shop" && e.text == "payment 1 lost"
+    assert minute(e.at) == "09:15"
+}
+
+test "what is not a line of the log" {
+    for bad in [
+        "", "hello", "2026-12-24T09:15:02Z",
+        "2026-12-24T09:15:02Z LOUD web x",
+        "yesterday ERROR web x",
+    ] {
+        assert parse(bad).is_none()
+    }
+}
+
+test "two numbers, one problem" {
+    assert shape("payment 8831 lost") == "payment # lost"
+    assert shape("a   b") == "a b" && shape("") == ""
+}
+
+test "the summary of the tiny log" {
+    let s = summarize(SAMPLE, 10)
+    assert s.lines == 6 && s.strange == 1 && s.errors == 3
+    assert s.services == [
+        Count { name: "checkout", times: 2 },
+        Count { name: "web", times: 1 },
+    ]
+    assert s.kinds[0].name == "checkout: payment # timed out"
+    assert s.minutes == [
+        Count { name: "09:15", times: 2 },
+        Count { name: "09:16", times: 1 },
+    ]
+}
+
+test "nothing that arrives can stop it"
+    (seed: u64, mut t: std.Tape)
+{
+    let text = t.ascii(120)
+    let s = summarize(text, 5)
+    assert s.strange + s.errors <= s.lines
+}
+
+test "adding noise does not change the errors"
+    (seed: u64, mut t: std.Tape)
+{
+    let noise = "2026-12-24T09:15:02Z INFO web ok\n"
+    let more = std.text.repeat(noise, t.pick(20))
+    let s = summarize("$more$SAMPLE", 10)
+    assert s.errors == 3
+    assert s.kinds == summarize(SAMPLE, 10).kinds
+}

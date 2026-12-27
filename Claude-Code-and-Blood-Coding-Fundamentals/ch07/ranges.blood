@@ -1,0 +1,27 @@
+namespace ch07.ranges
+
+fn table(n: u64) -> str {
+    let out = ""
+    for i in 1..=10u64 {
+        out.push("$n x $i = ${n * i}\n")
+    }
+    out
+}
+
+test "0..5 has five numbers, and does not reach 5" {
+    let seen: Vec<u64> = []
+    for i in 0..5u64 { seen.push(i) }
+    assert seen == [0, 1, 2, 3, 4]
+}
+
+test "1..=5 includes the last one" {
+    let sum = 0u64
+    for i in 1..=5u64 { sum += i }
+    assert sum == 15
+}
+
+test "the table of 7" {
+    let t = table(7)
+    assert t.starts_with("7 x 1 = 7\n")
+    assert t.ends_with("7 x 10 = 70\n")
+}

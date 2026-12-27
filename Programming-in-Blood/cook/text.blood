@@ -1,0 +1,98 @@
+namespace cook.text
+
+/// 1. Pad on the left: "7" -> "007"
+fn pad(s: str, width: u64, fill: str) -> str {
+    let gap = std.num.max(width, s.len()) - s.len()
+    "${std.text.repeat(fill, gap)}$s"
+}
+
+/// 2. "Hello, World!" -> "hello-world"
+fn slug(title: str) -> str {
+    let out = ""
+    let lower = std.text.lower(title)
+    let bytes: [u8] = lower
+    for b in bytes {
+        if std.text.is_ascii_alnum(b) {
+            out.push_byte(b)
+        } else if !out.is_empty() && !out.ends_with("-") {
+            out.push("-")
+        }
+    }
+    if out.ends_with("-") {
+        out[..out.len() - 1].clone()
+    } else {
+        out
+    }
+}
+
+/// 3. What is between two marks
+fn between(s: str, open: str, close: str) -> Option<str> {
+    let from = s.find(open) catch { _ => return .None }
+    let from = from + open.len()
+    let to = s.find_from(close, from) catch {
+        _ => return .None
+    }
+    .Some(s[from..to].clone())
+}
+
+/// 4. Break a paragraph into lines
+fn wrap(text: str, width: u64) -> Vec<str> {
+    let lines: Vec<str> = []
+    let line = ""
+    for word in text.split(" ") {
+        if word.is_empty() { continue }
+        let next = line.len() + 1 + word.len()
+        if !line.is_empty() && next > width {
+            lines.push(std.mem.take(mut line))
+        }
+        if !line.is_empty() { line.push(" ") }
+        line.push(word)
+    }
+    if !line.is_empty() { lines.push(move line) }
+    lines
+}
+
+/// 5. A number with separators: 1234567 -> "1,234,567"
+fn grouped(n: u64) -> str {
+    let digits = "$n"
+    let out = ""
+    for i in 0..digits.len() {
+        let left = digits.len() - i
+        if i > 0 && left % 3 == 0 { out.push(",") }
+        out.push_byte(digits.byte(i))
+    }
+    out
+}
+
+/// 6. Bytes, for people
+fn human(bytes: u64) -> str {
+    let units: Vec<str> = ["B", "KB", "MB", "GB", "TB"]
+    let size = bytes.to_f64()
+    let at = 0u64
+    while size >= 1024.0 && at + 1 < units.len() {
+        size /= 1024.0
+        at += 1
+    }
+    let digits = if at == 0 { 0u64 } else { 1u64 }
+    "${std.text.fmt_f64_fixed(size, digits)} ${units[at]}"
+}
+
+test "padding, and addresses" {
+    assert pad("7", 3, "0") == "007"
+    assert pad("long", 2, "0") == "long"
+    assert slug("Hello, World!") == "hello-world"
+    assert slug("--") == ""
+}
+test "between two marks" {
+    assert between("a [b] c", "[", "]") == .Some("b")
+    assert between("a [b", "[", "]").is_none()
+}
+test "lines of at most ten letters" {
+    assert wrap("one two three four", 9)
+        == ["one two", "three", "four"]
+}
+test "numbers for people" {
+    assert grouped(1_234_567) == "1,234,567"
+    assert grouped(12) == "12"
+    assert human(512) == "512 B" && human(1536) == "1.5 KB"
+}

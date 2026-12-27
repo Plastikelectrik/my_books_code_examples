@@ -1,0 +1,45 @@
+namespace ch15.shuffle
+
+/// `pick(n)` must give a number from 0 to n - 1
+fn shuffle(mut xs: Vec<u64>, pick: u64 -> u64) {
+    let left = xs.len()
+    while left > 1 {
+        let chosen = pick(left)
+        left -= 1
+        xs.swap(chosen, left)
+    }
+}
+
+test "always the last one: nothing moves" {
+    let xs: Vec<u64> = [1, 2, 3, 4]
+    shuffle(mut xs) { n => n - 1 }
+    assert xs == [1, 2, 3, 4]
+}
+
+test "always the first one: a known result" {
+    let xs: Vec<u64> = [1, 2, 3, 4]
+    shuffle(mut xs) { _ => 0 }
+    assert xs == [2, 3, 4, 1]
+}
+
+test "no card is lost, and none appears twice"
+    (seed: u64, mut t: std.Tape)
+{
+    let xs = [i for i in 0..52u64]
+    shuffle(mut xs) { n => t.pick(n) }
+    let again = xs.clone()
+    again.sort()
+    assert again == [i for i in 0..52u64]
+}
+
+test "each card visits each place, more or less" {
+    let t = std.tape.fresh(7)
+    let times: Vec<u64> = [0, 0, 0]
+    for _ in 0..3000u64 {
+        let xs: Vec<u64> = [0, 1, 2]
+        shuffle(mut xs) { n => t.pick(n) }
+        // Where is card 0?
+        for i in 0..3u64 { if xs[i] == 0 { times[i] += 1 } }
+    }
+    for n in times { assert n > 850 && n < 1150 }
+}

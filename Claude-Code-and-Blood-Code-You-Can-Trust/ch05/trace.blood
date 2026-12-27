@@ -1,0 +1,48 @@
+namespace ch05.trace
+
+/// The names "R1", "A2"... at the start of the lines
+fn rules(spec: str) -> Vec<str> {
+    let out: Vec<str> = []
+    for line in spec.lines() {
+        let dot = line.find(". ") ?? 0
+        if dot < 2 || dot > 3 { continue }
+        let name: view str = line[..dot]
+        if name.starts_with("R") || name.starts_with("A") {
+            out.push(name.to_owned())
+        }
+    }
+    out
+}
+
+/// Is it named in the title of any test, before the colon?
+fn is_tested(rule: str, tests: str) -> bool {
+    for line in tests.lines() {
+        if !line.starts_with("test \"") { continue }
+        let end = line.find(":") ?? 0
+        if end < 6 { continue }
+        let names: view str = line[6..end]
+        if std.text.split_whitespace(names).contains(rule) {
+            return true
+        }
+    }
+    false
+}
+
+pub fn main() -> u8 needs { std.sys.Fs, std.sys.Stdio }
+    fails { std.sys.IoError, std.Malformed }
+{
+    let spec = std.sys.Fs.read_text("specs/cancel.md")?
+    let tests = ""
+    for file in ["cancel_agreed", "cancel_laws_agreed"] {
+        let path = "ch05/${file}_tests.blood"
+        tests.push(std.sys.Fs.read_text(path)?)
+    }
+    let missing = 0u8
+    for rule in rules(spec) {
+        let is_there = is_tested(rule, tests)
+        if !is_there { missing += 1 }
+        let mark = if is_there { "ok     " } else { "MISSING" }
+        std.sys.Stdio.write_out("$mark $rule\n")?
+    }
+    std.num.min(missing, 1)
+}

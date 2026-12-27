@@ -1,0 +1,60 @@
+namespace vein.store
+
+/// Kinds of error whose first time is after `since`
+pub fn newborn(since: i64) -> Vec<Kind>
+    needs { sql.Db }
+    fails { sql.Error }
+{
+    let level = number(.Error)
+    sql"
+        SELECT service, shape, COUNT(*) AS times,
+               MIN(at) AS first, MAX(at) AS last
+        FROM entries WHERE level = $level
+        GROUP BY service, shape HAVING MIN(at) >= $since
+        ORDER BY first, service, shape LIMIT 50
+    ".query_as<Kind>()?
+}
+
+/// Has it stopped? The kinds that are silent since then
+pub fn silent(since: i64) -> Vec<Kind>
+    needs { sql.Db }
+    fails { sql.Error }
+{
+    let level = number(.Error)
+    sql"
+        SELECT service, shape, COUNT(*) AS times,
+               MIN(at) AS first, MAX(at) AS last
+        FROM entries WHERE level = $level
+        GROUP BY service, shape HAVING MAX(at) < $since
+        ORDER BY last DESC, service, shape LIMIT 50
+    ".query_as<Kind>()?
+}
+
+const OLD: str = "2026-12-23T10:00:00Z ERROR pay order 1 lost\n"
+const GONE: str = "2026-12-23T11:00:00Z ERROR mail no route\n"
+const NEW: str = "2026-12-24T09:00:00Z ERROR web no memory\n"
+const SAME: str =
+    "2026-12-24T09:30:00Z ERROR pay order 7 lost\n"
+
+test "yesterday's errors are not news" {
+    provide { std.sys.Clock.Fixed, sql.sqlite.Memory } {
+        setup()?
+        let _ = add("a.log", "$OLD$GONE$NEW$SAME")?
+        let day = std.time.parse_rfc3339(
+            "2026-12-24T00:00:00Z")?
+        let since = day.ns / 1_000_000_000
+        let born = newborn(since)?
+        assert born.len() == 1
+        assert born[0].shape == "no memory"
+        let quiet = silent(since)?
+        assert quiet.len() == 1 && quiet[0].service == "mail"
+    }
+}
+
+test "without news" {
+    provide { std.sys.Clock.Fixed, sql.sqlite.Memory } {
+        setup()?
+        assert newborn(0)?.is_empty()
+        assert silent(0)?.is_empty()
+    }
+}

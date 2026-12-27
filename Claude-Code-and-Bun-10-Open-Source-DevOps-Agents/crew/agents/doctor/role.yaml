@@ -1,0 +1,37 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: crew-doctor
+  namespace: crew
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: crew-doctor
+rules:
+  - apiGroups: ["", "apps", "batch", "events.k8s.io"]
+    resources:
+      - pods
+      - pods/log
+      - events
+      - nodes
+      - services
+      - deployments
+      - replicasets
+      - statefulsets
+      - jobs
+    verbs: ["get", "list"]
+  # There are no secrets, no configmaps, and no "exec"
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: crew-doctor
+subjects:
+  - kind: ServiceAccount
+    name: crew-doctor
+    namespace: crew
+roleRef:
+  kind: ClusterRole
+  name: crew-doctor
+  apiGroup: rbac.authorization.k8s.io

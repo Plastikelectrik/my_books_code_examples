@@ -1,0 +1,12 @@
+namespace answers.redo
+
+test "after writing, there is nothing to redo"
+    (seed: u64, mut t: std.Tape)
+{
+    let d = ch10.undoer.Doc.new()
+    ch10.undoer.live(mut d, mut t)
+    d.write("x")
+    let before = d.now.clone()
+    d.redo()
+    assert d.now == before
+}

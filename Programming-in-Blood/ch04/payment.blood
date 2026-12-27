@@ -1,0 +1,31 @@
+namespace ch04.payment
+
+enum Payment {
+    Cash
+    Card { last4: str, months: u64 }
+    Voucher { code: str }
+    Mixed { cash: u64, card: u64 }
+}
+
+fn describe(p: Payment) -> str {
+    match p {
+        .Cash => "cash"
+        .Card { last4, months: 1 } => "card ending in $last4"
+        .Card { last4, months } => {
+            "card ending in $last4, in $months payments"
+        }
+        .Voucher(code) => "voucher $code"
+        .Mixed { cash, card } => "$cash in cash, $card by card"
+    }
+}
+
+test "each one tells its own" {
+    assert describe(.Cash) == "cash"
+    assert describe(.Card { last4: "4242", months: 1 })
+        == "card ending in 4242"
+    assert describe(.Card { last4: "4242", months: 3 })
+        == "card ending in 4242, in 3 payments"
+    assert describe(.Voucher("SPRING")) == "voucher SPRING"
+    assert describe(.Mixed { cash: 10, card: 5 })
+        == "10 in cash, 5 by card"
+}

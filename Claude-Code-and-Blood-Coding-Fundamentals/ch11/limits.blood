@@ -1,0 +1,23 @@
+namespace ch11.limits
+
+type Percent = u64 where self <= 100
+type Minute = u64 where self < 60
+
+fn discounted(cents: u64, off: Percent) -> u64 {
+    cents - cents * off / 100
+}
+
+fn hhmm(hours: u64, minutes: Minute) -> str {
+    let m: u64 = minutes
+    let zero = if m < 10 { "0" } else { "" }
+    "$hours:$zero$m"
+}
+
+test "a sale" {
+    assert discounted(2000, 25) == 1500
+    assert discounted(2000, 100) == 0
+}
+
+test "the clock" {
+    assert hhmm(9, 5) == "9:05"
+}

@@ -1,0 +1,44 @@
+Workspace {
+    members: [
+        "answers"
+        "broken"
+        "ch01"
+        "ch02"
+        "ch03"
+        "ch04"
+        "ch05"
+        "ch06"
+        "ch07"
+        "ch08"
+        "ch09"
+        "ch10"
+        "ch11"
+        "ch12"
+        "ch13"
+        "ch14"
+        "ch15"
+        "ch16"
+        "cook"
+        "extra"
+        "money"
+        "port"
+        "store"
+        "vein/cli"
+        "vein/core"
+        "vein/crc"
+        "vein/probe"
+        "vein/store"
+        "vein/wasm"
+        "vein/web"
+    ]
+    toolchain: "0.0.22"
+    grants: [
+        Grant {
+            via: ["sql.sqlite", "bsqlite"]
+            caps: [.Clock, .Fs, .Stdio]
+        }
+        Grant { via: ["http", "schedule"], caps: [.Clock] }
+        Grant { via: ["http", "tls"], caps: [.Fs] }
+        Grant { via: ["http", "tls.io"], caps: [.Fs, .Net] }
+    ]
+}

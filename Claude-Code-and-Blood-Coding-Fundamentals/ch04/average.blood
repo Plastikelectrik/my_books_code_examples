@@ -1,0 +1,10 @@
+namespace ch04.average
+
+fn average(a: u64, b: u64, c: u64) -> u64 {
+    a + b + c / 3
+}
+
+pub fn main() -> u8 {
+    dbg(average(6, 6, 6))
+    0
+}

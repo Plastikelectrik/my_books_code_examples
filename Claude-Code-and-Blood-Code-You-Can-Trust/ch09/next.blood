@@ -1,0 +1,27 @@
+namespace ch09.next
+
+@derive(Copy, Eq, std.Show)
+struct Date { year: u64, month: u64, day: u64 }
+
+fn days_in(year: u64, month: u64) -> u64
+    requires month >= 1 && month <= 12
+{
+    match month {
+        2 => {
+            let is_leap = year % 4 == 0 && year % 100 != 0
+                || year % 400 == 0
+            if is_leap { 29 } else { 28 }
+        }
+        4 | 6 | 9 | 11 => 30
+        _ => 31
+    }
+}
+
+/// `signed`: the day of the month on which they signed up
+fn next(last: Date, signed: u64) -> Date {
+    let year = if last.month == 12 { last.year + 1 }
+        else { last.year }
+    let month = last.month % 12 + 1
+    let day = std.num.min(signed, days_in(year, month))
+    Date { year, month, day }
+}

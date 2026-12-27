@@ -1,0 +1,11 @@
+namespace ch09.pay
+
+/// Up to 40, normal. Up to 48, one and a half. Then, double
+fn pay(hours: u64, rate: u64) -> u64 {
+    let normal = std.num.min(hours, 40)
+    let some = std.num.min(hours, 48) - normal
+    let many = hours.saturating_sub(48)
+    // Twice each amount, so as to halve only once, at the end
+    let doubled = rate * (normal * 2 + some * 3 + many * 4)
+    (doubled + 1) / 2
+}

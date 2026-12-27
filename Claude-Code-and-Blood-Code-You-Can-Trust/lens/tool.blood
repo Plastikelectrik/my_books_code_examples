@@ -1,0 +1,16 @@
+namespace lens.tool
+
+pub fn main() needs { std.sys.Env, std.sys.Fs, std.sys.Stdio }
+    fails { std.sys.IoError, std.Malformed }
+{
+    let args = std.os.args()
+    if args.is_empty() {
+        std.sys.Stdio.eprintln("usage: lens FILE.diff")
+        return
+    }
+    let diff = std.sys.Fs.read_text(args[0])?
+    for s in lens.look(diff) {
+        std.sys.Stdio.write_out("${s.line}: ${s.why}\n")?
+        std.sys.Stdio.write_out("    ${s.text}\n")?
+    }
+}
