@@ -1,0 +1,10 @@
+# NGINX for Dummies: Listing 14.13
+# A configuration template using environment variable placeholders
+
+# nginx.conf.template
+server {
+    listen 80;
+    location /api/ {
+        proxy_pass http://${BACKEND_HOST}:${BACKEND_PORT}/;
+    }
+}

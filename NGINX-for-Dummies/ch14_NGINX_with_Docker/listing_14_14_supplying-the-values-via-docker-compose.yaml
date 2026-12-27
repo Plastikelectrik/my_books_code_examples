@@ -1,0 +1,11 @@
+# NGINX for Dummies: Listing 14.14
+# Supplying the values via Docker Compose
+
+services:
+  nginx:
+    image: nginx:1.25-alpine
+    environment:
+      - BACKEND_HOST=api
+      - BACKEND_PORT=5000
+    volumes:
+      - ./nginx.conf.template:/etc/nginx/templates/default.conf.template:ro

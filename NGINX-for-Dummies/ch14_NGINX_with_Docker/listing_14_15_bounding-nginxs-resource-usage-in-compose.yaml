@@ -1,0 +1,11 @@
+# NGINX for Dummies: Listing 14.15
+# Bounding NGINX’s resource usage in Compose
+
+services:
+  nginx:
+    image: nginx:1.25-alpine
+    deploy:
+      resources:
+        limits:
+          cpus: '0.50'
+          memory: 128M

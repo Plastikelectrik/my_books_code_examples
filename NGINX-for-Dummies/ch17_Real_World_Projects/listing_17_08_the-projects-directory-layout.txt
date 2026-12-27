@@ -1,0 +1,13 @@
+project/
+├── docker-compose.yml
+├── nginx/
+│   └── nginx.conf
+├── frontend/
+│   └── dist/
+├── services/
+│   ├── users/
+│   │   └── Dockerfile
+│   ├── orders/
+│   │   └── Dockerfile
+│   └── notifications/
+│       └── Dockerfile

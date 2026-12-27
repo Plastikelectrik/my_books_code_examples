@@ -1,0 +1,11 @@
+# NGINX for Dummies: Listing 14.9
+# A Docker Compose health check for the NGINX container
+
+services:
+  nginx:
+    image: nginx:1.25-alpine
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
