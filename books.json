@@ -260,6 +260,23 @@
       ]
     },
     {
+      "folder": "NGINX-for-Dummies",
+      "title": "NGINX for Dummies",
+      "subtitle": "A Beginner's Guide to Installing, Configuring, and Mastering the World's Most Popular Web Server",
+      "series": "",
+      "hasCode": true,
+      "languages": "NGINX, shell, YAML, Dockerfile",
+      "editions": [
+        {
+          "lang": "en",
+          "title": "",
+          "kindle": "B0H62MVQYT",
+          "paperback": "",
+          "hardcover": ""
+        }
+      ]
+    },
+    {
       "folder": "Bun-from-Zero-to-Production",
       "title": "Bun from Zero to Production",
       "subtitle": "A Hands-On Guide to Building, Testing, and Deploying Fast JavaScript and TypeScript Apps",

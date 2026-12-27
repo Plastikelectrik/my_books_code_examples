@@ -4,7 +4,7 @@ Code examples for the books by **Oscar Gomez** in the *Robotics & AI Essentials*
 Each book has its own folder, organized by chapter and appendix. Every file is named
 after its number in the book (Example 01 → `example_01.*`).
 
-<sub>22 books · 4807 code files</sub>
+<sub>23 books · 5017 code files</sub>
 
 <table>
 <tr>
@@ -92,6 +92,12 @@ after its number in the book (Example 01 → `example_01.*`).
 </tr>
 <tr>
 <td align="center" valign="top" width="33%">
+<a href="NGINX-for-Dummies/"><img src="covers/NGINX-for-Dummies.jpg" width="170" alt="NGINX for Dummies"></a><br>
+<b><a href="NGINX-for-Dummies/">NGINX for Dummies</a></b><br>
+<sub>NGINX, shell, YAML, Dockerfile</sub><br>
+<sub>Kindle: <a href="https://www.amazon.ca/dp/B0H62MVQYT">CA</a> · <a href="https://www.amazon.co.jp/dp/B0H62MVQYT">JP</a> · <a href="https://www.amazon.com/dp/B0H62MVQYT">US</a></sub>
+</td>
+<td align="center" valign="top" width="33%">
 <a href="Bun-from-Zero-to-Production/"><img src="covers/Bun-from-Zero-to-Production.jpg" width="170" alt="Bun from Zero to Production"></a><br>
 <b><a href="Bun-from-Zero-to-Production/">Bun from Zero to Production</a></b><br>
 <sub>TypeScript, shell, JSON, configuration files, CSS, YAML, HTML, Dockerfile, SQL</sub>
@@ -101,13 +107,13 @@ after its number in the book (Example 01 → `example_01.*`).
 <b><a href="Ship-with-Claude-Code-and-Bun/">Ship with Claude Code and Bun</a></b><br>
 <sub>TypeScript, shell, JSON, configuration files, YAML, SQL, Dockerfile, CSS, JavaScript</sub>
 </td>
+</tr>
+<tr>
 <td align="center" valign="top" width="33%">
 <a href="Claude-Code-and-Bun-for-Open-Source-AI-Agents/"><img src="covers/Claude-Code-and-Bun-for-Open-Source-AI-Agents.jpg" width="170" alt="Claude Code and Bun for Open Source AI Agents"></a><br>
 <b><a href="Claude-Code-and-Bun-for-Open-Source-AI-Agents/">Claude Code and Bun for Open Source AI Agents</a></b><br>
 <sub>TypeScript, shell, JSON, configuration files</sub>
 </td>
-</tr>
-<tr>
 <td align="center" valign="top" width="33%">
 <a href="Claude-Code-and-Bun-10-Open-Source-DevOps-Agents/"><img src="covers/Claude-Code-and-Bun-10-Open-Source-DevOps-Agents.jpg" width="170" alt="Claude Code and Bun: 10 Open Source DevOps Agents"></a><br>
 <b><a href="Claude-Code-and-Bun-10-Open-Source-DevOps-Agents/">Claude Code and Bun: 10 Open Source DevOps Agents</a></b><br>
@@ -118,13 +124,13 @@ after its number in the book (Example 01 → `example_01.*`).
 <b><a href="Programming-in-Blood/">Programming in Blood</a></b><br>
 <sub>Blood, JavaScript, Python, shell, C, Rust, YAML, HTML</sub>
 </td>
+</tr>
+<tr>
 <td align="center" valign="top" width="33%">
 <a href="Claude-Code-and-Blood-Coding-Fundamentals/"><img src="covers/Claude-Code-and-Blood-Coding-Fundamentals.jpg" width="170" alt="Claude Code and Blood: Coding Fundamentals"></a><br>
 <b><a href="Claude-Code-and-Blood-Coding-Fundamentals/">Claude Code and Blood: Coding Fundamentals</a></b><br>
 <sub>Blood, Python, JavaScript, JSON</sub>
 </td>
-</tr>
-<tr>
 <td align="center" valign="top" width="33%">
 <a href="Claude-Code-and-Blood-Code-You-Can-Trust/"><img src="covers/Claude-Code-and-Blood-Code-You-Can-Trust.jpg" width="170" alt="Claude Code and Blood: Code You Can Trust"></a><br>
 <b><a href="Claude-Code-and-Blood-Code-You-Can-Trust/">Claude Code and Blood: Code You Can Trust</a></b><br>
