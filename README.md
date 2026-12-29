@@ -37,7 +37,9 @@ after its number in the book (Example 01 → `example_01.*`).
 <td align="center" valign="top" width="33%">
 <a href="Rust-for-Beginners/"><img src="covers/Rust-for-Beginners.jpg" width="170" alt="Rust for Beginners"></a><br>
 <b><a href="Rust-for-Beginners/">Rust for Beginners</a></b><br>
-<sub>Rust, TOML configuration files</sub>
+<sub>Rust, TOML configuration files</sub><br>
+<a href="https://www.amazon.fr/dp/B0HTZZWSKG"><img src="covers/Rust-for-Beginners.jpg" width="44" alt="Rust pour les débutants"></a><br>
+<sub>Français: <a href="https://www.amazon.fr/dp/B0HTZZWSKG">Kindle</a></sub>
 </td>
 </tr>
 <tr>

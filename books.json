@@ -103,6 +103,13 @@
           "kindle": "",
           "paperback": "",
           "hardcover": ""
+        },
+        {
+          "lang": "fr",
+          "title": "Rust pour les débutants",
+          "kindle": "B0HTZZWSKG",
+          "paperback": "",
+          "hardcover": ""
         }
       ]
     },
