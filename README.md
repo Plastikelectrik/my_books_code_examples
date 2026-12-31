@@ -139,6 +139,7 @@ after its number in the book (Example 01 → `example_01.*`).
 <sub>Blood, shell, JavaScript, Python, JSON, YAML</sub>
 </td>
 <td align="center" valign="top" width="33%">
+<a href="Claude-Code-and-Python-with-Ollama/"><img src="covers/Claude-Code-and-Python-with-Ollama.jpg" width="170" alt="Claude Code and Python with Ollama"></a><br>
 <b><a href="Claude-Code-and-Python-with-Ollama/">Claude Code and Python with Ollama</a></b><br>
 <sub>Python, configuration files, JSON</sub>
 </td>
