@@ -4,7 +4,7 @@ Code examples for the books by **Oscar Gomez** in the *Robotics & AI Essentials*
 Each book has its own folder, organized by chapter and appendix. Every file is named
 after its number in the book (Example 01 → `example_01.*`).
 
-<sub>23 books · 5017 code files</sub>
+<sub>24 books · 5272 code files</sub>
 
 <table>
 <tr>
@@ -137,6 +137,10 @@ after its number in the book (Example 01 → `example_01.*`).
 <a href="Claude-Code-and-Blood-Code-You-Can-Trust/"><img src="covers/Claude-Code-and-Blood-Code-You-Can-Trust.jpg" width="170" alt="Claude Code and Blood: Code You Can Trust"></a><br>
 <b><a href="Claude-Code-and-Blood-Code-You-Can-Trust/">Claude Code and Blood: Code You Can Trust</a></b><br>
 <sub>Blood, shell, JavaScript, Python, JSON, YAML</sub>
+</td>
+<td align="center" valign="top" width="33%">
+<b><a href="Claude-Code-and-Python-with-Ollama/">Claude Code and Python with Ollama</a></b><br>
+<sub>Python, configuration files, JSON</sub>
 </td>
 </tr>
 </table>

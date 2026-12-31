@@ -401,6 +401,23 @@
           "hardcover": ""
         }
       ]
+    },
+    {
+      "folder": "Claude-Code-and-Python-with-Ollama",
+      "title": "Claude Code and Python with Ollama",
+      "subtitle": "",
+      "series": "",
+      "hasCode": true,
+      "languages": "Python, configuration files, JSON",
+      "editions": [
+        {
+          "lang": "en",
+          "title": "",
+          "kindle": "",
+          "paperback": "",
+          "hardcover": ""
+        }
+      ]
     }
   ]
 }
