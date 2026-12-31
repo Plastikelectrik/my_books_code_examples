@@ -1,0 +1,37 @@
+Invoice 2027-014
+Consulting, 4 hours x 60.00 = 240.00
+Domain renewal = 12.50
+Total to pay: 252.50 EUR
+---
+Invoice 2027-015
+Design sprint = 100.00
+Stock photos = 19.99
+Total to pay: 119.99 EUR
+---
+Invoice 2027-016
+Hosting, 1 year = 80.00
+Backup service = 20.00
+Total to pay: 120.00 EUR
+---
+Invoice 2027-017
+Printer paper, 5 packs = 45.50
+Total to pay: 45.50 EUR
+---
+Invoice 2027-018
+Training day = 300.00
+Materials = 30.00
+Travel = 3.00
+Total to pay: 333.00 EUR
+---
+Invoice 2027-019
+Cleaning, 3 visits x 15.00 = 45.00
+Total to pay: 47.00 EUR
+---
+Invoice 2027-020
+Server upgrade = 1200.00
+Installation = 150,25
+Total to pay: 1350,25 EUR
+---
+Invoice 2027-021
+Coffee, 2 x 9.90 = 19.80
+Total to pay: 19.80 EUR

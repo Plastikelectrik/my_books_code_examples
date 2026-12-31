@@ -1,0 +1,10 @@
+A router is the device that sends packets between your network and the internet.
+Firmware is the software that runs inside the router and is updated by the maker.
+A subnet is a group of addresses that share the same first numbers.
+DHCP means the router gives each device its address automatically.
+The gateway is the address of the router on your local network.
+Bandwidth is the amount of data that can pass through a line each second.
+A ping is a short message that checks whether another device answers.
+A firewall is a set of rules that blocks traffic you did not ask for.
+A mesh network is covered in the next manual.
+Your VPN is not described here, so ask your network administrator.

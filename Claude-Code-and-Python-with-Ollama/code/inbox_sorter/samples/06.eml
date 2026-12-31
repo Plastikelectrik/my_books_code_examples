@@ -1,0 +1,10 @@
+From: bank.example <security@login-verify.example>
+To: Nora Hale <nora@example.org>
+Subject: Your account will be closed
+Date: Wed, 08 Apr 2026 09:00:00 +0200
+Content-Type: text/html; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+MIME-Version: 1.0
+
+<p>Dear client,</p><p>We have detected a problem. Confirm your data today:</p=
+><p><a href=3D"http://login-verify.example/x">www.bank.example</a></p>

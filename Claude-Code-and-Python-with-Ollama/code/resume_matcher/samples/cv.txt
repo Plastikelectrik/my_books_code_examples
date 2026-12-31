@@ -1,0 +1,11 @@
+Ana Ruiz, data analyst, Sevilla
+Built monthly dashboards in Python and pandas for two clients.
+Wrote SQL queries for PostgreSQL reports used by the finance team.
+Led a team of three and ran the weekly planning meeting.
+Taught an Excel course for beginners at the local library.
+Maintained Docker images for the test environment.
+No experience with Kubernetes yet; currently learning it online.
+Translated product manuals from English into Spanish.
+Set up Git branches and code reviews for a team of four.
+Speaks English and German at a professional level.
+Volunteer at a food bank, sorting and delivering donations.

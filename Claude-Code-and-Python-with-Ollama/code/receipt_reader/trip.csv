@@ -1,0 +1,10 @@
+file,day,shop,amount,currency,category,doubts
+01_lunch.jpg,2026-05-14,THE BLUE POT,24.3,EUR,food,
+02_taxi.jpg,2026-05-14,From Central Station,12.7,EUR,food,
+03_hotel.jpg,2026-05-14,HOTEL MIRAMAR,140.0,EUR,hotel,
+04_museum.jpg,2026-05-15,MUSEUM OF THE SEA,11.5,EUR,other,
+05_train.jpg,2026-05-16,NORTH RAIL,31.4,GBP,transport,nothing confirms the total
+06_parking.jpg,2026-05-15,PARKING OLD TOWN,20.0,EUR,culture,nothing confirms the total
+07_dinner.jpg,2026-05-15,CASA PEPA,28.5,EUR,other,
+08_again.jpg,2026-05-14,THE BLUE POT,24.3,EUR,food,the same as 01_lunch.jpg?
+09_blurred.jpg,,',,,other,The model repeats itself: unreadable.

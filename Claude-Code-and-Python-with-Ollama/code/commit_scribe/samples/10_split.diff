@@ -1,0 +1,14 @@
+diff --git a/app.py b/app.py
+--- a/app.py
++++ b/app.py
+@@ -1,2 +1,1 @@
+-def total(items):
+-    return sum(i.price for i in items)
++from totals import total
+diff --git a/totals.py b/totals.py
+new file mode 100644
+--- /dev/null
++++ b/totals.py
+@@ -1,0 +1,2 @@
++def total(items):
++    return sum(i.price for i in items)

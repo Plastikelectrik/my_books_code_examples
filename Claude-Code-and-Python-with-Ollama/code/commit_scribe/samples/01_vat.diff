@@ -1,0 +1,6 @@
+diff --git a/shop/prices.py b/shop/prices.py
+--- a/shop/prices.py
++++ b/shop/prices.py
+@@ -1,1 +1,1 @@
+-    return price * 1.21 + shipping
++    return (price + shipping) * 1.21

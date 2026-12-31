@@ -1,0 +1,22 @@
+2026-12-03 13:40:01 INFO shop: starting version 2.3.1
+2026-12-03 13:40:02 INFO shop: connected to database with pool size 20
+2026-12-03 13:40:05 INFO cart: 14 requests served in the last minute
+2026-12-03 13:52:10 INFO cart: 17 requests served in the last minute
+2026-12-03 13:58:44 INFO deploy: version 2.4.0 started by ci
+2026-12-03 13:58:45 WARN config: DB_POOL=0 read from the new file config/prod.env
+2026-12-03 13:58:46 INFO shop: starting version 2.4.0
+2026-12-03 13:58:47 INFO shop: connected to database with pool size 0
+2026-12-03 13:59:30 INFO cart: 15 requests served in the last minute
+2026-12-03 14:01:12 ERROR shop: no connection available for request 4411
+2026-12-03 14:01:12 ERROR shop: no connection available for request 4412
+2026-12-03 14:01:13 ERROR cart: request 4413 failed: timeout after 5000 ms
+2026-12-03 14:01:14 ERROR shop: no connection available for request 4414
+2026-12-03 14:01:15 WARN cart: retrying request 4413
+2026-12-03 14:01:20 ERROR shop: no connection available for request 4420
+2026-12-03 14:01:31 ERROR cart: request 4431 failed: timeout after 5000 ms
+2026-12-03 14:02:02 ERROR shop: no connection available for request 4502
+2026-12-03 14:02:10 INFO deploy: rollback to version 2.3.1 started by ci
+2026-12-03 14:03:05 INFO shop: connected to database with pool size 20
+2026-12-03 14:03:06 INFO shop: starting version 2.3.1
+2026-12-03 14:04:40 INFO cart: 16 requests served in the last minute
+2026-12-03 14:05:00 INFO health: all checks passed

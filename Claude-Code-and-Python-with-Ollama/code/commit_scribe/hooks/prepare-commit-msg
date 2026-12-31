@@ -1,0 +1,5 @@
+#!/bin/sh
+# $2 is empty only in a normal commit, without -m or --amend.
+[ -n "$2" ] && exit 0
+export PYTHONPATH="$TEN_PROJECTS"
+exec python -m commit_scribe --hook "$1"

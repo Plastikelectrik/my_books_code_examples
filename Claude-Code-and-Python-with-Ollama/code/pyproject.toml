@@ -1,0 +1,22 @@
+[project]
+name = "ten-projects"
+version = "1.0.0"
+description = "Ten private applications with local models"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+dependencies = [
+    "ollama>=0.6",
+    "pydantic>=2.10",
+    "pillow>=11",
+]
+
+[dependency-groups]
+dev = ["pytest>=9"]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

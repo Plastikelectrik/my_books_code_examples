@@ -1,0 +1,31 @@
+1
+00:00:01,000 --> 00:00:03,200
+Welcome to the canal of Verel.
+
+2
+00:00:03,400 --> 00:00:06,000
+It was opened in 1842.
+
+3
+00:00:06,200 --> 00:00:09,500
+It is 18 kilometres long.
+
+4
+00:00:09,700 --> 00:00:12,000
+Boats wait at the lock called Old Gate.
+
+5
+00:00:12,200 --> 00:00:14,800
+The tide rises twice a day.
+
+6
+00:00:15,000 --> 00:00:18,000
+The market opens on Tuesdays.
+
+7
+00:00:18,200 --> 00:00:20,500
+The market has 42 stalls.
+
+8
+00:00:20,700 --> 00:00:23,000
+Thank you for watching.

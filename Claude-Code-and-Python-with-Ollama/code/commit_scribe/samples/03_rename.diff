@@ -1,0 +1,12 @@
+diff --git a/bot/main.py b/bot/main.py
+--- a/bot/main.py
++++ b/bot/main.py
+@@ -1,4 +1,4 @@
+-def f(x):
+-    return x.strip().lower()
+-
+-name = f(input())
++def clean_name(text):
++    return text.strip().lower()
++
++name = clean_name(input())

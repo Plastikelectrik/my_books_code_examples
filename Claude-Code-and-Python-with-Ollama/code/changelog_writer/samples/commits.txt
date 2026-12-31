@@ -1,0 +1,10 @@
+Add dark mode to the settings page
+Fix crash when the file is empty
+Rename the config key to timeout
+Support Python 3.13
+Correct the spelling of the error message
+Remove the old upload API
+Update the dependencies
+Add a retry to the upload
+Stop logging the password in debug mode
+Add an option for the default port

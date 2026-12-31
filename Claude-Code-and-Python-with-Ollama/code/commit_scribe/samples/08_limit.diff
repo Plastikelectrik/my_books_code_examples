@@ -1,0 +1,9 @@
+diff --git a/api/search.py b/api/search.py
+--- a/api/search.py
++++ b/api/search.py
+@@ -1,1 +1,4 @@
+-    return results
++    # an empty search returned the whole table
++    if not query.strip():
++        return []
++    return results

@@ -1,0 +1,10 @@
+diff --git a/shop/list.py b/shop/list.py
+--- a/shop/list.py
++++ b/shop/list.py
+@@ -1,2 +1,4 @@
+-def show(items):
+-    for item in items:
++def show(items, word=""):
++    for item in items:
++        if word.lower() not in item.name.lower():
++            continue

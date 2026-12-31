@@ -1,0 +1,8 @@
+diff --git a/pyproject.toml b/pyproject.toml
+--- a/pyproject.toml
++++ b/pyproject.toml
+@@ -1,2 +1,2 @@
+-    "flask>=3.0",
+-    "pillow>=10",
++    "flask>=3.1",
++    "pillow>=11",

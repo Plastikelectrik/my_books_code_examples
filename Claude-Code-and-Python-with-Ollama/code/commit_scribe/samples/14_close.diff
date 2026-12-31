@@ -1,0 +1,8 @@
+diff --git a/store/db.py b/store/db.py
+--- a/store/db.py
++++ b/store/db.py
+@@ -1,2 +1,2 @@
+-    db = sqlite3.connect(path)
+-    return db.execute(SQL).fetchall()
++    with closing(sqlite3.connect(path)) as db:
++        return db.execute(SQL).fetchall()

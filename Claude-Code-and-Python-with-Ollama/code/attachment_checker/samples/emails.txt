@@ -1,0 +1,23 @@
+Attachments: budget.xlsx
+Please find the budget.xlsx attached for next month.
+---
+Attachments: photo.jpg
+I attached photo.jpg and the map.pdf for the trip.
+---
+Attachments: contract.pdf, notes.docx
+The contract.pdf is attached. The notes are in the body below.
+---
+Attachments: none
+The slides are attached as slides.pptx.
+---
+Attachments: report.xlsx
+The report.xlsx and the invoice.pdf are attached.
+---
+Attachments: agenda.docx
+The agenda is attached. No other files this time.
+---
+Attachments: logo.png, banner.png
+Logo attached. The banner.png is in the same folder as the logo.
+---
+Attachments: minutes.pdf
+Attached: minutes.pdf and receipt.jpg.

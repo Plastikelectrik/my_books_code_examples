@@ -1,0 +1,6 @@
+diff --git a/timer/clock.py b/timer/clock.py
+--- a/timer/clock.py
++++ b/timer/clock.py
+@@ -1,1 +1,1 @@
+-    return seconds // 60, seconds
++    return seconds // 60, seconds % 60

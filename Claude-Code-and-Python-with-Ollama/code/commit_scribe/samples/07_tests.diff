@@ -1,0 +1,6 @@
+diff --git a/tests/test_prices.py b/tests/test_prices.py
+--- a/tests/test_prices.py
++++ b/tests/test_prices.py
+@@ -1,0 +1,2 @@
++def test_free_shipping_from_50():
++    assert shipping(5000) == 0

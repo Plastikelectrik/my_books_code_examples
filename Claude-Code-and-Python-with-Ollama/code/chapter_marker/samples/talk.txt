@@ -1,0 +1,8 @@
+[00:00] Hello, today we talk about backups.
+[00:25] Thanks for coming. The agenda has three parts.
+[01:10] First, what a backup is, and why people skip it.
+[02:40] Second, how to install the tool on Linux.
+[03:55] The install needs one package and one file.
+[04:30] Third, the common problems. The most common one is a full disk.
+[05:50] If the disk is full, the backup stops without an error.
+[06:30] That is all. Questions are welcome.

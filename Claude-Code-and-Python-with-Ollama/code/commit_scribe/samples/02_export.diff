@@ -1,0 +1,20 @@
+diff --git a/notes/export.py b/notes/export.py
+new file mode 100644
+--- /dev/null
++++ b/notes/export.py
+@@ -1,0 +1,9 @@
++"""Save the notes as a CSV file."""
++import csv
++
++
++def export_csv(notes, path):
++    with open(path, "w", newline="") as f:
++        out = csv.writer(f)
++        for note in notes:
++            out.writerow([note.day, note.text])
+diff --git a/notes/__main__.py b/notes/__main__.py
+--- a/notes/__main__.py
++++ b/notes/__main__.py
+@@ -1,1 +1,1 @@
+-ORDERS = ("add", "list")
++ORDERS = ("add", "list", "export")

@@ -1,0 +1,9 @@
+diff --git a/README.md b/README.md
+--- a/README.md
++++ b/README.md
+@@ -1,1 +1,4 @@
+-Run python app.py
++## Install
++
++1. Create an environment with `uv venv`.
++2. Run `uv run app.py`.
