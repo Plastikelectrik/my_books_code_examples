@@ -23,17 +23,17 @@ Some exams do not pass. The book says which ones and why, and the first run of e
 
 | Chapter | Folder in `code/` | Project |
 |---|---|---|
-| — | `commit_scribe` | Commit Scribe |
-| — | `inbox_sorter` | Inbox Sorter |
-| — | `meeting_minutes` | Meeting Minutes |
-| — | `receipt_reader` | Receipt Reader |
-| — | `photo_librarian` | Photo Librarian |
-| — | `data_analyst` | Data Analyst |
-| — | `study_coach` | Study Coach |
-| — | `subtitle_translator` | Subtitle Translator |
-| — | `privacy_redactor` | Privacy Redactor |
-| — | `log_detective` | Log Detective |
-| — | `shelf_labeler` | Shelf Labeler (practice project) |
+| 4 | `commit_scribe` | Commit Scribe |
+| 5 | `inbox_sorter` | Inbox Sorter |
+| 6 | `meeting_minutes` | Meeting Minutes |
+| 7 | `receipt_reader` | Receipt Reader |
+| 8 | `photo_librarian` | Photo Librarian |
+| 9 | `data_analyst` | Data Analyst |
+| 10, 16 | `study_coach` | Study Coach |
+| 11, 17 | `subtitle_translator` | Subtitle Translator |
+| 12, 18 | `privacy_redactor` | Privacy Redactor |
+| 13 | `log_detective` | Log Detective |
+| 23 | `shelf_labeler` | Shelf Labeler (practice project) |
 | 25 | `contract_dates` | Contract Dates |
 | 26 | `ticket_router` | Ticket Router |
 | 27 | `invoice_checker` | Invoice Checker |
